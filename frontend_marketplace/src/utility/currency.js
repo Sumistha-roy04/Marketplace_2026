@@ -14,6 +14,14 @@ const TO_USD_RATE = {
   EUR: 1 / 0.92,
 };
 
+/**
+ * Currency utilities
+ * ------------------
+ * Small helper functions to parse, convert and format monetary values
+ * according to the user's selected display currency. Conversions use
+ * a simple fixed-rate table and are suitable for UI presentation only.
+ */
+
 function parseAmount(value) {
   if (typeof value === "number") {
     return { amount: value, currency: "USD" };
@@ -28,6 +36,9 @@ function parseAmount(value) {
 }
 
 function convertAmount(amount, fromCurrency, toCurrency) {
+  // Convert amount between currencies using TO_USD_RATE as a pivot.
+  // Rates are intentionally simple and used only for display; they are
+  // not a replacement for real forex services.
   const fromRate = TO_USD_RATE[fromCurrency] || 1;
   const toRate = TO_USD_RATE[toCurrency] || 1;
   const inUsd = amount * fromRate;

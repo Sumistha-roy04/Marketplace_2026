@@ -25,6 +25,14 @@ import { AuthProvider } from "./contexts/AuthContext.jsx";
 import Checkout from "./Pages/Checkout/Checkout.jsx";
 import MyAds from "./Pages/MyAds/MyAds.jsx";
 
+/**
+ * Application root
+ * ----------------
+ * Sets up global providers, applies the UI theme, and declares client
+ * routes used by the single-page application. This file is intentionally
+ * minimal and declarative; comments added here are for maintainers.
+ */
+
 function App() {
   useEffect(() => {
     applyTheme(isDarkModeEnabled());

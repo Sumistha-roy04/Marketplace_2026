@@ -13,10 +13,20 @@ import {
   getCartItems,
   updateCartQty,
   removeFromCart,
+  clearCartItems,
   subscribeMarketplaceStore,
   getAddresses,
 } from "../../utility/marketplaceStore.js";
-import { orderAPI, cartAPI } from "../../services/api.js";
+import { orderAPI } from "../../services/api.js";
+
+/**
+ * Checkout page
+ * -------------
+ * Presents the local cart, address selection and a server-side order
+ * preview. The checkout flow defers authoritative pricing to the backend
+ * via `orderAPI.previewOrder` before creating an order. Comments added
+ * here are non-functional and intended to clarify responsibilities.
+ */
 
 export default function Checkout() {
   const navigate = useNavigate();
@@ -254,11 +264,7 @@ export default function Checkout() {
       const res = await orderAPI.createOrder(payload);
 
       if (res.data && res.data.success) {
-        try {
-          await cartAPI.clearCart();
-        } catch (e) {
-          console.warn("Server cart clear failed", e);
-        }
+        clearCartItems();
 
         setCart([]);
 
