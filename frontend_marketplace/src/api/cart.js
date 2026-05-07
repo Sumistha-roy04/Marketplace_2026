@@ -16,7 +16,7 @@ export const addToCart = async (productId) => {
       "Content-Type": "application/json",
       Authorization: `Bearer ${getToken()}`
     },
-    body: JSON.stringify({ product: productId, quantity: 1 })
+    body: JSON.stringify({ productId: productId, quantity: 1 })
   });
 };
 

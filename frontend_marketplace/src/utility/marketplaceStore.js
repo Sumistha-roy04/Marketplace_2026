@@ -2,6 +2,7 @@ import { addToCart as addToCartAPI } from "../api/cart";
 const CART_KEY = "marketplace_cart_items";
 const WISHLIST_KEY = "marketplace_wishlist_items";
 const ADDRESSES_KEY = "marketplace_addresses";
+const PRODUCTS_KEY = "marketplace_products";
 const STORE_EVENT = "marketplace:store-updated";
 
 function isBrowser() {
@@ -42,20 +43,87 @@ function parsePrice(value) {
   return Number.isNaN(numeric) ? 0 : numeric;
 }
 
+function readProducts() {
+  return readList(PRODUCTS_KEY);
+}
+
+function writeProducts(list) {
+  writeList(PRODUCTS_KEY, list);
+}
+
 function normalizeProduct(product) {
   return {
     id: product?.id ?? `${product?.title ?? "product"}-${Date.now()}`,
     title: product?.title ?? product?.name ?? "Untitled product",
     price: parsePrice(product?.price),
-    image: product?.image ?? "",
+    image: product?.image ?? product?.photos?.[0] ?? "",
+    photos: Array.isArray(product?.photos) ? product.photos : [],
     location: product?.location ?? "",
     description: product?.description ?? "",
     category: product?.category ?? "General",
+    time: product?.time ?? "Just now",
+    condition: product?.condition ?? "Good",
+    featured: Boolean(product?.featured),
+    specs: product?.specs ?? {},
+    features: Array.isArray(product?.features) ? product.features : [],
     seller:
       product?.seller?.personalDetails?.name ??
       product?.seller?.communityDetails?.name ??
       "Marketplace Seller",
   };
+}
+
+// Create a compact representation safe for localStorage (strips large fields like full photos)
+function compactForStorage(item) {
+  if (!item) return item;
+
+  const compact = {
+    id: item.id,
+    title: item.title,
+    price: Number(item.price) || 0,
+    // Avoid storing large base64 images; keep only a thumbnail URL if present and not a data URI
+    // If image is a data URI but small enough, keep it as a thumbnail; otherwise drop it to prevent quota errors
+    image: (() => {
+      try {
+        if (typeof item.image !== 'string') return '';
+        if (!item.image.startsWith('data:')) return item.image;
+        // data URI length threshold (50 KB)
+        if (item.image.length <= 50 * 1024) return item.image;
+        return '';
+      } catch {
+        return '';
+      }
+    })(),
+    location: item.location || '',
+    // qty may be undefined for posted products; include when present
+  };
+
+  if (item.qty !== undefined) compact.qty = item.qty;
+
+  return compact;
+}
+
+export function getPostedProducts() {
+  return readProducts();
+}
+
+export function addPostedProduct(product) {
+  const item = normalizeProduct(product);
+  // Store a compact version to avoid saving large photos/data URIs in localStorage
+  const compact = compactForStorage(item);
+  const next = [compact, ...readProducts().filter((entry) => String(entry.id) !== String(item.id))];
+  writeProducts(next);
+  emitStoreUpdate();
+  return item;
+}
+
+export function getMarketplaceProducts(baseProducts = []) {
+  const postedProducts = readProducts();
+  const combined = [...postedProducts, ...baseProducts];
+
+  return combined.filter(
+    (item, index, list) => index === list.findIndex((candidate) => String(candidate.id) === String(item.id))
+  );
 }
 
 export function getCartItems() {
@@ -110,8 +178,19 @@ export async function addToCart(product) {
           : entry
       )
     : [...cart, { ...item, qty: 1 }];
-
-  writeList(CART_KEY, next);
+  // Store compact cart entries to avoid exceeding localStorage quota (strip full photos)
+  try {
+    const compactNext = next.map((entry) => compactForStorage(entry));
+    writeList(CART_KEY, compactNext);
+  } catch (err) {
+    // Fallback: attempt to write without photos by mapping manually
+    try {
+      const fallback = next.map((entry) => ({ id: entry.id, title: entry.title, price: Number(entry.price) || 0, qty: entry.qty || 1 }));
+      writeList(CART_KEY, fallback);
+    } catch (e) {
+      console.error('Failed to write cart to localStorage', e);
+    }
+  }
   emitStoreUpdate();
 
   // 🔵 BACKEND (NEW PART)

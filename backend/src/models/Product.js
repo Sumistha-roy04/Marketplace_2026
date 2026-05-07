@@ -34,17 +34,21 @@ const productSchema = new mongoose.Schema(
       required: true,
       trim: true,
       enum: [
+        'Vehicles',
+        'Property',
         'Electronics',
-        'Clothing',
-        'Home & Garden',
-        'Sports',
-        'Toys & Games',
         'Books',
-        'Health & Beauty',
         'Furniture',
-        'Automotive',
+        'Jobs',
+        'Fashion',
+        'Hobbies',
         'Other',
       ],
+    },
+    condition: {
+      type: String,
+      trim: true,
+      default: 'Good',
     },
     images: [
       {
@@ -59,6 +63,11 @@ const productSchema = new mongoose.Schema(
         },
       },
     ],
+    features: [String],
+    specifications: {
+      type: mongoose.Schema.Types.Mixed,
+      default: {},
+    },
     stock: {
       type: Number,
       required: true,
@@ -90,6 +99,10 @@ const productSchema = new mongoose.Schema(
     location: {
       type: String,
       trim: true,
+    },
+    featured: {
+      type: Boolean,
+      default: false,
     },
   }
   ,{ timestamps: true }

@@ -13,8 +13,8 @@ const router = express.Router();
 
 // Public routes
 router.get('/', optionalAuth, getAllProducts);
-router.get('/:id', optionalAuth, getProductById);
 router.get('/seller/:sellerId', getProductsBySeller);
+router.get('/:id', optionalAuth, getProductById);
 
 // Protected routes
 router.post('/', authMiddleware, createProduct);
