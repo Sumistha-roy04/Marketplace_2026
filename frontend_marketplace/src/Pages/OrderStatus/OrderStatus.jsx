@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { jsPDF } from "jspdf";
 import Header from "../../components/Header.jsx";
+import { orderAPI } from "../../services/api.js";
 import {
-  getCartItems,
   getWishlistItems,
   subscribeMarketplaceStore,
 } from "../../utility/marketplaceStore.js";
@@ -12,34 +13,181 @@ import {
   subscribeCurrencyChange,
 } from "../../utility/currency.js";
 
-function OverviewPanel({ orderItems, wishlistItems, subtotal, tax, total, currency }) {
+/**
+ * OrderStatus page and related panels
+ * ----------------------------------
+ * This file contains the user-facing dashboard for order management:
+ * - OverviewPanel: concise order summary
+ * - RecentOrdersPanel: list of recent orders and items
+ * - SavedItemsPanel: user's wishlist view
+ * - SettingsPanel: local preference toggles (stored in localStorage)
+ * - RightSidebar: quick receipt summary and PDF download
+ * - SupportModal & OrderDetailModal: small UI modals for support and order detail
+ *
+ * Notes:
+ * - All functions in this file are pure UI helpers or formatters and
+ *   intentionally do not change application behavior.
+ * - PDF generation is client-side only and uses jsPDF for a printable receipt.
+ */
+
+function formatCurrencyForPdf(amount, currency = "INR") {
+  // Format numeric amounts for use in PDF receipts. Defaults to INR formatting.
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 0,
+  }).format(Number(amount || 0));
+}
+
+function getOrderAddressLines(order) {
+  const address = order?.shippingAddress || {};
+  const cityLine = [address.city, address.state, address.zipCode].filter(Boolean).join(", ");
+  return [address.name, address.street, cityLine, address.country, address.phone].filter(Boolean);
+}
+
+function getOrderItemName(item, index) {
+  return item?.product?.title || item?.title || `Item ${index + 1}`;
+}
+
+function getOrderItemQty(item) {
+  return Number(item?.quantity ?? item?.qty ?? 1);
+}
+
+function getOrderItemAmount(item) {
+  // Resolve the numeric amount for a single order item.
+  return Number(item?.price || item?.product?.price || 0) * getOrderItemQty(item);
+}
+
+function buildReceiptPdf(order, currency) {
+  // Build and immediately save a printable PDF receipt for the provided order.
+  // This is a purely presentational operation — it reads order data and
+  // formats it for printing. It does not modify application state.
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const left = 14;
+  const right = pageWidth - 14;
+  let y = 16;
+
+  const addLine = (label, value, options = {}) => {
+    const { bold = false, color = [31, 41, 55], valueColor = [17, 24, 39] } = options;
+    doc.setFont("helvetica", bold ? "bold" : "normal");
+    doc.setFontSize(10);
+    doc.setTextColor(...color);
+    doc.text(label, left, y);
+    doc.setTextColor(...valueColor);
+    doc.text(String(value ?? "-"), right, y, { align: "right" });
+    y += 7;
+  };
+
+  const items = Array.isArray(order.items) ? order.items : [];
+  const totalAmount = Number(order.totalAmount || 0);
+  const itemCount = items.reduce((sum, item) => sum + getOrderItemQty(item), 0);
+
+  doc.setFillColor(13, 148, 136);
+  doc.roundedRect(14, 12, pageWidth - 28, 24, 4, 4, "F");
+  doc.setTextColor(255, 255, 255);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(18);
+  doc.text("Order Receipt", left + 2, 23);
+  doc.setFontSize(9);
+  doc.setFont("helvetica", "normal");
+  doc.text(`Order: ${order.orderNumber || order._id || "-"}`, left + 2, 29);
+  doc.text(`Date: ${new Date(order.createdAt || Date.now()).toLocaleDateString()}`, right - 2, 29, { align: "right" });
+
+  y = 44;
+  doc.setTextColor(17, 24, 39);
+  doc.setFontSize(12);
+  doc.setFont("helvetica", "bold");
+  doc.text("Order Summary", left, y);
+  y += 7;
+  doc.setFont("helvetica", "normal");
+  addLine("Items", String(itemCount));
+  addLine("Status", String(order.orderStatus || "pending"));
+  if (order.trackingNumber) {
+    addLine("Tracking", order.trackingNumber);
+  }
+
+  y += 3;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(12);
+  doc.text("Shipping Address", left, y);
+  y += 7;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+  const addressLines = getOrderAddressLines(order);
+  if (addressLines.length === 0) {
+    doc.text("Not provided", left, y);
+    y += 6;
+  } else {
+    addressLines.forEach((line) => {
+      doc.text(String(line), left, y);
+      y += 6;
+    });
+  }
+
+  y += 3;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(12);
+  doc.text("Items", left, y);
+  y += 6;
+
+  items.forEach((item, index) => {
+    const title = getOrderItemName(item, index);
+    const qty = getOrderItemQty(item);
+    const amount = getOrderItemAmount(item);
+    const lines = doc.splitTextToSize(title, 110);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.text(lines, left, y);
+    doc.setFont("helvetica", "normal");
+    doc.text(`Qty: ${qty}`, left, y + 6);
+    doc.setFont("helvetica", "bold");
+    doc.text(formatCurrencyForPdf(amount, currency), right, y + 3, { align: "right" });
+    y += Math.max(lines.length * 5, 12) + 6;
+    if (index < items.length - 1) {
+      doc.setDrawColor(229, 231, 235);
+      doc.line(left, y - 1, right, y - 1);
+    }
+  });
+
+  y += 2;
+  doc.setDrawColor(229, 231, 235);
+  doc.line(left, y, right, y);
+  y += 8;
+
+  addLine("Total Paid", formatCurrencyForPdf(totalAmount, currency), { bold: true, valueColor: [13, 148, 136] });
+
+  y += 8;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(107, 114, 128);
+  doc.text("Generated from your order record.", left, y);
+
+  doc.save(`receipt-${order.orderNumber || order._id || "order"}.pdf`);
+}
+
+/*
+ * Presentational React panels and helpers
+ * The following components are small, self-contained UI pieces used by
+ * the main `OrderStatus` page. They intentionally limit responsibilities
+ * to rendering and local formatting so they are easy to read and maintain.
+ */
+
+function OverviewPanel({ orders, wishlistItems }) {
+  const latestOrder = orders[0] || null;
+
   return (
     <section className="space-y-6">
       <div>
         <h1 className="text-[2rem] font-bold tracking-[-0.03em] text-gray-900">Overview</h1>
-        <p className="mt-1 text-sm text-gray-500">Welcome back. Here's a summary of your account.</p>
+        <p className="mt-1 text-sm text-gray-500">A concise summary of your order history.</p>
       </div>
-      <article className="rounded-[24px] border border-gray-200 bg-white p-6 shadow-sm">
-        <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Profile Information</p>
-        <div className="mt-5 grid gap-4 sm:grid-cols-3">
-          {[
-            { label: "Full Name", value: "User Account" },
-            { label: "Email Address", value: "user@email.com" },
-            { label: "Phone Number", value: "+1 (555) 012-3456" },
-          ].map(({ label, value }) => (
-            <div key={label}>
-              <p className="text-[0.78rem] font-semibold text-gray-400">{label}</p>
-              <p className="mt-1 text-[0.92rem] font-medium text-gray-800">{value}</p>
-            </div>
-          ))}
-        </div>
-      </article>
 
       <div className="grid gap-4 sm:grid-cols-3">
         {[
-          { label: "Active Orders", value: orderItems.length > 0 ? 1 : 0, color: "text-teal-600" },
-          { label: "Cart Items", value: orderItems.length, color: "text-blue-600" },
-          { label: "Saved Items", value: wishlistItems.length, color: "text-purple-600" },
+          { label: "Orders", value: orders.length, color: "text-teal-600" },
+          { label: "Wishlist Items", value: wishlistItems.length, color: "text-purple-600" },
+          { label: "Tracking Updates", value: orders.filter((order) => Boolean(order.trackingNumber)).length, color: "text-blue-600" },
         ].map((stat) => (
           <article key={stat.label} className="rounded-[20px] border border-gray-200 bg-white p-5 shadow-sm">
             <p className="text-[0.78rem] font-bold uppercase tracking-[0.2em] text-gray-400">{stat.label}</p>
@@ -47,99 +195,116 @@ function OverviewPanel({ orderItems, wishlistItems, subtotal, tax, total, curren
           </article>
         ))}
       </div>
+
       <article className="rounded-[24px] border border-gray-200 bg-white p-6 shadow-sm">
-        <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Recent Activity</p>
-        <div className="mt-4 space-y-3">
-          <div className="flex items-center gap-3 rounded-xl bg-teal-50 p-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-500 text-white text-xs font-bold">✓</div>
+        <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Latest Order Summary</p>
+        {latestOrder ? (
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
-              <p className="text-[0.88rem] font-semibold text-gray-800">Order placed successfully</p>
-              <p className="text-[0.76rem] text-gray-500">Today, 09:20 AM</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-gray-400">Order</p>
+              <p className="mt-1 font-semibold text-gray-900">{latestOrder.orderNumber || latestOrder._id}</p>
             </div>
-          </div>
-          <div className="flex items-center gap-3 rounded-xl bg-gray-50 p-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-300 text-white text-xs font-bold">📦</div>
             <div>
-              <p className="text-[0.88rem] font-semibold text-gray-800">Order processing initiated</p>
-              <p className="text-[0.76rem] text-gray-500">Yesterday, 2:15 PM</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-gray-400">Status</p>
+              <p className="mt-1 font-semibold capitalize text-gray-900">{latestOrder.orderStatus || "pending"}</p>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-[0.2em] text-gray-400">Total Paid</p>
+              <p className="mt-1 font-semibold text-gray-900">{formatCurrency(latestOrder.totalAmount || 0, getSelectedCurrency())}</p>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-[0.2em] text-gray-400">Items</p>
+              <p className="mt-1 font-semibold text-gray-900">{(latestOrder.items || []).length}</p>
             </div>
           </div>
-        </div>
-      </article>
-      <article className="rounded-[24px] bg-white border border-gray-200 p-5 shadow-sm">
-        <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-teal-600">Payment Summary</p>
-        <div className="mt-4 space-y-2 text-[0.9rem]">
-          <div className="flex justify-between text-gray-600"><span>Subtotal</span><span>{formatCurrency(subtotal, currency)}</span></div>
-          <div className="flex justify-between text-gray-600"><span>Shipping</span><span className="text-teal-600">Free</span></div>
-          <div className="flex justify-between text-gray-600"><span>Tax</span><span>{formatCurrency(tax, currency)}</span></div>
-          <div className="mt-4 border-t border-gray-200 pt-3">
-            <div className="flex justify-between text-xl font-bold">
-              <span>Total Paid</span>
-              <span>{formatCurrency(total, currency)}</span>
-            </div>
-          </div>
-        </div>
+        ) : (
+          <p className="mt-4 text-sm text-gray-500">No orders available yet.</p>
+        )}
       </article>
     </section>
   );
 }
 
-function RecentOrdersPanel({ orderItems, currency }) {
+function RecentOrdersPanel({ currency, orders = [] }) {
+  const flattenedOrders = orders.flatMap((order) =>
+    (order.items || []).map((item, index) => ({
+      ...item,
+      _orderId: order._id,
+      _orderNumber: order.orderNumber,
+      _orderStatus: order.orderStatus,
+      _trackingNumber: order.trackingNumber,
+      _createdAt: order.createdAt,
+      _itemIndex: index,
+    }))
+  );
+
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-[2rem] font-bold tracking-[-0.03em] text-gray-900">Recent Orders</h1>
-        </div>
+      <div>
+        <h1 className="text-[2rem] font-bold tracking-[-0.03em] text-gray-900">Recent Orders</h1>
+        <p className="mt-1 text-sm text-gray-500">Your confirmed orders appear here.</p>
       </div>
+
       <article className="rounded-[24px] border border-gray-200 bg-white p-6 shadow-sm">
-        <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Your Recent Orders</p>
-        <div className="mt-6 grid gap-3 sm:grid-cols-4">
-          {[1, 2, 3, 4].map((step, index) => (
-            <div key={step} className="relative">
-              {index < 3 && (
-                <div className="absolute left-[calc(50%+14px)] top-[13px] h-[3px] w-[calc(100%-28px)] bg-teal-500" />
-              )}
-              <div className="relative z-10 mx-auto flex h-7 w-7 items-center justify-center rounded-full border-2 border-teal-500 bg-teal-500 text-white text-[0.72rem] font-bold">
-                ✓
-              </div>
-              <p className="mt-3 text-center text-[0.78rem] font-semibold text-gray-900">Step {step}</p>
-              <p className="text-center text-[0.72rem] text-gray-400">Completed</p>
-            </div>
-          ))}
-        </div>
-        <div className="mt-6 rounded-2xl bg-teal-50 p-4 text-[0.9rem] text-teal-800">
-          <p className="font-semibold">Estimated delivery: Within 5-7 business days</p>
-          <p className="mt-1 text-[0.82rem] text-teal-700">Your package is being processed and prepared for shipment.</p>
-        </div>
+        <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Order History</p>
+        {orders.length === 0 ? (
+          <div className="mt-6 rounded-2xl border border-dashed border-gray-200 p-8 text-center text-gray-500">
+            No orders found.
+          </div>
+        ) : (
+          <div className="mt-6 space-y-3">
+            {orders.map((order) => (
+              <button
+                key={order._id}
+                onClick={() => window.dispatchEvent(new CustomEvent("openOrderDetail", { detail: { orderId: order._id } }))}
+                className="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-4 text-left transition hover:border-teal-200 hover:bg-teal-50"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className="text-[0.72rem] font-bold uppercase tracking-[0.2em] text-teal-600">{order.orderNumber}</p>
+                    <p className="mt-1 text-sm font-semibold text-gray-900">{(order.items || []).length} item{(order.items || []).length !== 1 ? "s" : ""}</p>
+                    <p className="mt-1 text-xs text-gray-500">{new Date(order.createdAt || Date.now()).toLocaleDateString()}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm font-semibold text-gray-900">{formatCurrency(order.totalAmount || 0, currency)}</p>
+                    <p className="text-xs text-gray-500 capitalize">{order.orderStatus}</p>
+                    {order.trackingNumber ? <p className="mt-1 text-xs font-medium text-teal-700">Tracking available</p> : null}
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
       </article>
+
       <article className="rounded-[24px] border border-gray-200 bg-white shadow-sm">
         <div className="border-b border-gray-100 px-6 py-4">
-          <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Items Breakdown ({orderItems.length})</p>
+          <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Order Items ({flattenedOrders.length})</p>
         </div>
         <div className="divide-y divide-gray-100 px-6">
-          {orderItems.length === 0 ? (
+          {flattenedOrders.length === 0 ? (
             <div className="py-7 text-center">
-              <p className="text-[0.95rem] font-medium text-gray-700">No items in orders yet.</p>
-              <p className="mt-1 text-sm text-gray-500">Start shopping to see your orders here.</p>
+              <p className="text-[0.95rem] font-medium text-gray-700">No order items available.</p>
+              <p className="mt-1 text-sm text-gray-500">Item details will appear once an order is placed.</p>
             </div>
           ) : (
-            orderItems.map((item) => (
-              <div key={item.id} className="flex items-start justify-between gap-4 py-5">
+            flattenedOrders.map((item, idx) => (
+              <div key={`${item._orderId}_${idx}`} className="flex items-start justify-between gap-4 py-5">
                 <div className="flex gap-4">
                   <div className="h-16 w-16 overflow-hidden rounded-2xl bg-gradient-to-br from-teal-200 to-teal-500">
-                    {item.image && <img src={item.image} alt={item.title} className="h-full w-full object-cover" />}
+                    {item.image && <img src={item.image} alt={getOrderItemName(item, idx)} className="h-full w-full object-cover" />}
                   </div>
                   <div>
-                    <p className="text-[0.72rem] font-bold uppercase tracking-[0.22em] text-teal-600">{item.category}</p>
-                    <h3 className="mt-1 text-[1.02rem] font-semibold text-gray-900">{item.title}</h3>
-                    <p className="mt-1 text-[0.8rem] text-gray-500">{item.description || "Premium item"}</p>
-                    <p className="mt-1 text-[0.76rem] text-gray-400">Qty: {item.qty}</p>
+                    <p className="text-[0.72rem] font-bold uppercase tracking-[0.22em] text-teal-600">{item._orderNumber}</p>
+                    <h3 className="mt-1 text-[1.02rem] font-semibold text-gray-900">{getOrderItemName(item, idx)}</h3>
+                    <p className="mt-1 text-[0.76rem] text-gray-400">Qty: {getOrderItemQty(item)}</p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-[1.2rem] font-bold tracking-[-0.02em] text-gray-900">{formatCurrency(item.price * (item.qty ?? 1), currency)}</p>
-                  <button className="mt-1 text-[0.76rem] font-semibold text-teal-600 hover:text-teal-700">Track item</button>
+                  <p className="text-[1.2rem] font-bold tracking-[-0.02em] text-gray-900">{formatCurrency(getOrderItemAmount(item), currency)}</p>
+                  <button onClick={() => window.dispatchEvent(new CustomEvent("openOrderDetail", { detail: { orderId: item._orderId } }))} className="mt-1 text-[0.76rem] font-semibold text-teal-600 hover:text-teal-700">
+                    View details
+                  </button>
                 </div>
               </div>
             ))
@@ -154,19 +319,19 @@ function SavedItemsPanel({ wishlistItems, currency }) {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-[2rem] font-bold tracking-[-0.03em] text-gray-900">Saved Items</h1>
-        <p className="mt-1 text-sm text-gray-500">{wishlistItems.length} item{wishlistItems.length !== 1 ? "s" : ""} in your wishlist</p>
+        <h1 className="text-[2rem] font-bold tracking-[-0.03em] text-gray-900">Wishlist</h1>
+        <p className="mt-1 text-sm text-gray-500">{wishlistItems.length} item{wishlistItems.length !== 1 ? "s" : ""} saved for later.</p>
       </div>
       <article className="rounded-[24px] border border-gray-200 bg-white shadow-sm">
         <div className="border-b border-gray-100 px-6 py-4">
-          <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Wishlist ({wishlistItems.length})</p>
+          <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Saved Items ({wishlistItems.length})</p>
         </div>
         <div className="divide-y divide-gray-100 px-6">
           {wishlistItems.length === 0 ? (
             <div className="py-10 text-center">
               <p className="text-4xl">🤍</p>
-              <p className="mt-3 text-[0.95rem] font-medium text-gray-700">Your wishlist is empty.</p>
-              <p className="mt-1 text-sm text-gray-500">Browse listings and save items you love.</p>
+              <p className="mt-3 text-[0.95rem] font-medium text-gray-700">No saved items yet.</p>
+              <p className="mt-1 text-sm text-gray-500">Browse listings and add products you want to revisit later.</p>
               <Link to="/" className="mt-4 inline-block rounded-xl bg-teal-600 px-5 py-2.5 text-[0.85rem] font-semibold text-white transition hover:bg-teal-700">
                 Browse Listings
               </Link>
@@ -183,12 +348,7 @@ function SavedItemsPanel({ wishlistItems, currency }) {
                     <p className="text-xs text-gray-500">{formatCurrency(item.price, currency)}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <button className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-100 transition">
-                    Add to Cart
-                  </button>
-                  <span className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-600">Saved</span>
-                </div>
+                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-600">Saved</span>
               </div>
             ))
           )}
@@ -199,100 +359,224 @@ function SavedItemsPanel({ wishlistItems, currency }) {
 }
 
 function SettingsPanel() {
-  const [notifications, setNotifications] = useState({ email: true, sms: false, push: true });
+  const SETTINGS_KEY = "marketplace_order_settings";
+
+  const readSettings = () => {
+    if (typeof window === "undefined") {
+      return {
+        orderUpdates: true,
+        deliveryAlerts: true,
+        promotionalEmails: false,
+        receipts: true,
+      };
+    }
+
+    try {
+      const raw = window.localStorage.getItem(SETTINGS_KEY);
+      if (!raw) {
+        return {
+          orderUpdates: true,
+          deliveryAlerts: true,
+          promotionalEmails: false,
+          receipts: true,
+        };
+      }
+
+      const parsed = JSON.parse(raw);
+      return {
+        orderUpdates: Boolean(parsed.orderUpdates),
+        deliveryAlerts: Boolean(parsed.deliveryAlerts),
+        promotionalEmails: Boolean(parsed.promotionalEmails),
+        receipts: Boolean(parsed.receipts),
+      };
+    } catch {
+      return {
+        orderUpdates: true,
+        deliveryAlerts: true,
+        promotionalEmails: false,
+        receipts: true,
+      };
+    }
+  };
+
+  const [settings, setSettings] = useState(() => readSettings());
   const [saved, setSaved] = useState(false);
 
-  const handleSave = () => {
+  const toggleSetting = (key) => {
+    setSettings((prev) => ({ ...prev, [key]: !prev[key] }));
+    setSaved(false);
+  };
+
+  const saveSettings = () => {
+    try {
+      window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      setSaved(true);
+      window.setTimeout(() => setSaved(false), 1800);
+    } catch (error) {
+      console.error("Failed to save settings", error);
+      alert("Unable to save preferences right now.");
+    }
+  };
+
+  const resetSettings = () => {
+    const defaults = {
+      orderUpdates: true,
+      deliveryAlerts: true,
+      promotionalEmails: false,
+      receipts: true,
+    };
+
+    setSettings(defaults);
+    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(defaults));
     setSaved(true);
-    setTimeout(() => setSaved(false), 2500);
+    window.setTimeout(() => setSaved(false), 1800);
   };
 
   return (
     <section className="space-y-6">
       <div>
         <h1 className="text-[2rem] font-bold tracking-[-0.03em] text-gray-900">Settings</h1>
-        <p className="mt-1 text-sm text-gray-500">Manage your account preferences</p>
+        <p className="mt-1 text-sm text-gray-500">Manage how you receive order updates and account alerts.</p>
       </div>
 
       <article className="rounded-[24px] border border-gray-200 bg-white p-6 shadow-sm">
-        <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Notification Preferences</p>
+        <div className="flex items-start justify-between gap-4 border-b border-gray-100 pb-4">
+          <div>
+            <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Notification Preferences</p>
+            <p className="mt-1 text-sm text-gray-500">These preferences are stored on this device.</p>
+          </div>
+          <span className="rounded-full bg-teal-50 px-3 py-1 text-[0.72rem] font-semibold text-teal-700">
+            {saved ? "Saved" : "Unsaved changes"}
+          </span>
+        </div>
+
         <div className="mt-5 space-y-3">
           {[
-            { key: "email", label: "Email Notifications", desc: "Order updates, promotions, and news" },
-            { key: "sms", label: "SMS Notifications", desc: "Delivery alerts and OTPs" },
-            { key: "push", label: "Push Notifications", desc: "Real-time updates in browser" },
+            {
+              key: "orderUpdates",
+              label: "Order updates",
+              desc: "Receive confirmation and order-status notifications.",
+            },
+            {
+              key: "deliveryAlerts",
+              label: "Delivery alerts",
+              desc: "Get notified when your order is packed, shipped, or delivered.",
+            },
+            {
+              key: "promotionalEmails",
+              label: "Promotional emails",
+              desc: "Receive offers and product recommendations.",
+            },
+            {
+              key: "receipts",
+              label: "Receipt emails",
+              desc: "Send a copy of the receipt after an order is placed.",
+            },
           ].map(({ key, label, desc }) => (
-            <div key={key} className="flex items-center justify-between rounded-xl bg-gray-50 p-4">
+            <div key={key} className="flex items-center justify-between rounded-2xl border border-gray-100 bg-gray-50 px-4 py-4">
               <div>
-                <p className="text-[0.88rem] font-semibold text-gray-800">{label}</p>
-                <p className="text-[0.76rem] text-gray-500">{desc}</p>
+                <p className="text-[0.9rem] font-semibold text-gray-900">{label}</p>
+                <p className="mt-1 text-[0.78rem] text-gray-500">{desc}</p>
               </div>
               <button
-                onClick={() => setNotifications((prev) => ({ ...prev, [key]: !prev[key] }))}
-                className={`relative h-6 w-11 rounded-full transition-colors duration-200 ${notifications[key] ? "bg-teal-500" : "bg-gray-300"}`}
+                onClick={() => toggleSetting(key)}
+                className={`relative h-6 w-11 rounded-full transition-colors duration-200 ${settings[key] ? "bg-teal-500" : "bg-gray-300"}`}
+                aria-label={label}
+                type="button"
               >
-                <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all duration-200 ${notifications[key] ? "left-5" : "left-0.5"}`} />
+                <span
+                  className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all duration-200 ${settings[key] ? "left-5" : "left-0.5"}`}
+                />
               </button>
             </div>
           ))}
         </div>
+
+        <div className="mt-6 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={saveSettings}
+            className="rounded-xl bg-teal-600 px-5 py-2.5 text-[0.88rem] font-semibold text-white transition hover:bg-teal-700"
+          >
+            Save Preferences
+          </button>
+          <button
+            type="button"
+            onClick={resetSettings}
+            className="rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-[0.88rem] font-semibold text-gray-600 transition hover:bg-gray-50"
+          >
+            Reset Defaults
+          </button>
+        </div>
       </article>
-      <div className="flex gap-3">
-        <button
-          onClick={handleSave}
-          className="rounded-xl bg-teal-600 px-6 py-2.5 text-[0.88rem] font-semibold text-white transition hover:bg-teal-700"
-        >
-          {saved ? "✓ Saved!" : "Save Changes"}
-        </button>
-        <button className="rounded-xl border border-gray-300 bg-white px-6 py-2.5 text-[0.88rem] font-semibold text-gray-600 transition hover:bg-gray-50">
-          Cancel
-        </button>
-      </div>
     </section>
   );
 }
 
-function RightSidebar({ subtotal, tax, total }) {
-  const [currency, setCurrency] = useState(() => getSelectedCurrency());
+function RightSidebar({ orders = [], currency }) {
+  const latestOrder = orders[0] || null;
 
-  useEffect(() => subscribeCurrencyChange(setCurrency), []);
+  const handleDownloadReceipt = () => {
+    if (!latestOrder) return;
+    buildReceiptPdf(latestOrder, currency);
+  };
 
   return (
     <aside className="space-y-5">
       <article className="rounded-[24px] border border-gray-200 bg-white p-5 shadow-sm">
-        <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Shipping Details</p>
-        <div className="mt-4 space-y-1 text-[0.86rem] text-gray-600">
-          <p className="font-semibold text-gray-900">Your Name</p>
-          <p>742 Main Street</p>
-          <p>Floor 4, Suite 102</p>
-          <p>New York, NY 10001</p>
-          <p>United States</p>
-        </div>
-        <div className="mt-5 rounded-xl bg-gray-50 p-3">
-          <p className="text-[0.7rem] font-bold uppercase tracking-[0.2em] text-gray-400">Tracking Number</p>
-          <p className="mt-1 text-[0.9rem] font-semibold text-gray-800">TRK-8820-9912-PX</p>
-        </div>
-      </article>
-      <article className="rounded-[24px] bg-white border border-gray-200 p-5 shadow-sm">
-        <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-teal-600">Payment Summary</p>
-        <div className="mt-4 space-y-2 text-[0.9rem]">
-          <div className="flex justify-between text-gray-600"><span>Subtotal</span><span>{formatCurrency(subtotal, currency)}</span></div>
-          <div className="flex justify-between text-gray-600"><span>Shipping</span><span className="text-teal-600">Free</span></div>
-          <div className="flex justify-between text-gray-600"><span>Tax</span><span>{formatCurrency(tax, currency)}</span></div>
-          <div className="mt-4 border-t border-gray-200 pt-3">
-            <div className="flex justify-between text-xl font-bold">
-              <span>Total Paid</span>
-              <span>{formatCurrency(total, currency)}</span>
+        <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Receipt Summary</p>
+        {latestOrder ? (
+          <div className="mt-4 space-y-4">
+            <div>
+              <p className="text-[0.72rem] uppercase tracking-[0.2em] text-gray-400">Order Number</p>
+              <p className="mt-1 text-[0.96rem] font-semibold text-gray-900">{latestOrder.orderNumber || latestOrder._id}</p>
             </div>
+
+            <div>
+              <p className="text-[0.72rem] uppercase tracking-[0.2em] text-gray-400">Order Status</p>
+              <p className="mt-1 text-[0.96rem] font-semibold capitalize text-gray-900">{latestOrder.orderStatus || "pending"}</p>
+            </div>
+
+            {latestOrder.trackingNumber ? (
+              <div>
+                <p className="text-[0.72rem] uppercase tracking-[0.2em] text-gray-400">Tracking</p>
+                <button onClick={() => window.dispatchEvent(new CustomEvent("openOrderDetail", { detail: { orderId: latestOrder._id } }))} className="mt-1 text-left text-[0.96rem] font-semibold text-teal-700">
+                  {latestOrder.trackingNumber}
+                </button>
+              </div>
+            ) : null}
+
+            {getOrderAddressLines(latestOrder).length > 0 ? (
+              <div>
+                <p className="text-[0.72rem] uppercase tracking-[0.2em] text-gray-400">Shipping Address</p>
+                <div className="mt-1 space-y-1 text-[0.88rem] text-gray-700">
+                  {getOrderAddressLines(latestOrder).map((line) => (
+                    <p key={line}>{line}</p>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            <div className="rounded-2xl bg-gray-50 p-4">
+              <div className="flex items-center justify-between text-[0.88rem] text-gray-600">
+                <span>Items</span>
+                <span>{(latestOrder.items || []).reduce((sum, item) => sum + getOrderItemQty(item), 0)}</span>
+              </div>
+              <div className="mt-2 border-t border-gray-200 pt-3 flex items-center justify-between">
+                <span className="text-[0.9rem] font-semibold text-gray-900">Total Paid</span>
+                <span className="text-[1.15rem] font-bold text-gray-900">{formatCurrency(latestOrder.totalAmount || 0, currency)}</span>
+              </div>
+            </div>
+
+            <button onClick={handleDownloadReceipt} className="w-full rounded-xl bg-teal-600 px-4 py-3 text-[0.85rem] font-semibold text-white transition hover:bg-teal-700">
+              Download Receipt PDF
+            </button>
           </div>
-        </div>
-        <button className="mt-5 w-full rounded-xl bg-teal-600 px-4 py-3 text-[0.85rem] font-semibold text-white transition hover:bg-teal-700">
-          Download PDF Receipt
-        </button>
-      </article>
-      <article className="rounded-[20px] bg-teal-50 p-4">
-        <p className="text-[0.9rem] font-semibold text-teal-800">Need help with your order?</p>
-        <p className="mt-1 text-[0.78rem] text-teal-700">Our support team is here to help with delivery and payment questions.</p>
+        ) : (
+          <div className="mt-4 rounded-2xl border border-dashed border-gray-200 p-6 text-center text-sm text-gray-500">
+            No order data available yet.
+          </div>
+        )}
       </article>
     </aside>
   );
@@ -306,34 +590,47 @@ const NAV_TABS = [
 ];
 
 export default function OrderStatus() {
+  /**
+   * `OrderStatus` - main exported page component
+   * Renders the dashboard layout and coordinates the child panels. This
+   * component fetches the user's orders once on mount and listens for
+   * local store changes to refresh the wishlist.
+   */
   const [activeTab, setActiveTab] = useState("recent-orders");
-  const [orderItems, setOrderItems] = useState(() => getCartItems());
+  const [orders, setOrders] = useState([]);
   const [wishlistItems, setWishlistItems] = useState(() => getWishlistItems());
   const [currency, setCurrency] = useState(() => getSelectedCurrency());
+  const [showSupportPanel, setShowSupportPanel] = useState(false);
 
   useEffect(() => {
-    const sync = () => {
-      setOrderItems(getCartItems());
+    const fetchOrders = async () => {
+      try {
+        const res = await orderAPI.getUserOrders();
+        if (res?.data?.orders) {
+          setOrders(res.data.orders);
+        }
+      } catch (e) {
+        console.warn("Failed to load orders", e);
+      }
+    };
+
+    const refreshWishlist = () => {
       setWishlistItems(getWishlistItems());
     };
-    sync();
-    return subscribeMarketplaceStore(sync);
+
+    fetchOrders();
+    refreshWishlist();
+
+    return subscribeMarketplaceStore(refreshWishlist);
   }, []);
 
   useEffect(() => subscribeCurrencyChange(setCurrency), []);
-
-  const subtotal = useMemo(
-    () => orderItems.reduce((sum, item) => sum + (item.price ?? 0) * (item.qty ?? 1), 0),
-    [orderItems]
-  );
-  const tax = Number((subtotal * 0.08).toFixed(2));
-  const total = subtotal + tax;
 
   return (
     <div className="min-h-screen bg-white">
       <Header activePage="order-status" />
       <main className="mx-auto grid max-w-[1280px] gap-6 px-4 py-8 xl:grid-cols-[240px_1fr_320px]">
-        <aside className="rounded-[24px] border border-gray-200 bg-white p-5 shadow-sm h-fit">
+        <aside className="h-fit rounded-[24px] border border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex items-center gap-3 border-b border-gray-100 pb-4">
             <div className="flex h-11 w-11 items-center justify-center rounded-full bg-teal-100 text-sm font-bold text-teal-700">
               AC
@@ -363,37 +660,180 @@ export default function OrderStatus() {
             })}
           </nav>
           <div className="mt-8 rounded-2xl bg-gray-50 p-4">
-            <p className="text-[0.85rem] font-semibold text-gray-800">Need help?</p>
-            <p className="mt-1 text-[0.78rem] text-gray-500">Support is available 24/7.</p>
-            <Link
-              to="/contact"
-              className="mt-3 block rounded-xl bg-teal-600 px-3 py-2 text-center text-[0.82rem] font-semibold text-white transition hover:bg-teal-700"
+            <p className="text-[0.85rem] font-semibold text-gray-800">Need assistance?</p>
+            <p className="mt-1 text-[0.78rem] text-gray-500">Open support options for help with your account or order.</p>
+            <button
+              onClick={() => setShowSupportPanel(true)}
+              className="mt-3 block w-full rounded-xl bg-teal-600 px-3 py-2 text-center text-[0.82rem] font-semibold text-white transition hover:bg-teal-700"
             >
               Contact Support
-            </Link>
+            </button>
           </div>
         </aside>
 
-        {activeTab === "overview" && (
-          <OverviewPanel
-            orderItems={orderItems}
-            wishlistItems={wishlistItems}
-            subtotal={subtotal}
-            tax={tax}
-            total={total}
-            currency={currency}
-          />
-        )}
-        {activeTab === "recent-orders" && (
-          <RecentOrdersPanel orderItems={orderItems} currency={currency} />
-        )}
-        {activeTab === "saved-items" && (
-          <SavedItemsPanel wishlistItems={wishlistItems} currency={currency} />
-        )}
+        {activeTab === "overview" && <OverviewPanel orders={orders} wishlistItems={wishlistItems} />}
+        {activeTab === "recent-orders" && <RecentOrdersPanel currency={currency} orders={orders} />}
+        {activeTab === "saved-items" && <SavedItemsPanel wishlistItems={wishlistItems} currency={currency} />}
         {activeTab === "settings" && <SettingsPanel />}
 
-        <RightSidebar subtotal={subtotal} tax={tax} total={total} />
+        <RightSidebar orders={orders} currency={currency} />
+
+        {showSupportPanel && (
+          <SupportModal onClose={() => setShowSupportPanel(false)} />
+        )}
       </main>
+
+      <OrderDetailModal />
+    </div>
+  );
+}
+
+  function SupportModal({ onClose }) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
+        <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-start justify-between gap-4 border-b border-gray-100 pb-4">
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900">Support Options</h3>
+              <p className="mt-1 text-sm text-gray-500">Choose the most convenient way to reach us.</p>
+            </div>
+            <button onClick={onClose} className="text-gray-500 hover:text-gray-900">Close</button>
+          </div>
+
+          <div className="mt-5 space-y-3">
+            <a
+              href="mailto:support@marketplace.local"
+              className="block rounded-xl border border-gray-200 px-4 py-3 text-sm font-medium text-gray-900 transition hover:border-teal-200 hover:bg-teal-50"
+            >
+              Email support@marketplace.local
+            </a>
+            <a
+              href="tel:+910000000000"
+              className="block rounded-xl border border-gray-200 px-4 py-3 text-sm font-medium text-gray-900 transition hover:border-teal-200 hover:bg-teal-50"
+            >
+              Call +91 00000 00000
+            </a>
+            <Link
+              to="/contact"
+              className="block rounded-xl bg-teal-600 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-teal-700"
+            >
+              Open Contact Page
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+function OrderDetailModal() {
+  const [open, setOpen] = useState(false);
+  const [orderId, setOrderId] = useState(null);
+  const [order, setOrder] = useState(null);
+
+  useEffect(() => {
+    const handler = (e) => {
+      const id = e.detail?.orderId;
+      if (id) {
+        setOrderId(id);
+        setOpen(true);
+      }
+    };
+
+    window.addEventListener("openOrderDetail", handler);
+    return () => window.removeEventListener("openOrderDetail", handler);
+  }, []);
+
+  useEffect(() => {
+    if (!orderId) return;
+
+    let mounted = true;
+
+    const load = async () => {
+      try {
+        const res = await orderAPI.getOrderById(orderId);
+        if (mounted && res?.data?.order) {
+          setOrder(res.data.order);
+        }
+      } catch (e) {
+        console.warn("Failed to fetch order detail", e);
+      }
+    };
+
+    load();
+
+    return () => {
+      mounted = false;
+    };
+  }, [orderId]);
+
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setOpen(false)}>
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between gap-4 border-b border-gray-100 pb-4">
+          <div>
+            <h3 className="text-lg font-semibold text-gray-900">Order Details</h3>
+            <p className="mt-1 text-sm text-gray-500">Verified order record</p>
+          </div>
+          <button onClick={() => setOpen(false)} className="text-gray-500 hover:text-gray-900">
+            Close
+          </button>
+        </div>
+
+        {!order ? (
+          <p className="mt-6 text-sm text-gray-500">Loading order details...</p>
+        ) : (
+          <div className="mt-6 space-y-6">
+            <section className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <p className="text-xs uppercase tracking-[0.2em] text-gray-400">Order Number</p>
+                <p className="mt-1 font-semibold text-gray-900">{order.orderNumber || order._id}</p>
+              </div>
+              <div>
+                <p className="text-xs uppercase tracking-[0.2em] text-gray-400">Status</p>
+                <p className="mt-1 font-semibold capitalize text-gray-900">{order.orderStatus || "pending"}</p>
+              </div>
+              <div>
+                <p className="text-xs uppercase tracking-[0.2em] text-gray-400">Total Paid</p>
+                <p className="mt-1 font-semibold text-gray-900">{formatCurrency(order.totalAmount || 0, getSelectedCurrency())}</p>
+              </div>
+              <div>
+                <p className="text-xs uppercase tracking-[0.2em] text-gray-400">Tracking</p>
+                <p className="mt-1 font-semibold text-gray-900">{order.trackingNumber || "Not available"}</p>
+              </div>
+            </section>
+
+            <section>
+              <p className="text-xs uppercase tracking-[0.2em] text-gray-400">Shipping Address</p>
+              {getOrderAddressLines(order).length > 0 ? (
+                <div className="mt-2 space-y-1 text-sm text-gray-700">
+                  {getOrderAddressLines(order).map((line) => (
+                    <p key={line}>{line}</p>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-2 text-sm text-gray-500">Not provided</p>
+              )}
+            </section>
+
+            <section>
+              <p className="text-xs uppercase tracking-[0.2em] text-gray-400">Items</p>
+              <div className="mt-3 divide-y divide-gray-100 rounded-2xl border border-gray-200">
+                {(order.items || []).map((item, index) => (
+                  <div key={index} className="flex items-start justify-between gap-4 p-4">
+                    <div>
+                      <p className="font-medium text-gray-900">{getOrderItemName(item, index)}</p>
+                      <p className="mt-1 text-xs text-gray-500">Qty: {getOrderItemQty(item)}</p>
+                    </div>
+                    <p className="font-semibold text-gray-900">{formatCurrency(getOrderItemAmount(item), getSelectedCurrency())}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -20,6 +20,15 @@ import {
   subscribeCurrencyChange,
 } from "../utility/currency.js";
 
+/**
+ * Header component
+ * ----------------
+ * Top-level navigation and quick-access UI used across the app. This
+ * component is presentational and coordinates small, focused child
+ * components such as cart and chat modals. Comments here are purely
+ * non-functional and intended to help future maintainers.
+ */
+
 function Header({
   activePage = "home",
   searchQuery = "",

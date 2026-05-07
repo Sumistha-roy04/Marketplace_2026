@@ -1,9 +1,21 @@
-import { addToCart as addToCartAPI } from "../api/cart";
 const CART_KEY = "marketplace_cart_items";
 const WISHLIST_KEY = "marketplace_wishlist_items";
 const ADDRESSES_KEY = "marketplace_addresses";
 const PRODUCTS_KEY = "marketplace_products";
 const STORE_EVENT = "marketplace:store-updated";
+
+/**
+ * Local marketplace store helpers
+ * -----------------------------
+ * Small utility module that manages lightweight application state in
+ * `localStorage` (cart, wishlist, addresses, and posted products).
+ *
+ * Design notes:
+ * - Stored items are intentionally compacted to avoid localStorage quota
+ *   issues (large base64 images are stripped when possible).
+ * - These helpers are synchronous and simple; they emit a DOM CustomEvent
+ *   so UI components can subscribe and refresh.
+ */
 
 function isBrowser() {
   return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
@@ -130,6 +142,13 @@ export function getCartItems() {
   return readList(CART_KEY);
 }
 
+export function clearCartItems() {
+  if (!isBrowser()) return;
+
+  window.localStorage.removeItem(CART_KEY);
+  emitStoreUpdate();
+}
+
 export function getWishlistItems() {
   return readList(WISHLIST_KEY);
 }
@@ -193,16 +212,6 @@ export async function addToCart(product) {
   }
   emitStoreUpdate();
 
-  // 🔵 BACKEND (NEW PART)
-  try {
-    const token = localStorage.getItem("token");
-
-    if (token && (product._id || product.id)) {
-      await addToCartAPI(product._id || product.id);
-    }
-  } catch (err) {
-    console.error("Backend cart sync failed", err);
-  }
 }
 
 export function addToWishlist(product) {

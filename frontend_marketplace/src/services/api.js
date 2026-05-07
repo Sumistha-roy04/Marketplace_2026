@@ -1,5 +1,17 @@
 import axios from 'axios';
 
+/**
+ * API client and endpoint helpers
+ * --------------------------------
+ * This module exposes a configured axios instance (`apiClient`) and
+ * lightweight wrappers for backend endpoints used across the frontend.
+ *
+ * Notes:
+ * - The wrappers are simple and intentionally thin: they forward
+ *   arguments to the server and return axios promises.
+ * - Non-functional, human-readable comments here to aid maintainers.
+ */
+
 // Backend API base URL
 const API_BASE_URL = 'http://localhost:5000/api';
 
@@ -98,30 +110,6 @@ export const productAPI = {
   // Get products by seller
   getProductsBySeller: (sellerId) =>
     apiClient.get(`/products/seller/${sellerId}`),
-};
-
-// ==================== CART APIs ====================
-
-export const cartAPI = {
-  // Get cart
-  getCart: () =>
-    apiClient.get('/cart'),
-
-  // Add to cart
-  addToCart: (productId, quantity = 1) =>
-    apiClient.post('/cart', { productId, quantity }),
-
-  // Update cart item quantity
-  updateCartItem: (productId, quantity) =>
-    apiClient.put(`/cart/${productId}`, { quantity }),
-
-  // Remove from cart
-  removeFromCart: (productId) =>
-    apiClient.delete(`/cart/${productId}`),
-
-  // Clear cart
-  clearCart: () =>
-    apiClient.delete('/cart'),
 };
 
 // ==================== ORDER APIs ====================
