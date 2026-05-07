@@ -16,12 +16,14 @@ import {
   subscribeMarketplaceStore,
   getAddresses,
 } from "../../utility/marketplaceStore.js";
+import { orderAPI, cartAPI } from "../../services/api.js";
 
 export default function Checkout() {
   const navigate = useNavigate();
 
   const [cart, setCart] = useState([]);
   const [paymentMethod, setPaymentMethod] = useState("upi");
+  const [serverTotals, setServerTotals] = useState(null);
 
   const [currency, setCurrency] = useState(() =>
     getSelectedCurrency()
@@ -147,6 +149,46 @@ export default function Checkout() {
     platformFee +
     gst;
 
+  // Request server-side preview for authoritative totals
+  useEffect(() => {
+    let mounted = true;
+
+    const fetchPreview = async () => {
+      if (cart.length === 0) {
+        setServerTotals(null);
+        return;
+      }
+
+      const payload = {
+        items: cart.map((item) => ({
+          product: item.id,
+          quantity: item.qty,
+          price: item.price,
+        })),
+        shippingAddress: { ...form, country: 'India' },
+        paymentMethod,
+        preview: true,
+      };
+
+      try {
+        const res = await orderAPI.previewOrder(payload);
+        if (!mounted) return;
+        if (res?.data?.totals) {
+          setServerTotals(res.data.totals);
+        }
+      } catch (e) {
+        console.warn('Order preview failed', e);
+        setServerTotals(null);
+      }
+    };
+
+    fetchPreview();
+
+    return () => {
+      mounted = false;
+    };
+  }, [cart, form, paymentMethod]);
+
   // Quantity controls
   const handleQuantityChange = (
     itemId,
@@ -205,53 +247,32 @@ export default function Checkout() {
       },
 
       paymentMethod,
+      totalAmount: total,
     };
 
     try {
-      const res = await fetch(
-        "/api/orders",
-        {
-          method: "POST",
+      const res = await orderAPI.createOrder(payload);
 
-          headers: {
-            "Content-Type":
-              "application/json",
-
-            Authorization: `Bearer ${token}`,
-          },
-
-          body: JSON.stringify(payload),
+      if (res.data && res.data.success) {
+        try {
+          await cartAPI.clearCart();
+        } catch (e) {
+          console.warn("Server cart clear failed", e);
         }
-      );
-
-      const data = await res.json();
-
-      if (data.success) {
-        await fetch("/api/cart", {
-          method: "DELETE",
-
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
 
         setCart([]);
 
-        alert(
-          "Order placed successfully!"
-        );
+        alert("Order placed successfully!");
+        if (res.data.order && (res.data.order._id || res.data.order.id)) {
+          const id = res.data.order._id || res.data.order.id;
+          navigate(`/order-status?order=${id}`);
+        }
       } else {
-        alert(
-          data.message ||
-            "Checkout failed"
-        );
+        alert(res.data?.message || "Checkout failed");
       }
     } catch (error) {
-      console.error(error);
-
-      alert(
-        "Network error, please try again"
-      );
+      console.error("Order create failed", error);
+      alert("Network error, please try again");
     }
   };
 
@@ -413,11 +434,11 @@ export default function Checkout() {
             <span>Total payable</span>
 
             <span>
-              {formatCurrency(
-                total,
-                currency
-              )}
-            </span>
+                  {formatCurrency(
+                    serverTotals?.totalAmount ?? total,
+                    currency
+                  )}
+                </span>
           </div>
         </div>
 
@@ -614,7 +635,7 @@ export default function Checkout() {
           className="w-full bg-teal-600 hover:bg-teal-700 text-white h-12 rounded-xl font-semibold"
         >
           Place order · ₹
-          {total.toLocaleString()}
+            {(serverTotals?.totalAmount ?? total).toLocaleString()}
         </button>
       </div>
     </div>

@@ -100,12 +100,39 @@ export const productAPI = {
     apiClient.get(`/products/seller/${sellerId}`),
 };
 
+// ==================== CART APIs ====================
+
+export const cartAPI = {
+  // Get cart
+  getCart: () =>
+    apiClient.get('/cart'),
+
+  // Add to cart
+  addToCart: (productId, quantity = 1) =>
+    apiClient.post('/cart', { productId, quantity }),
+
+  // Update cart item quantity
+  updateCartItem: (productId, quantity) =>
+    apiClient.put(`/cart/${productId}`, { quantity }),
+
+  // Remove from cart
+  removeFromCart: (productId) =>
+    apiClient.delete(`/cart/${productId}`),
+
+  // Clear cart
+  clearCart: () =>
+    apiClient.delete('/cart'),
+};
+
 // ==================== ORDER APIs ====================
 
 export const orderAPI = {
   // Create order
   createOrder: (orderData) =>
     apiClient.post('/orders', orderData),
+  // Preview order totals without creating an order
+  previewOrder: (orderData) =>
+    apiClient.post('/orders/preview', orderData),
 
   // Get user orders
   getUserOrders: () =>

@@ -1,13 +1,13 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect, useMemo } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import ProductCard from "../../components/ProductCard.jsx";
 import Header from "../../components/Header.jsx";
 import RecentlyViewed from "../../components/RecentlyViewed.jsx";
+import CategoriesBar from "../../components/CategoriesBar.jsx";
 import SavedSearchesWidget from "../../components/SavedSearchesWidget.jsx";
 import { productsData } from "../../constants/products.js";
 import { productAPI } from "../../services/api.js";
 import { isDarkModeEnabled, setDarkMode } from "../../utility/theme.js";
-import { addToRecentlyViewed } from "../../utility/userTracking.js";
 
 const HERO_IMAGES = [
   "https://images.unsplash.com/photo-1607083206968-13611e3d76db",
@@ -17,38 +17,32 @@ const HERO_IMAGES = [
 
 function Home() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [products, setProducts] = useState(productsData);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All Ads");
 
   const [currentSlide, setCurrentSlide] = useState(0);
   const [darkMode, setDarkModeState] = useState(() => isDarkModeEnabled());
 
-  // Fetch products from backend
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        setLoading(true);
-        const response = await productAPI.getAllProducts();
-        if (response.data.products && response.data.products.length > 0) {
-          setProducts(response.data.products);
-          setError(null);
-        } else {
-          // Use mock data if no products from backend
-          setProducts(productsData);
-        }
-      } catch (err) {
-        console.warn("Failed to fetch from backend, using mock data:", err.message);
-        // Use mock data as fallback
+  const fetchProducts = async () => {
+    try {
+      const response = await productAPI.getAllProducts();
+      if (response.data.products && response.data.products.length > 0) {
+        setProducts(response.data.products);
+      } else {
         setProducts(productsData);
-      } finally {
-        setLoading(false);
       }
-    };
+    } catch (err) {
+      console.warn("Failed to fetch from backend, using mock data:", err.message);
+      setProducts(productsData);
+    }
+  };
 
+  // Fetch products on mount and whenever we return to home page
+  useEffect(() => {
     fetchProducts();
-  }, []);
+  }, [location.pathname]);
 
   useEffect(() => {
     // Rotate hero visuals on a fixed interval for lightweight motion.
@@ -67,6 +61,16 @@ function Home() {
     window.addEventListener("themechange", onThemeChange);
     return () => window.removeEventListener("themechange", onThemeChange);
   }, []);
+
+  const visibleProducts = useMemo(() => {
+    if (selectedCategory === "All Ads") {
+      return products;
+    }
+
+    return products.filter(
+      (item) => item.category?.toLowerCase() === selectedCategory.toLowerCase()
+    );
+  }, [products, selectedCategory]);
 
   const handleSearchSubmit = (event) => {
     // Normalize empty searches to the base search route.
@@ -100,17 +104,21 @@ function Home() {
         </div>
       </div>
 
-      
+      <div className="mx-auto w-full max-w-6xl px-6">
+        <CategoriesBar
+          selectedCategory={selectedCategory}
+          setSelectedCategory={setSelectedCategory}
+        />
+      </div>
 
       <div className="max-w-6xl mx-auto p-6">
-        {products.length === 0 && <p>No products available</p>}
+        {visibleProducts.length === 0 && <p>No products available</p>}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {products.map((item, index) => (
+          {visibleProducts.map((item, index) => (
             <ProductCard
               key={item.id ?? index}
               product={item}
-              onClick={() => setSelectedProduct(item)}
             />
           ))}
         </div>

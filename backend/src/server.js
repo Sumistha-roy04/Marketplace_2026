@@ -21,9 +21,28 @@ connectDB().catch((error) => {
   process.exit(1);
 });
 
+// Configure CORS to accept frontend from any port
+const getCorsOrigin = () => {
+  const corsOrigin = process.env.CORS_ORIGIN || 'http://localhost:5173';
+  
+  // In development, allow any localhost port
+  if (NODE_ENV === 'development') {
+    return (origin, callback) => {
+      if (!origin || origin.includes('localhost') || origin.includes('127.0.0.1')) {
+        callback(null, true);
+      } else {
+        callback(new Error('Not allowed by CORS'));
+      }
+    };
+  }
+  
+  // In production, use specific origin
+  return corsOrigin;
+};
+
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN,
+    origin: getCorsOrigin(),
     credentials: true,
   })
 );

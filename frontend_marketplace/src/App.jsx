@@ -23,6 +23,7 @@ import { applyTheme, isDarkModeEnabled } from "./utility/theme.js";
 import BestDeals from "./Pages/BestDeals/BestDeals.jsx";
 import { AuthProvider } from "./contexts/AuthContext.jsx";
 import Checkout from "./Pages/Checkout/Checkout.jsx";
+import MyAds from "./Pages/MyAds/MyAds.jsx";
 
 function App() {
   useEffect(() => {
@@ -50,7 +51,7 @@ function App() {
         <Route path="/order-status" element={<OrderStatus />} />
         <Route path="/search" element={<Search />} />
         <Route path="/blog" element={<Blog />} />
-        <Route path="/my-ads" element={<Account />} />
+        <Route path="/my-ads" element={<MyAds />} />
         <Route path="/terms" element={<TermsConditions />} />
         <Route path="/terms-and-conditions" element={<TermsConditions />} />
         <Route path="/category/:categoryName" element={<CategoryPage />} />

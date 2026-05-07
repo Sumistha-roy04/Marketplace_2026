@@ -18,7 +18,7 @@ import {
   subscribeCurrencyChange,
 } from "../../utility/currency.js";
 import { DUMMY_USER, DUMMY_MESSAGES, DUMMY_TRANSACTIONS, ACCOUNT_NAV_ITEMS } from "../../constants/account.js";
-import { userAPI } from "../../services/api.js";
+import { userAPI, productAPI, orderAPI } from "../../services/api.js";
 
 export default function Account() {
   const navigate = useNavigate();
@@ -38,6 +38,8 @@ export default function Account() {
     JSON.parse(localStorage.getItem("myAds") || "[]")
   );
 
+  const [orders, setOrders] = useState([]);
+
   const [wishlist, setWishlist] = useState(getWishlistItems());
   const [addresses, setAddresses] = useState(() => getAddresses());
 
@@ -52,17 +54,32 @@ export default function Account() {
     country: "India",
   });
 
-  // Fetch user details from backend on component mount
+  // Fetch user details and their products from backend on component mount
   useEffect(() => {
-    const fetchUserDetails = async () => {
+    const fetchUserDetailsAndProducts = async () => {
       try {
-        const response = await userAPI.getProfile();
-        if (response.data.user) {
-          setUser(response.data.user);
-          setName(response.data.user.name || DUMMY_USER.name);
-          setPhone(response.data.user.phone || DUMMY_USER.phone);
-          setLocation(response.data.user.location || DUMMY_USER.location);
-          localStorage.setItem("user", JSON.stringify(response.data.user));
+        const userResponse = await userAPI.getProfile();
+        if (userResponse.data.user) {
+          const userData = userResponse.data.user;
+          setUser(userData);
+          setName(userData.name || DUMMY_USER.name);
+          setPhone(userData.phone || DUMMY_USER.phone);
+          setLocation(userData.location || DUMMY_USER.location);
+          localStorage.setItem("user", JSON.stringify(userData));
+
+          // Fetch user's products from backend
+          if (userData.id || userData._id) {
+            try {
+              const sellerId = userData.id || userData._id;
+              const productsResponse = await productAPI.getProductsBySeller(sellerId);
+              if (productsResponse.data.products && Array.isArray(productsResponse.data.products)) {
+                setMyAds(productsResponse.data.products);
+              }
+            } catch (productErr) {
+              console.error("Failed to fetch user products:", productErr);
+              // Keep existing myAds if API fails
+            }
+          }
         }
       } catch (error) {
         console.error("Failed to fetch user details:", error);
@@ -70,7 +87,7 @@ export default function Account() {
       }
     };
 
-    fetchUserDetails();
+    fetchUserDetailsAndProducts();
   }, []);
 
   // If navigated with ?tab=Addresses open that tab
@@ -114,6 +131,22 @@ export default function Account() {
   }, []);
 
   useEffect(() => subscribeCurrencyChange(setCurrency), []);
+
+  useEffect(() => {
+    const loadOrders = async () => {
+      if (activeTab !== "Orders") return;
+      try {
+        const res = await orderAPI.getUserOrders();
+        if (res.data && Array.isArray(res.data.orders)) {
+          setOrders(res.data.orders);
+        }
+      } catch (err) {
+        console.error("Failed to load orders:", err);
+      }
+    };
+
+    loadOrders();
+  }, [activeTab]);
 
   const logout = () => {
     localStorage.removeItem("user");
@@ -165,10 +198,19 @@ export default function Account() {
     setAddresses(getAddresses());
   };
 
-  const deleteAd = (id) => {
-    const updated = myAds.filter((a) => a.id !== id);
-    setMyAds(updated);
-    localStorage.setItem("myAds", JSON.stringify(updated));
+  const deleteAd = async (id) => {
+    if (!confirm("Are you sure you want to delete this ad?")) return;
+    
+    try {
+      // Delete from backend
+      await productAPI.deleteProduct(id);
+      // Remove from UI
+      const updated = myAds.filter((a) => a.id !== id);
+      setMyAds(updated);
+    } catch (error) {
+      console.error("Failed to delete ad:", error);
+      alert("Failed to delete ad. Please try again.");
+    }
   };
 
   return (
@@ -286,27 +328,42 @@ export default function Account() {
                   <p className="text-sm mt-1">Click "Post New Ad" to get started</p>
                 </div>
               ) : (
-                <div className="flex flex-col gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {myAds.map((ad) => (
-                    <div key={ad.id} className="flex items-center gap-4 border border-gray-100 rounded-xl p-4">
-                      <img src={ad.image} alt={ad.title} className="w-20 h-14 rounded-lg object-cover shrink-0" />
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-gray-800 truncate">{ad.title}</p>
-                        <p className="text-teal-600 font-semibold text-sm mt-1">{formatCurrency(ad.price, currency)}</p>
-                        <p className="text-xs text-gray-400 mt-0.5">{ad.category}</p>
+                    <div key={ad.id} className="border border-gray-100 rounded-xl overflow-hidden hover:shadow-lg transition cursor-pointer"
+                         onClick={() => navigate(`/product/${ad.id}`)}>
+                      <div className="relative bg-gray-200 h-40 overflow-hidden">
+                        <img 
+                          src={ad.image || ad.photos?.[0] || 'https://via.placeholder.com/400x300?text=No+Image'} 
+                          alt={ad.title} 
+                          className="w-full h-full object-cover" 
+                        />
                       </div>
-                      <div className="flex flex-col items-end gap-2">
-                        <span className={`text-xs px-3 py-1 rounded-full font-medium ${
-                          ad.status === "Active" ? "bg-teal-50 text-teal-700" : "bg-gray-100 text-gray-500"
-                        }`}>
-                          {ad.status}
-                        </span>
-                        <button
-                          onClick={() => deleteAd(ad.id)}
-                          className="text-xs text-red-400 hover:underline"
-                        >
-                          Delete
-                        </button>
+                      <div className="p-4">
+                        <p className="font-semibold text-gray-800 line-clamp-2">{ad.title}</p>
+                        <p className="text-teal-600 font-bold text-lg mt-2">{formatCurrency(ad.price, currency)}</p>
+                        <p className="text-xs text-gray-500 mt-1">{ad.category}</p>
+                        <p className="text-xs text-gray-400 mt-1">{ad.time || 'Just now'}</p>
+                        <div className="flex gap-2 mt-4">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/product/${ad.id}`);
+                            }}
+                            className="flex-1 text-sm bg-teal-50 text-teal-600 px-3 py-2 rounded-lg hover:bg-teal-100 transition font-medium"
+                          >
+                            View
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              deleteAd(ad.id);
+                            }}
+                            className="flex-1 text-sm bg-red-50 text-red-600 px-3 py-2 rounded-lg hover:bg-red-100 transition font-medium"
+                          >
+                            Delete
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -455,6 +512,39 @@ export default function Account() {
                   ))}
                 </tbody>
               </table>
+            </div>
+          )}
+
+          {activeTab === "Orders" && (
+            <div className="bg-white p-6 rounded-xl shadow">
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="font-semibold text-lg">Recent Orders</h3>
+                <span className="text-sm text-gray-400">{orders.length} orders</span>
+              </div>
+
+              {orders.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+                  <span className="text-5xl mb-4">🧾</span>
+                  <p className="font-medium">No recent orders</p>
+                  <p className="text-sm mt-1">Place an order from the cart to see it here</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {orders.map((o) => (
+                    <div key={o._id || o.id} className="border border-gray-100 rounded-xl p-4 flex items-center justify-between">
+                      <div>
+                        <p className="font-medium text-gray-800">Order {o.orderNumber || o._id}</p>
+                        <p className="text-xs text-gray-500 mt-1">{new Date(o.createdAt || o.createdAt).toLocaleString()}</p>
+                        <p className="text-sm text-gray-600 mt-2">{o.items?.length || 0} items — {o.orderStatus || o.status || 'Processing'}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold text-gray-800">{o.totalAmount ? `$${o.totalAmount}` : o.totalAmount}</p>
+                        <button onClick={() => navigate(`/order-status?order=${o._id || o.id}`)} className="text-sm text-teal-600 mt-2">View</button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 

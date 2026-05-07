@@ -20,6 +20,7 @@ import { addToCart } from "../../utility/marketplaceStore.js";
 import { isDarkModeEnabled } from "../../utility/theme.js";
 import { productsData } from "../../constants/products.js";
 import { addToRecentlyViewed } from "../../utility/userTracking.js";
+import { productAPI } from "../../services/api.js";
 
 export default function ProductDetail() {
   const { productId } = useParams();
@@ -41,18 +42,42 @@ export default function ProductDetail() {
   }, []);
 
   useEffect(() => {
-    const foundProduct = productsData.find(
-      (p) => String(p.id) === String(productId)
-    );
+    let isActive = true;
 
-    if (foundProduct) {
-      addToRecentlyViewed(foundProduct);
-      setProduct(foundProduct);
-      setLoading(false);
-    } else {
-      setProduct(productsData[0] || null);
-      setLoading(false);
-    }
+    const loadProduct = async () => {
+      try {
+        setLoading(true);
+        const response = await productAPI.getProductById(productId);
+        if (!isActive) return;
+
+        const fetchedProduct = response.data.product;
+        addToRecentlyViewed(fetchedProduct);
+        setProduct(fetchedProduct);
+      } catch (error) {
+        if (!isActive) return;
+
+        const fallbackProduct = productsData.find(
+          (p) => String(p.id) === String(productId)
+        );
+
+        if (fallbackProduct) {
+          addToRecentlyViewed(fallbackProduct);
+          setProduct(fallbackProduct);
+        } else {
+          setProduct(null);
+        }
+      } finally {
+        if (isActive) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadProduct();
+
+    return () => {
+      isActive = false;
+    };
   }, [productId]);
 
   if (loading) {
