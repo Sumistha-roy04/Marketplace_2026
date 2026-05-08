@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { User, FileText, Package, LogOut, MessageSquare, ShoppingCart } from "lucide-react";
 import CategoriesModal from "./CategoriesModal.jsx";
@@ -20,21 +20,12 @@ import {
   subscribeCurrencyChange,
 } from "../utility/currency.js";
 
-/**
- * Header component
- * ----------------
- * Top-level navigation and quick-access UI used across the app. This
- * component is presentational and coordinates small, focused child
- * components such as cart and chat modals. Comments here are purely
- * non-functional and intended to help future maintainers.
- */
-
+// Top-level navigation bar wiring together auth, cart, chat, and search in one place.
 function Header({
   activePage = "home",
   searchQuery = "",
   onSearchQueryChange,
   onSearchSubmit = (event) => event.preventDefault(),
-  onPostAdClick = () => {},
   darkMode = false,
   onToggleDarkMode,
   showDarkModeToggle = false,
@@ -62,22 +53,20 @@ function Header({
       setCartItems(getCartItems());
       setWishlistItems(getWishlistItems());
     };
-
     sync();
     return subscribeMarketplaceStore(sync);
   }, []);
 
   useEffect(() => subscribeCurrencyChange(setCurrency), []);
 
-  // Close account menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (e) => {
-      if (showAccountMenu && !e.target.closest('.account-menu-container')) {
+      if (showAccountMenu && !e.target.closest(".account-menu-container")) {
         setShowAccountMenu(false);
       }
     };
-    document.addEventListener('click', handleClickOutside);
-    return () => document.removeEventListener('click', handleClickOutside);
+    document.addEventListener("click", handleClickOutside);
+    return () => document.removeEventListener("click", handleClickOutside);
   }, [showAccountMenu]);
 
   const handleLogout = () => {
@@ -86,29 +75,31 @@ function Header({
     navigate("/");
   };
 
-  const getInitial = () => {
-    return user?.name?.charAt(0).toUpperCase() || "A";
-  };
+  const getInitial = () => user?.name?.charAt(0).toUpperCase() || "A";
 
   const linkClass = (page) =>
-    page === activePage ? "text-teal-600 font-semibold" : "text-black hover:text-teal-600";
+    page === activePage
+      ? "text-teal-600 font-semibold"
+      : "text-black hover:text-teal-600";
 
   return (
     <>
+      {/* Top utility bar */}
       <div className="flex justify-end px-6 py-2 bg-gray-100 text-[0.8rem] font-medium text-gray-500">
         <div className="flex items-center gap-5">
+
+          {/* Language selector */}
           <div className="relative">
             <button
               type="button"
               onClick={() => {
                 setShowCurrencyMenu(false);
-                setShowLanguageMenu((value) => !value);
+                setShowLanguageMenu((v) => !v);
               }}
               className="flex items-center gap-1 transition hover:text-teal-600"
             >
               {language} <span className="text-[0.65rem]">▾</span>
             </button>
-
             {showLanguageMenu && (
               <div className="absolute right-0 top-full z-20 mt-2 w-36 rounded-2xl border border-gray-200 bg-white p-2 shadow-lg">
                 {["English", "Hindi", "Spanish"].map((item) => (
@@ -128,18 +119,18 @@ function Header({
             )}
           </div>
 
+          {/* Currency selector */}
           <div className="relative">
             <button
               type="button"
               onClick={() => {
                 setShowLanguageMenu(false);
-                setShowCurrencyMenu((value) => !value);
+                setShowCurrencyMenu((v) => !v);
               }}
               className="flex items-center gap-1 transition hover:text-teal-600"
             >
               {currency} <span className="text-[0.65rem]">▾</span>
             </button>
-
             {showCurrencyMenu && (
               <div className="absolute right-0 top-full z-20 mt-2 w-28 rounded-2xl border border-gray-200 bg-white p-2 shadow-lg">
                 {["INR", "USD", "EUR"].map((item) => (
@@ -159,12 +150,11 @@ function Header({
             )}
           </div>
 
-          <Link to="/order-status" className="cursor-pointer">
-            Order Status
-          </Link>
+          <Link to="/order-status">Order Status</Link>
         </div>
       </div>
 
+      {/* Main header row */}
       <div className="flex items-center gap-6 border-b bg-white px-6 py-4">
         <Link to="/">
           <h1 className="text-[1.7rem] font-extrabold tracking-[-0.03em] text-teal-500">
@@ -190,14 +180,10 @@ function Header({
           />
         </form>
 
-        <div className="flex cursor-pointer items-center gap-5 text-lg">
+        <div className="flex items-center gap-5 text-lg">
           {!user ? (
             <>
-              <Link 
-                to="/login" 
-                aria-label="Login"
-                className="text-gray-700 hover:text-teal-600 transition"
-              >
+              <Link to="/login" aria-label="Login" className="text-gray-700 hover:text-teal-600 transition">
                 <User size={24} />
               </Link>
               <Link
@@ -218,7 +204,7 @@ function Header({
               <button
                 type="button"
                 onClick={() => setShowAccountMenu(!showAccountMenu)}
-                className="flex items-center justify-center w-10 h-10 rounded-full bg-teal-600 text-white font-bold text-lg transition hover:bg-teal-700 cursor-pointer"
+                className="flex items-center justify-center w-10 h-10 rounded-full bg-teal-600 text-white font-bold text-lg transition hover:bg-teal-700"
                 title={user.name}
               >
                 {getInitial()}
@@ -238,63 +224,39 @@ function Header({
                     </div>
                   </div>
                   <div className="px-2 py-2">
-                    <Link
-                      to="/account"
-                      onClick={() => setShowAccountMenu(false)}
-                      className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 rounded-lg transition"
-                    >
-                      <User size={18} />
-                      <span>My Account</span>
+                    <Link to="/account" onClick={() => setShowAccountMenu(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 rounded-lg transition">
+                      <User size={18} /><span>My Account</span>
                     </Link>
-                    <Link
-                      to="/my-ads"
-                      onClick={() => setShowAccountMenu(false)}
-                      className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 rounded-lg transition"
-                    >
-                      <FileText size={18} />
-                      <span>My Ads</span>
+                    <Link to="/my-ads" onClick={() => setShowAccountMenu(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 rounded-lg transition">
+                      <FileText size={18} /><span>My Ads</span>
                     </Link>
-                    <Link
-                      to="/order-status"
-                      onClick={() => setShowAccountMenu(false)}
-                      className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 rounded-lg transition"
-                    >
-                      <Package size={18} />
-                      <span>Orders</span>
+                    <Link to="/order-status" onClick={() => setShowAccountMenu(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 rounded-lg transition">
+                      <Package size={18} /><span>Orders</span>
                     </Link>
-                    <div className="my-2 border-t"></div>
+                    <div className="my-2 border-t" />
                     <button
                       type="button"
                       onClick={handleLogout}
                       className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg transition"
                     >
-                      <LogOut size={18} />
-                      <span>Logout</span>
+                      <LogOut size={18} /><span>Logout</span>
                     </button>
                   </div>
                 </div>
               )}
             </div>
           )}
-          <button 
-            type="button" 
-            onClick={() => setShowChat(true)} 
-            aria-label="Open chat"
-            className="text-gray-700 hover:text-teal-600 transition"
-          >
+
+          <button type="button" onClick={() => setShowChat(true)} aria-label="Open chat" className="text-gray-700 hover:text-teal-600 transition">
             <MessageSquare size={22} />
           </button>
-          <button 
-            type="button" 
-            onClick={() => setShowCart(true)} 
-            aria-label="Open cart"
-            className="text-gray-700 hover:text-teal-600 transition"
-          >
+          <button type="button" onClick={() => setShowCart(true)} aria-label="Open cart" className="text-gray-700 hover:text-teal-600 transition">
             <ShoppingCart size={22} />
           </button>
         </div>
       </div>
 
+      {/* Nav bar */}
       <div className="flex items-center justify-between border-b bg-white px-6 py-3">
         <div className="flex gap-4 text-[0.98rem] font-medium">
           <Link to="/" className={linkClass("home")}>Home</Link>
@@ -304,12 +266,14 @@ function Header({
         </div>
 
         <div className="flex gap-4 text-[0.9rem] font-semibold">
-          <button
-            onClick={onPostAdClick}
+
+          {/* Post Ad now navigates directly — no prop needed */}
+          <Link
+            to="/post-ad"
             className="rounded-full bg-teal-600 px-6 py-2 text-white transition hover:scale-[1.02]"
           >
             + Post Ad
-          </button>
+          </Link>
 
           <Link to="/best-deals" className="rounded-full bg-teal-500 px-4 py-2 text-white transition hover:bg-teal-600">
             Best Deals
@@ -344,7 +308,16 @@ function Header({
           onRemoveWishlistItem={removeFromWishlist}
         />
       )}
-      {showChat && <ChatModal isOpen={showChat} onClose={() => setShowChat(false)} messages={messages} setMessages={setMessages} input={input} setInput={setInput} />}
+      {showChat && (
+        <ChatModal
+          isOpen={showChat}
+          onClose={() => setShowChat(false)}
+          messages={messages}
+          setMessages={setMessages}
+          input={input}
+          setInput={setInput}
+        />
+      )}
     </>
   );
 }

@@ -1,3 +1,4 @@
+﻿// The Footer component handles a focused UI task with minimal side effects.
 import { Link } from "react-router-dom";
 
 function Footer() {

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+﻿
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { jsPDF } from "jspdf";
 import Header from "../../components/Header.jsx";
@@ -60,7 +61,7 @@ function getOrderItemAmount(item) {
 
 function buildReceiptPdf(order, currency) {
   // Build and immediately save a printable PDF receipt for the provided order.
-  // This is a purely presentational operation — it reads order data and
+  // This is a purely presentational operation â€” it reads order data and
   // formats it for printing. It does not modify application state.
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -92,7 +93,7 @@ function buildReceiptPdf(order, currency) {
   doc.setFontSize(9);
   doc.setFont("helvetica", "normal");
   doc.text(`Order: ${order.orderNumber || order._id || "-"}`, left + 2, 29);
-  doc.text(`Date: ${new Date(order.createdAt || Date.now()).toLocaleDateString()}`, right - 2, 29, { align: "right" });
+  doc.text(`Date: ${order.createdAt ? new Date(order.createdAt).toLocaleDateString() : "-"}`, right - 2, 29, { align: "right" });
 
   y = 44;
   doc.setTextColor(17, 24, 39);
@@ -196,7 +197,7 @@ function OverviewPanel({ orders, wishlistItems }) {
         ))}
       </div>
 
-      <article className="rounded-[24px] border border-gray-200 bg-white p-6 shadow-sm">
+      <article className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
         <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Latest Order Summary</p>
         {latestOrder ? (
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -245,7 +246,7 @@ function RecentOrdersPanel({ currency, orders = [] }) {
         <p className="mt-1 text-sm text-gray-500">Your confirmed orders appear here.</p>
       </div>
 
-      <article className="rounded-[24px] border border-gray-200 bg-white p-6 shadow-sm">
+      <article className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
         <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Order History</p>
         {orders.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-dashed border-gray-200 p-8 text-center text-gray-500">
@@ -263,7 +264,7 @@ function RecentOrdersPanel({ currency, orders = [] }) {
                   <div>
                     <p className="text-[0.72rem] font-bold uppercase tracking-[0.2em] text-teal-600">{order.orderNumber}</p>
                     <p className="mt-1 text-sm font-semibold text-gray-900">{(order.items || []).length} item{(order.items || []).length !== 1 ? "s" : ""}</p>
-                    <p className="mt-1 text-xs text-gray-500">{new Date(order.createdAt || Date.now()).toLocaleDateString()}</p>
+                    <p className="mt-1 text-xs text-gray-500">{order.createdAt ? new Date(order.createdAt).toLocaleDateString() : "-"}</p>
                   </div>
                   <div className="text-right">
                     <p className="text-sm font-semibold text-gray-900">{formatCurrency(order.totalAmount || 0, currency)}</p>
@@ -277,7 +278,7 @@ function RecentOrdersPanel({ currency, orders = [] }) {
         )}
       </article>
 
-      <article className="rounded-[24px] border border-gray-200 bg-white shadow-sm">
+      <article className="rounded-3xl border border-gray-200 bg-white shadow-sm">
         <div className="border-b border-gray-100 px-6 py-4">
           <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Order Items ({flattenedOrders.length})</p>
         </div>
@@ -291,7 +292,7 @@ function RecentOrdersPanel({ currency, orders = [] }) {
             flattenedOrders.map((item, idx) => (
               <div key={`${item._orderId}_${idx}`} className="flex items-start justify-between gap-4 py-5">
                 <div className="flex gap-4">
-                  <div className="h-16 w-16 overflow-hidden rounded-2xl bg-gradient-to-br from-teal-200 to-teal-500">
+                  <div className="h-16 w-16 overflow-hidden rounded-2xl bg-linear-to-br from-teal-200 to-teal-500">
                     {item.image && <img src={item.image} alt={getOrderItemName(item, idx)} className="h-full w-full object-cover" />}
                   </div>
                   <div>
@@ -322,14 +323,14 @@ function SavedItemsPanel({ wishlistItems, currency }) {
         <h1 className="text-[2rem] font-bold tracking-[-0.03em] text-gray-900">Wishlist</h1>
         <p className="mt-1 text-sm text-gray-500">{wishlistItems.length} item{wishlistItems.length !== 1 ? "s" : ""} saved for later.</p>
       </div>
-      <article className="rounded-[24px] border border-gray-200 bg-white shadow-sm">
+      <article className="rounded-3xl border border-gray-200 bg-white shadow-sm">
         <div className="border-b border-gray-100 px-6 py-4">
           <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Saved Items ({wishlistItems.length})</p>
         </div>
         <div className="divide-y divide-gray-100 px-6">
           {wishlistItems.length === 0 ? (
             <div className="py-10 text-center">
-              <p className="text-4xl">🤍</p>
+              <p className="text-4xl">ðŸ¤</p>
               <p className="mt-3 text-[0.95rem] font-medium text-gray-700">No saved items yet.</p>
               <p className="mt-1 text-sm text-gray-500">Browse listings and add products you want to revisit later.</p>
               <Link to="/" className="mt-4 inline-block rounded-xl bg-teal-600 px-5 py-2.5 text-[0.85rem] font-semibold text-white transition hover:bg-teal-700">
@@ -439,7 +440,7 @@ function SettingsPanel() {
         <p className="mt-1 text-sm text-gray-500">Manage how you receive order updates and account alerts.</p>
       </div>
 
-      <article className="rounded-[24px] border border-gray-200 bg-white p-6 shadow-sm">
+      <article className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
         <div className="flex items-start justify-between gap-4 border-b border-gray-100 pb-4">
           <div>
             <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Notification Preferences</p>
@@ -523,7 +524,7 @@ function RightSidebar({ orders = [], currency }) {
 
   return (
     <aside className="space-y-5">
-      <article className="rounded-[24px] border border-gray-200 bg-white p-5 shadow-sm">
+      <article className="rounded-3xl border border-gray-200 bg-white p-5 shadow-sm">
         <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Receipt Summary</p>
         {latestOrder ? (
           <div className="mt-4 space-y-4">
@@ -629,8 +630,8 @@ export default function OrderStatus() {
   return (
     <div className="min-h-screen bg-white">
       <Header activePage="order-status" />
-      <main className="mx-auto grid max-w-[1280px] gap-6 px-4 py-8 xl:grid-cols-[240px_1fr_320px]">
-        <aside className="h-fit rounded-[24px] border border-gray-200 bg-white p-5 shadow-sm">
+      <main className="mx-auto grid max-w-7xl gap-6 px-4 py-8 xl:grid-cols-[240px_1fr_320px]">
+        <aside className="h-fit rounded-3xl border border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex items-center gap-3 border-b border-gray-100 pb-4">
             <div className="flex h-11 w-11 items-center justify-center rounded-full bg-teal-100 text-sm font-bold text-teal-700">
               AC
@@ -837,3 +838,4 @@ function OrderDetailModal() {
     </div>
   );
 }
+

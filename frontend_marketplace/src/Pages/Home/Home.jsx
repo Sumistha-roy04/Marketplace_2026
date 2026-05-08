@@ -1,9 +1,9 @@
+﻿// Home is kept intentionally small so maintenance stays straightforward.
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import ProductCard from "../../components/ProductCard.jsx";
 import Header from "../../components/Header.jsx";
 import CategoriesBar from "../../components/CategoriesBar.jsx";
-import SavedSearchesWidget from "../../components/SavedSearchesWidget.jsx";
 import { productsData } from "../../constants/products.js";
 import { productAPI } from "../../services/api.js";
 import { isDarkModeEnabled, setDarkMode } from "../../utility/theme.js";
@@ -24,23 +24,32 @@ function Home() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [darkMode, setDarkModeState] = useState(() => isDarkModeEnabled());
 
-  const fetchProducts = async () => {
-    try {
-      const response = await productAPI.getAllProducts();
-      if (response.data.products && response.data.products.length > 0) {
-        setProducts(response.data.products);
-      } else {
-        setProducts(productsData);
-      }
-    } catch (err) {
-      console.warn("Failed to fetch from backend, using mock data:", err.message);
-      setProducts(productsData);
-    }
-  };
-
   // Fetch products on mount and whenever we return to home page
   useEffect(() => {
-    fetchProducts();
+    let isMounted = true;
+
+    const loadProducts = async () => {
+      try {
+        const response = await productAPI.getAllProducts();
+        if (!isMounted) return;
+
+        if (response.data.products && response.data.products.length > 0) {
+          setProducts(response.data.products);
+        } else {
+          setProducts(productsData);
+        }
+      } catch (err) {
+        if (!isMounted) return;
+        console.warn("Failed to fetch from backend, using mock data:", err.message);
+        setProducts(productsData);
+      }
+    };
+
+    loadProducts();
+
+    return () => {
+      isMounted = false;
+    };
   }, [location.pathname]);
 
   useEffect(() => {

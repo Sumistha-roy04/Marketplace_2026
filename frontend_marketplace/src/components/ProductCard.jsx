@@ -1,3 +1,4 @@
+﻿// The ProductCard component handles a focused UI task with minimal side effects.
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Heart } from "lucide-react";
@@ -13,7 +14,7 @@ import {
   subscribeMarketplaceStore,
 } from "../utility/marketplaceStore.js";
 
-function ProductCard({ product, onClick }) {
+function ProductCard({ product }) {
   const navigate = useNavigate();
   const condition = product.condition || "Good";
   const [currency, setCurrency] = useState(() => getSelectedCurrency());
@@ -105,3 +106,4 @@ function ProductCard({ product, onClick }) {
 }
 
 export default ProductCard;
+

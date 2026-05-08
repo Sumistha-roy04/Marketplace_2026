@@ -1,3 +1,4 @@
+﻿// The CartModal component handles a focused UI task with minimal side effects.
 import { useEffect, useMemo, useState } from "react";
 import {
   formatCurrency,
@@ -62,7 +63,7 @@ const handleRemove = (itemId) => {
         {/* Header */}
         <div className="mb-4 flex items-center justify-between">
           <h4 className={`text-lg font-semibold ${darkMode ? "text-slate-100" : "text-gray-900"}`}>Shopping</h4>
-          <button onClick={onClose} className={darkMode ? "text-slate-400 hover:text-slate-200" : "text-gray-600"}>✕</button>
+          <button onClick={onClose} className={darkMode ? "text-slate-400 hover:text-slate-200" : "text-gray-600"}>âœ•</button>
         </div>
 
         {/* Tabs */}
@@ -186,7 +187,7 @@ const handleRemove = (itemId) => {
             <h4 className={`mb-2 font-semibold ${darkMode ? "text-slate-100" : ""}`}>Total: {formatCurrency(total, currency)}</h4>
             <button onClick={() => navigate("/checkout")}
                className="w-full rounded-lg bg-teal-600 hover:bg-teal-700 py-2 text-white">
-                 Checkout →
+                 Checkout â†’
             </button>
           </div>
         )}

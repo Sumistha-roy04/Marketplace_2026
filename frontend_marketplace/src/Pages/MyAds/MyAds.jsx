@@ -1,3 +1,4 @@
+﻿// MyAds is kept intentionally small so maintenance stays straightforward.
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "../../components/Header.jsx";
@@ -17,7 +18,6 @@ export default function MyAds() {
   const [searchQuery, setSearchQuery] = useState("");
   const [currency, setCurrency] = useState(() => getSelectedCurrency());
   const [darkMode, setDarkMode] = useState(() => isDarkModeEnabled());
-  const [user, setUser] = useState(null);
 
   const handleSearchSubmit = (event) => {
     event.preventDefault();
@@ -33,7 +33,6 @@ export default function MyAds() {
         const userResponse = await userAPI.getProfile();
         if (userResponse.data.user) {
           const userData = userResponse.data.user;
-          setUser(userData);
 
           // Fetch user's products
           if (userData.id || userData._id) {
@@ -113,7 +112,7 @@ export default function MyAds() {
           <div className={`flex flex-col items-center justify-center py-20 rounded-xl ${
             darkMode ? "bg-slate-900" : "bg-white"
           } border ${darkMode ? "border-slate-700" : "border-gray-200"}`}>
-            <span className="text-5xl mb-4">📋</span>
+            <span className="text-5xl mb-4">ðŸ“‹</span>
             <p className="font-semibold text-lg">No ads posted yet</p>
             <p className={`text-sm mt-1 ${darkMode ? "text-slate-400" : "text-gray-500"}`}>
               Start by clicking "Post New Ad"
@@ -141,7 +140,7 @@ export default function MyAds() {
                       ? "bg-yellow-100 text-yellow-800"
                       : "bg-gray-100 text-gray-800"
                   }`}>
-                    {ad.featured ? "⭐ Featured" : "Active"}
+                    {ad.featured ? "â­ Featured" : "Active"}
                   </div>
                 </div>
 
@@ -155,7 +154,7 @@ export default function MyAds() {
 
                   <div className={`flex gap-2 mt-2 text-xs ${darkMode ? "text-slate-400" : "text-gray-500"}`}>
                     <span>{ad.category}</span>
-                    <span>•</span>
+                    <span>â€¢</span>
                     <span>{ad.time || "Just now"}</span>
                   </div>
 
@@ -188,3 +187,4 @@ export default function MyAds() {
     </div>
   );
 }
+

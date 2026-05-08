@@ -1,3 +1,4 @@
+﻿// Search is kept intentionally small so maintenance stays straightforward.
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { productsData as products } from "../../constants/products";
@@ -85,3 +86,4 @@ export default function Search() {
     </div>
   );
 }
+

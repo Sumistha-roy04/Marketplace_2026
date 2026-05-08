@@ -1,3 +1,4 @@
+﻿// Contact is kept intentionally small so maintenance stays straightforward.
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import Header from "../../components/Header.jsx";
@@ -16,7 +17,7 @@ export default function Contact() {
   const faqs = [
     {
       q: "How to post an ad?",
-      a: "Click the “Post Ad” button in the top navigation bar, upload clear photos, set your price, and add a description.",
+      a: "Click the â€œPost Adâ€ button in the top navigation bar, upload clear photos, set your price, and add a description.",
     },
     {
       q: "Is my data safe?",
@@ -90,7 +91,7 @@ export default function Contact() {
             >
               <div className="flex justify-between items-center">
                 <p className="font-medium text-sm">{item.q}</p>
-                <span>{openFaq === index ? "−" : "+"}</span>
+                <span>{openFaq === index ? "âˆ’" : "+"}</span>
               </div>
 
               {openFaq === index && (
@@ -107,7 +108,7 @@ export default function Contact() {
             to="/help"
             className="inline-block border px-6 py-3 rounded-md text-sm hover:bg-gray-50"
           >
-            Visit Help Center →
+            Visit Help Center â†’
           </Link>
         </div>
       </div>
@@ -115,3 +116,4 @@ export default function Contact() {
     </div>
   );
 }
+

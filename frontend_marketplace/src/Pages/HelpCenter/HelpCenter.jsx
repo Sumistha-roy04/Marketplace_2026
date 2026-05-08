@@ -1,3 +1,4 @@
+﻿// HelpCenter is kept intentionally small so maintenance stays straightforward.
 import { Link } from "react-router-dom";
 import Header from "../../components/Header.jsx";
 import { BookOpen, CreditCard, Lock, Truck, HelpCircle, Phone } from "lucide-react";
@@ -61,7 +62,7 @@ export default function HelpCenter() {
         <div className="flex justify-between items-center mb-8">
           <h2 className="text-xl font-semibold">Browse by Category</h2>
           <span className="text-sm text-teal-600 cursor-pointer">
-            View all categories →
+            View all categories â†’
           </span>
         </div>
 
@@ -118,3 +119,4 @@ export default function HelpCenter() {
     </div>
   );
 }
+

@@ -1,3 +1,4 @@
+﻿// Utility helpers in marketplaceStore keep repeated client logic lightweight and reusable.
 const CART_KEY = 'marketplace_cart_items';
 const WISHLIST_KEY = 'marketplace_wishlist_items';
 const ADDRESSES_KEY = 'marketplace_addresses';
@@ -128,7 +129,7 @@ export async function addToCart(product) {
   try {
     const compact = next.map(compactForStorage);
     writeList(CART_KEY, compact);
-  } catch (err) {
+  } catch {
     // Fallback: minimal cart without images
     try {
       const fallback = next.map((e) => ({ id: e.id, title: e.title, price: Number(e.price) || 0, qty: e.qty || 1 }));
@@ -218,3 +219,4 @@ export function subscribeMarketplaceStore(onChange) {
   window.addEventListener(STORE_EVENT, handler);
   return () => window.removeEventListener(STORE_EVENT, handler);
 }
+

@@ -1,3 +1,4 @@
+﻿// App is kept intentionally small so maintenance stays straightforward.
 import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Footer from './components/Footer.jsx';
@@ -72,3 +73,4 @@ function App() {
 }
 
 export default App;
+
