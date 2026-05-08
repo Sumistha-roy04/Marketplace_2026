@@ -353,9 +353,9 @@ export default function Checkout() {
                         "decrease"
                       )
                     }
-                    className="w-8 h-8 flex items-center justify-center bg-white border rounded"
+                    className="w-8 h-8 flex items-center justify-center bg-white border rounded text-gray-600 hover:bg-gray-50"
                   >
-                    -
+                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M20 12H4"></path></svg>
                   </button>
 
                   <span className="w-6 text-center text-sm font-medium">
@@ -369,9 +369,9 @@ export default function Checkout() {
                         "increase"
                       )
                     }
-                    className="w-8 h-8 flex items-center justify-center bg-white border rounded"
+                    className="w-8 h-8 flex items-center justify-center bg-white border rounded text-gray-600 hover:bg-gray-50"
                   >
-                    +
+                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4"></path></svg>
                   </button>
                 </div>
 
