@@ -1,4 +1,4 @@
-﻿// Blog is kept intentionally small so maintenance stays straightforward.
+// Blog view
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "../../components/Header.jsx";
@@ -71,6 +71,7 @@ function Blog() {
     });
   }, [searchQuery]);
 
+  // Render component UI
   return (
     <div className="bg-[#f6f7fb] min-h-screen text-gray-900">
       <Header activePage="blog" />
@@ -88,7 +89,7 @@ function Blog() {
               <div className="max-w-xl text-white">
                 <div className="flex flex-wrap items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-teal-200">
                   <span>{featuredPosts[0].tag}</span>
-                  <span>â€¢</span>
+                  <span>•</span>
                   <span>{featuredPosts[0].readTime}</span>
                 </div>
                 <h1 className="mt-4 text-3xl md:text-4xl font-black leading-tight max-w-lg">
@@ -171,7 +172,7 @@ function Blog() {
                 >
                   <div className="relative h-48 overflow-hidden">
                     <img
-                      src={post.image}
+                      src={post.image || post.images?.[0]?.url}
                       alt={post.title}
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
@@ -180,7 +181,7 @@ function Blog() {
                     </span>
                   </div>
                   <div className="p-5">
-                    <p className="text-[12px] uppercase tracking-[0.22em] text-gray-400">Jul 19, 2026 â€¢ 4 min read</p>
+                    <p className="text-[12px] uppercase tracking-[0.22em] text-gray-400">Jul 19, 2026 • 4 min read</p>
                     <h3 className="mt-3 text-lg font-black leading-snug text-gray-900">{post.title}</h3>
                     <p className="mt-3 text-sm leading-6 text-gray-600">{post.excerpt}</p>
                     <div className="mt-4 flex items-center gap-3">

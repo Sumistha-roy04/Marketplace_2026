@@ -31,6 +31,7 @@ function Header({
   showDarkModeToggle = false,
 }) {
   const navigate = useNavigate();
+  // Pull authentication context
   const { user, logout } = useAuth();
   const [showCategories, setShowCategories] = useState(false);
   const [showCart, setShowCart] = useState(false);
@@ -48,6 +49,7 @@ function Header({
   const [cartItems, setCartItems] = useState(() => getCartItems());
   const [wishlistItems, setWishlistItems] = useState(() => getWishlistItems());
 
+  // Setup component side effects
   useEffect(() => {
     const sync = () => {
       setCartItems(getCartItems());
@@ -59,6 +61,7 @@ function Header({
 
   useEffect(() => subscribeCurrencyChange(setCurrency), []);
 
+  // Setup component side effects
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (showAccountMenu && !e.target.closest(".account-menu-container")) {
@@ -82,6 +85,7 @@ function Header({
       ? "text-teal-600 font-semibold"
       : "text-black hover:text-teal-600";
 
+  // Render component UI
   return (
     <>
       {/* Top utility bar */}

@@ -1,4 +1,4 @@
-﻿// Login is kept intentionally small so maintenance stays straightforward.
+// Login view
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Header from "../../components/Header.jsx";
@@ -6,6 +6,7 @@ import { useAuth } from "../../contexts/useAuth.jsx";
 
 export default function Login() {
   const navigate = useNavigate();
+  // Pull authentication context
   const { login } = useAuth();
 
   const [email, setEmail] = useState("");
@@ -15,12 +16,14 @@ export default function Login() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Process form submission
   const handleSearchSubmit = (event) => {
     event.preventDefault();
     const trimmedQuery = searchQuery.trim();
     navigate(trimmedQuery ? `/search?q=${encodeURIComponent(trimmedQuery)}` : "/search");
   };
 
+  // Process form submission
   const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
@@ -37,6 +40,7 @@ export default function Login() {
     }
   };
 
+  // Render component UI
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       <Header
@@ -72,7 +76,7 @@ export default function Login() {
               className="text-red-500 hover:text-red-700 font-bold text-lg leading-none hover:bg-red-100 rounded px-2 py-1 transition"
               aria-label="Close error"
             >
-              Ã—
+              ×
             </button>
           </div>
         )}
@@ -140,7 +144,7 @@ export default function Login() {
         </form>
 
         <p className="text-center text-sm text-gray-600 mt-6">
-          Donâ€™t have an account?{" "}
+          Don’t have an account?{" "}
           <Link
             to="/register"
             className="text-teal-600 font-medium hover:underline"

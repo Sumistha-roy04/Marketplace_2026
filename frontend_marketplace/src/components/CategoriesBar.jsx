@@ -1,4 +1,4 @@
-﻿// The CategoriesBar component handles a focused UI task with minimal side effects.
+// CategoriesBar component
 import {
   FaBook,
   FaBriefcase,
@@ -23,6 +23,7 @@ const categories = [
 ];
 
 function CategoriesBar({ selectedCategory, setSelectedCategory }) {
+  // Render component UI
   return (
     <div className="mt-10 w-full py-4">
       <h2 className="mb-5 text-[1.35rem] font-semibold tracking-[-0.02em] text-gray-900">

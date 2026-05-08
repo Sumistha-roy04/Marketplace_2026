@@ -1,4 +1,4 @@
-﻿// Search is kept intentionally small so maintenance stays straightforward.
+// Search view
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { productsData as products } from "../../constants/products";
@@ -15,6 +15,7 @@ export default function Search() {
   const queryFromUrl = new URLSearchParams(location.search).get("q") || "";
   const [searchQuery, setSearchQuery] = useState(queryFromUrl);
 
+  // Setup component side effects
   useEffect(() => {
     // Save searches automatically for quick access later.
     if (queryFromUrl?.trim()) {
@@ -22,6 +23,7 @@ export default function Search() {
     }
   }, [queryFromUrl]);
 
+  // Process form submission
   const handleSearchSubmit = (event) => {
     event.preventDefault();
 
@@ -34,6 +36,7 @@ export default function Search() {
 
     const searchText = searchQuery.toLowerCase();
 
+    // Render component UI
     return (
       item.title.toLowerCase().includes(searchText) ||
       item.category.toLowerCase().includes(searchText) ||

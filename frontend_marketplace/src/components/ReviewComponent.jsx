@@ -1,4 +1,4 @@
-﻿// The ReviewComponent component handles a focused UI task with minimal side effects.
+// ReviewComponent component
 import { useCallback, useEffect, useState } from "react";
 import { Star, Trash2, Edit2 } from "lucide-react";
 import { reviewAPI } from "../services/api.js";
@@ -48,6 +48,7 @@ function ReviewComponent({ productId, onReviewAdded }) {
     return () => window.removeEventListener("themechange", onThemeChange);
   }, [fetchReviews]);
 
+  // Process form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!isAuthenticated) {
@@ -105,6 +106,7 @@ function ReviewComponent({ productId, onReviewAdded }) {
 
   const renderStars = (rating, size = "sm") => {
     const sizeClass = size === "lg" ? "w-5 h-5" : "w-4 h-4";
+    // Render component UI
     return (
       <div className="flex gap-1">
         {[1, 2, 3, 4, 5].map((i) => (
@@ -328,7 +330,7 @@ function ReviewComponent({ productId, onReviewAdded }) {
                       darkMode ? "text-slate-400" : "text-gray-500"
                     }`}
                   >
-                    by {review.user?.name || "Anonymous"} â€¢{" "}
+                    by {review.user?.name || "Anonymous"} •{" "}
                     {new Date(review.createdAt).toLocaleDateString()}
                   </p>
                 </div>

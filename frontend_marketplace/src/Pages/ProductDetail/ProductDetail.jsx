@@ -1,4 +1,4 @@
-﻿// ProductDetail is kept intentionally small so maintenance stays straightforward.
+// ProductDetail view
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
@@ -35,6 +35,7 @@ export default function ProductDetail() {
 
   useEffect(() => subscribeCurrencyChange(setCurrency), []);
 
+  // Setup component side effects
   useEffect(() => {
     const onThemeChange = (event) => {
       setDarkMode(Boolean(event.detail?.darkMode));
@@ -43,6 +44,7 @@ export default function ProductDetail() {
     return () => window.removeEventListener("themechange", onThemeChange);
   }, []);
 
+  // Setup component side effects
   useEffect(() => {
     let isActive = true;
 
@@ -83,6 +85,7 @@ export default function ProductDetail() {
   }, [productId]);
 
   if (loading) {
+    // Render component UI
     return (
       <div className={`min-h-screen ${darkMode ? "bg-slate-900" : "bg-white"}`}>
         <Header />
@@ -195,7 +198,7 @@ export default function ProductDetail() {
             <div className="p-6">
               <div className="flex flex-col md:flex-row gap-6">
                 <div className="w-full md:w-96 h-96 shrink-0 overflow-hidden rounded-2xl bg-[#0f1720]">
-                  <img src={product.image} alt={product.title} className="h-full w-full object-cover" />
+                  <img src={product.image || product.images?.[0]?.url} alt={product.title} className="h-full w-full object-cover" />
                 </div>
 
                 <div className="flex-1">
@@ -224,14 +227,14 @@ export default function ProductDetail() {
                   </div>
 
                   <div className="mt-3 flex items-center gap-2">
-                    <span className="text-lg font-bold text-[#16a34a]">{rating}â˜…</span>
+                    <span className="text-lg font-bold text-[#16a34a]">{rating}★</span>
                     <span className={`text-sm ${darkMode ? "text-slate-400" : "text-gray-500"}`}>
                       {reviewCount} ratings
                     </span>
                   </div>
 
                   <p className={`mt-3 text-sm ${darkMode ? "text-slate-400" : "text-gray-500"}`}>
-                    {product.location} â€¢ Listed {product.time}
+                    {product.location} • Listed {product.time}
                   </p>
 
                   <div className={`mt-6 rounded-lg border p-4 ${darkMode ? "border-slate-600 bg-slate-700" : "border-gray-200 bg-white"}`}>
@@ -358,7 +361,7 @@ export default function ProductDetail() {
               </p>
               {reviewItems[0] && (
                 <div className={`mt-3 rounded-lg border p-3 ${darkMode ? "border-slate-600 bg-slate-700" : "border-gray-200"}`}>
-                  <p className="text-xs font-bold text-[#16a34a]">{"â˜…".repeat(5)}</p>
+                  <p className="text-xs font-bold text-[#16a34a]">{"★".repeat(5)}</p>
                   <p className={`text-sm font-semibold mt-1 ${darkMode ? "text-slate-100" : "text-gray-900"}`}>
                     {reviewItems[0].author}
                   </p>

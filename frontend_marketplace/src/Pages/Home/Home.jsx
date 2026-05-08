@@ -1,4 +1,4 @@
-﻿// Home is kept intentionally small so maintenance stays straightforward.
+// Home view
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import ProductCard from "../../components/ProductCard.jsx";
@@ -52,6 +52,7 @@ function Home() {
     };
   }, [location.pathname]);
 
+  // Setup component side effects
   useEffect(() => {
     // Rotate hero visuals on a fixed interval for lightweight motion.
     const interval = setInterval(() => {
@@ -60,6 +61,7 @@ function Home() {
     return () => clearInterval(interval);
   }, []);
 
+  // Setup component side effects
   useEffect(() => {
     // Keep local UI state aligned with global theme changes.
     const onThemeChange = (event) => {
@@ -80,6 +82,7 @@ function Home() {
     );
   }, [products, selectedCategory]);
 
+  // Process form submission
   const handleSearchSubmit = (event) => {
     // Normalize empty searches to the base search route.
     event.preventDefault();
@@ -88,6 +91,7 @@ function Home() {
     navigate(trimmedQuery ? `/search?q=${encodeURIComponent(trimmedQuery)}` : "/search");
   };
 
+  // Render component UI
   return (
     <div className="bg-gray-50 min-h-screen flex flex-col">
       <Header

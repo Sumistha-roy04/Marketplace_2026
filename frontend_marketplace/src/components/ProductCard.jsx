@@ -1,4 +1,4 @@
-﻿// The ProductCard component handles a focused UI task with minimal side effects.
+// ProductCard component
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Heart } from "lucide-react";
@@ -25,6 +25,7 @@ function ProductCard({ product }) {
 
   useEffect(() => subscribeCurrencyChange(setCurrency), []);
 
+  // Setup component side effects
   useEffect(() => {
     const handleStoreUpdate = () => {
       const wishlist = getWishlistItems();
@@ -42,13 +43,14 @@ function ProductCard({ product }) {
     }
   };
 
+  // Render component UI
   return (
     <div
       className="product-card group overflow-hidden rounded-[28px] bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl cursor-pointer"
     >
       <div className="relative h-64 overflow-hidden">
         <img
-          src={product.image}
+          src={product.image || product.images?.[0]?.url}
           alt={product.title}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />

@@ -1,4 +1,4 @@
-﻿// The ProductModal component handles a focused UI task with minimal side effects.
+// ProductModal component
 import { useEffect, useState } from "react";
 import { addToCart, addToWishlist } from "../utility/marketplaceStore.js";
 import { isDarkModeEnabled } from "../utility/theme.js";
@@ -16,6 +16,7 @@ function ProductModal({ product, onClose }) {
 
   useEffect(() => subscribeCurrencyChange(setCurrency), []);
 
+  // Setup component side effects
   useEffect(() => {
     const onThemeChange = (event) => {
       setDarkMode(Boolean(event.detail?.darkMode));
@@ -55,6 +56,7 @@ function ProductModal({ product, onClose }) {
     setTimeout(() => setToast(""), 1400);
   };
 
+  // Render component UI
   return (
     <div
       onClick={onClose}
@@ -78,7 +80,7 @@ function ProductModal({ product, onClose }) {
         <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr] p-4 lg:p-6">
           <div className="space-y-5">
             <img
-              src={product.image}
+              src={product.image || product.images?.[0]?.url}
               alt={product.title}
               className="w-full rounded-3xl h-[260px] object-cover border border-gray-200"
             />

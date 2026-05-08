@@ -1,8 +1,9 @@
-﻿// SafetyTips is kept intentionally small so maintenance stays straightforward.
+// SafetyTips view
 import { Link } from "react-router-dom";
 import Header from "../../components/Header.jsx";
 export default function SafetyTips() {
 
+  // Render component UI
   return (
     <div className="bg-gray-50 min-h-screen">
       <Header activePage="safety" />

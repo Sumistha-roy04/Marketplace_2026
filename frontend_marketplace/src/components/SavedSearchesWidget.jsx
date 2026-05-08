@@ -1,4 +1,4 @@
-﻿// The SavedSearchesWidget component handles a focused UI task with minimal side effects.
+// SavedSearchesWidget component
 import { useNavigate } from "react-router-dom";
 import { getSavedSearches, removeSavedSearch } from "../utility/userTracking.js";
 
@@ -8,6 +8,7 @@ export default function SavedSearchesWidget() {
 
   if (saved.length === 0) return null;
 
+  // Render component UI
   return (
     <div className="bg-teal-50 border border-teal-100 rounded-lg p-4">
       <h3 className="text-sm font-semibold text-gray-900 mb-3">â­ Your Saved Searches</h3>
@@ -25,7 +26,7 @@ export default function SavedSearchesWidget() {
               className="text-gray-300 hover:text-red-400 text-xs transition"
               title="Remove"
             >
-              âœ•
+              ✕
             </button>
           </div>
         ))}

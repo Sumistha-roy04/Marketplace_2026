@@ -1,4 +1,4 @@
-﻿// The CartModal component handles a focused UI task with minimal side effects.
+// CartModal component
 import { useEffect, useMemo, useState } from "react";
 import {
   formatCurrency,
@@ -23,11 +23,13 @@ function CartModal({
   const [currency, setCurrency] = useState(() => getSelectedCurrency());
   const [darkMode, setDarkMode] = useState(() => isDarkModeEnabled());
   const navigate = useNavigate();
+  // Setup component side effects
   useEffect(() => {
     const unsubscribe = subscribeCurrencyChange(setCurrency);
     return unsubscribe;
   }, []);
 
+  // Setup component side effects
   useEffect(() => {
     const onThemeChange = (event) => {
       setDarkMode(Boolean(event.detail?.darkMode));
@@ -56,6 +58,7 @@ const handleRemove = (itemId) => {
 
   if (!isOpen) return null;
 
+  // Render component UI
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
       <div className={`${darkMode ? "bg-slate-900 text-slate-100" : "bg-white"} flex max-h-[80vh] w-[420px] flex-col rounded-2xl p-5 shadow-xl transition-colors`}>
@@ -63,7 +66,7 @@ const handleRemove = (itemId) => {
         {/* Header */}
         <div className="mb-4 flex items-center justify-between">
           <h4 className={`text-lg font-semibold ${darkMode ? "text-slate-100" : "text-gray-900"}`}>Shopping</h4>
-          <button onClick={onClose} className={darkMode ? "text-slate-400 hover:text-slate-200" : "text-gray-600"}>âœ•</button>
+          <button onClick={onClose} className={darkMode ? "text-slate-400 hover:text-slate-200" : "text-gray-600"}>✕</button>
         </div>
 
         {/* Tabs */}
@@ -103,7 +106,7 @@ const handleRemove = (itemId) => {
                   <div className="flex items-center gap-3">
                     <div className={`h-12 w-12 overflow-hidden rounded-lg ${darkMode ? "bg-slate-600" : "bg-gray-200"}`}>
                       {item.image
-                        ? <img src={item.image} alt={item.title} className="h-full w-full object-cover" />
+                        ? <img src={item.image || item.images?.[0]?.url} alt={item.title} className="h-full w-full object-cover" />
                         : <div className="h-full w-full bg-gradient-to-br from-teal-200 to-teal-500" />
                       }
                     </div>
@@ -149,7 +152,7 @@ const handleRemove = (itemId) => {
                   <div className="flex items-center gap-3">
                     <div className={`h-12 w-12 overflow-hidden rounded-lg ${darkMode ? "bg-slate-600" : "bg-gray-200"}`}>
                       {item.image
-                        ? <img src={item.image} alt={item.title} className="h-full w-full object-cover" />
+                        ? <img src={item.image || item.images?.[0]?.url} alt={item.title} className="h-full w-full object-cover" />
                         : <div className="h-full w-full bg-gradient-to-br from-teal-200 to-teal-500" />
                       }
                     </div>
@@ -187,7 +190,7 @@ const handleRemove = (itemId) => {
             <h4 className={`mb-2 font-semibold ${darkMode ? "text-slate-100" : ""}`}>Total: {formatCurrency(total, currency)}</h4>
             <button onClick={() => navigate("/checkout")}
                className="w-full rounded-lg bg-teal-600 hover:bg-teal-700 py-2 text-white">
-                 Checkout â†’
+                 Checkout →
             </button>
           </div>
         )}

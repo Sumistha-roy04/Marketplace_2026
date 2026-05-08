@@ -1,7 +1,8 @@
-﻿// PrivacyPolicy is kept intentionally small so maintenance stays straightforward.
+// PrivacyPolicy view
 import { Link } from "react-router-dom";
 import Header from "../../components/Header.jsx";
 export default function PrivacyPolicy() {
+  // Render component UI
   return (
     <div className="bg-gray-50 min-h-screen">
       <Header activePage="privacy" />
@@ -41,7 +42,7 @@ export default function PrivacyPolicy() {
 
           <section>
             <h2 className="flex items-center gap-2 text-lg font-semibold mb-3">
-              <span className="text-teal-600">â‘¡</span>
+              <span className="text-teal-600">②</span>
               How We Use Information
             </h2>
 
@@ -78,7 +79,7 @@ export default function PrivacyPolicy() {
 
           <section>
             <h2 className="flex items-center gap-2 text-lg font-semibold mb-3">
-              <span className="text-teal-600">â‘¢</span>
+              <span className="text-teal-600">③</span>
               Data Sharing & Disclosure
             </h2>
 
@@ -95,7 +96,7 @@ export default function PrivacyPolicy() {
 
           <section>
             <h2 className="flex items-center gap-2 text-lg font-semibold mb-3">
-              <span className="text-teal-600">â‘£</span>
+              <span className="text-teal-600">④</span>
               Your Privacy Rights
             </h2>
 
@@ -124,7 +125,7 @@ export default function PrivacyPolicy() {
 
           <section>
             <h2 className="flex items-center gap-2 text-lg font-semibold mb-3">
-              <span className="text-teal-600">â‘¤</span>
+              <span className="text-teal-600">⑤</span>
               Data Security Measures
             </h2>
 
@@ -161,7 +162,7 @@ export default function PrivacyPolicy() {
         </div>
 
         <div className="mt-14 text-xs text-gray-400 text-center">
-          Â© 2024 Marketly. All rights reserved.
+          © 2024 Marketly. All rights reserved.
         </div>
 
       </div>

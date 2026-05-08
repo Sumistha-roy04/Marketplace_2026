@@ -1,13 +1,15 @@
-﻿// About is kept intentionally small so maintenance stays straightforward.
+// About view
 import { useNavigate } from "react-router-dom";
 import Header from "../../components/Header.jsx";
 export default function About() {
   const navigate = useNavigate();
+  // Process form submission
   const handleSearchSubmit = (event) => {
     event.preventDefault();
     navigate("/search");
   };
 
+  // Render component UI
   return (
     <div className="bg-gray-50 min-h-screen flex flex-col">
       <Header onSearchSubmit={handleSearchSubmit} onPostAdClick={() => navigate("/post-ad")} />
@@ -81,7 +83,7 @@ export default function About() {
             Ready to join your local marketplace?
           </h2>
           <p className="mb-6 text-gray-100">
-            Start buying and selling today â€” itâ€™s fast and free.
+            Start buying and selling today — it’s fast and free.
           </p>
 
           <div className="flex justify-center gap-4">

@@ -1,4 +1,4 @@
-﻿// Account is kept intentionally small so maintenance stays straightforward.
+// Account view
 import { useNavigate, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 import Header from "../../components/Header.jsx";
@@ -92,6 +92,7 @@ export default function Account() {
 
   // If navigated with ?tab=Addresses open that tab
   const routerLocation = useLocation();
+  // Setup component side effects
   useEffect(() => {
     try {
       const params = new URLSearchParams(routerLocation.search);
@@ -136,6 +137,7 @@ export default function Account() {
 
   useEffect(() => subscribeCurrencyChange(setCurrency), []);
 
+  // Setup component side effects
   useEffect(() => {
     const loadOrders = async () => {
       if (activeTab !== "Orders") return;
@@ -212,6 +214,7 @@ export default function Account() {
     }
   };
 
+  // Render component UI
   return (
     <div className={`${darkMode ? "min-h-screen bg-slate-950 text-slate-100" : "min-h-screen bg-gray-100"}`}>
       <Header activePage="account" />
@@ -322,7 +325,7 @@ export default function Account() {
 
               {myAds.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-gray-400">
-                  <span className="text-5xl mb-4">ðŸ“‹</span>
+                  <span className="text-5xl mb-4">📋</span>
                   <p className="font-medium">No ads posted yet</p>
                   <p className="text-sm mt-1">Click "Post New Ad" to get started</p>
                 </div>
@@ -333,7 +336,7 @@ export default function Account() {
                          onClick={() => navigate(`/product/${ad.id}`)}>
                       <div className="relative bg-gray-200 h-40 overflow-hidden">
                         <img 
-                          src={ad.image || ad.photos?.[0] || 'https://via.placeholder.com/400x300?text=No+Image'} 
+                          src={ad.image || ad.images?.[0]?.url || ad.photos?.[0] || 'https://via.placeholder.com/400x300?text=No+Image'} 
                           alt={ad.title} 
                           className="w-full h-full object-cover" 
                         />
@@ -408,7 +411,7 @@ export default function Account() {
                 <div className="flex flex-col gap-4">
                   {wishlist.map((item) => (
                     <div key={item.id} className="flex items-center gap-4 border border-gray-100 rounded-xl p-4">
-                      <img src={item.image} alt={item.title} className="w-20 h-14 rounded-lg object-cover shrink-0" />
+                      <img src={item.image || item.images?.[0]?.url} alt={item.title} className="w-20 h-14 rounded-lg object-cover shrink-0" />
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-gray-800 truncate">{item.title}</p>
                         <p className="text-xs text-gray-400 mt-1">{item.location}</p>
@@ -421,7 +424,7 @@ export default function Account() {
                         className="text-gray-300 hover:text-red-400 transition text-lg shrink-0"
                         title="Remove from favorites"
                       >
-                        âœ•
+                        ✕
                       </button>
                     </div>
                   ))}
@@ -446,7 +449,7 @@ export default function Account() {
                   addresses.map((addr) => (
                     <div key={addr.id} className="flex items-start justify-between p-4 rounded-lg border border-gray-100">
                       <div>
-                        <p className="font-medium text-gray-800">{addr.name} â€” <span className="text-xs text-gray-500">{addr.phone}</span></p>
+                        <p className="font-medium text-gray-800">{addr.name} — <span className="text-xs text-gray-500">{addr.phone}</span></p>
                         <p className="text-sm text-gray-600 mt-1">{addr.street}, {addr.city}, {addr.state} {addr.zipCode}</p>
                         <p className="text-xs text-gray-400 mt-1">{addr.country}</p>
                       </div>
@@ -534,7 +537,7 @@ export default function Account() {
                       <div>
                         <p className="font-medium text-gray-800">Order {o.orderNumber || o._id}</p>
                         <p className="text-xs text-gray-500 mt-1">{new Date(o.createdAt || o.createdAt).toLocaleString()}</p>
-                        <p className="text-sm text-gray-600 mt-2">{o.items?.length || 0} items â€” {o.orderStatus || o.status || 'Processing'}</p>
+                        <p className="text-sm text-gray-600 mt-2">{o.items?.length || 0} items — {o.orderStatus || o.status || 'Processing'}</p>
                       </div>
                       <div className="text-right">
                         <p className="font-semibold text-gray-800">{o.totalAmount ? `$${o.totalAmount}` : o.totalAmount}</p>

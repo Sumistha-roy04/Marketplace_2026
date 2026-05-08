@@ -1,7 +1,8 @@
-﻿// The Footer component handles a focused UI task with minimal side effects.
+// Footer component
 import { Link } from "react-router-dom";
 
 function Footer() {
+  // Render component UI
   return (
     <footer className="border-t border-gray-100 bg-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 md:grid-cols-[1.3fr_repeat(3,minmax(0,1fr))]">
