@@ -3,12 +3,14 @@ import Product from '../models/Product.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import mongoose from 'mongoose';
 
-// Allow users to submit product reviews with automatic product rating calculation
+// Validate MongoDB ObjectId format
+const isValidObjectId = (id) => mongoose.Types.ObjectId.isValid(id);
+
+// Create review and update product rating
 const createReview = asyncHandler(async (req, res) => {
   const { productId, rating, title, comment } = req.body;
 
-  // Validate if productId is a valid MongoDB ObjectId
-  if (!mongoose.Types.ObjectId.isValid(productId)) {
+  if (!isValidObjectId(productId)) {
     const error = new Error('Invalid product ID format');
     error.status = 400;
     throw error;
@@ -31,6 +33,7 @@ const createReview = asyncHandler(async (req, res) => {
 
   await review.save();
 
+  // Recalculate product average rating
   const reviews = await Review.find({ product: productId });
   const avgRating = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
 
@@ -40,17 +43,17 @@ const createReview = asyncHandler(async (req, res) => {
   });
 
   res.status(201).json({
+    success: true,
     message: 'Review created successfully',
     review,
   });
 });
 
-// Fetch all reviews for a specific product with user information
+// Fetch all reviews for a product
 const getProductReviews = asyncHandler(async (req, res) => {
   const { productId } = req.params;
 
-  // Validate if productId is a valid MongoDB ObjectId
-  if (!mongoose.Types.ObjectId.isValid(productId)) {
+  if (!isValidObjectId(productId)) {
     const error = new Error('Invalid product ID format');
     error.status = 400;
     throw error;
@@ -60,23 +63,21 @@ const getProductReviews = asyncHandler(async (req, res) => {
     .populate('user', 'name avatar')
     .sort({ createdAt: -1 });
 
-  res.status(200).json({ reviews });
+  res.status(200).json({ success: true, reviews });
 });
 
-// Enable users to edit their product reviews with authorization check
+// Update review (author authorization required)
 const updateReview = asyncHandler(async (req, res) => {
   const { rating, title, comment } = req.body;
-  const reviewId = req.params.id;
+  const { id: reviewId } = req.params;
 
-  // Validate if reviewId is a valid MongoDB ObjectId
-  if (!mongoose.Types.ObjectId.isValid(reviewId)) {
+  if (!isValidObjectId(reviewId)) {
     const error = new Error('Invalid review ID format');
     error.status = 400;
     throw error;
   }
 
   const review = await Review.findById(reviewId);
-
   if (!review) {
     const error = new Error('Review not found');
     error.status = 404;
@@ -96,24 +97,23 @@ const updateReview = asyncHandler(async (req, res) => {
   );
 
   res.status(200).json({
+    success: true,
     message: 'Review updated successfully',
     review: updatedReview,
   });
 });
 
-// Allow users to remove their reviews from products
+// Delete review (author authorization required)
 const deleteReview = asyncHandler(async (req, res) => {
-  const reviewId = req.params.id;
+  const { id: reviewId } = req.params;
 
-  // Validate if reviewId is a valid MongoDB ObjectId
-  if (!mongoose.Types.ObjectId.isValid(reviewId)) {
+  if (!isValidObjectId(reviewId)) {
     const error = new Error('Invalid review ID format');
     error.status = 400;
     throw error;
   }
 
   const review = await Review.findById(reviewId);
-
   if (!review) {
     const error = new Error('Review not found');
     error.status = 404;
@@ -127,8 +127,7 @@ const deleteReview = asyncHandler(async (req, res) => {
   }
 
   await Review.findByIdAndDelete(reviewId);
-
-  res.status(200).json({ message: 'Review deleted successfully' });
+  res.status(200).json({ success: true, message: 'Review deleted successfully' });
 });
 
-export{createReview, getProductReviews, updateReview, deleteReview};
+export { createReview, getProductReviews, updateReview, deleteReview };

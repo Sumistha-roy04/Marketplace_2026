@@ -30,19 +30,7 @@ const reviewSchema = new mongoose.Schema(
       trim: true,
       maxlength: [1000, 'Comment cannot exceed 1000 characters'],
     },
-    helpful: {
-      type: Number,
-      default: 0,
-      min: 0,
-    },
-    verified: {
-      type: Boolean,
-      default: false,
-    },
-    createdAt: {
-      type: Date,
-      default: Date.now,
-    },
+  
   },
   { timestamps: true }
 );

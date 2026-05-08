@@ -2,88 +2,88 @@ import Order from '../models/order.js';
 import Product from '../models/Product.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
-// Process new orders with order generation and transaction recording
+// Create order with price reconciliation from backend (authoritative pricing)
 const createOrder = asyncHandler(async (req, res) => {
-  const { items = [], totalAmount, shippingAddress, paymentMethod } = req.body;
+  const { items = [], totalAmount, shippingAddress, paymentMethod, preview } = req.body;
 
-  // Compute totals from items and platform rules so backend stays authoritative
-  // Reconcile items with authoritative product prices from DB when possible
+  if (!items.length) {
+    const error = new Error('Cannot create order with empty cart');
+    error.status = 400;
+    throw error;
+  }
+
+  // Reconcile items with authoritative product prices from database
   let itemTotal = 0;
   const reconciledItems = [];
 
-  for (const it of items) {
-    const qty = Number(it.quantity ?? it.qty ?? 1);
-    let price = Number(it.price ?? 0);
+  for (const item of items) {
+    const qty = Number(item.quantity ?? item.qty ?? 1);
+    let price = Number(item.price ?? 0);
 
-    if (it.product) {
+    // Override with server price if product exists
+    if (item.product) {
       try {
-        const prod = await Product.findById(it.product);
-        if (prod && prod.price !== undefined && prod.price !== null) {
-          price = Number(prod.price);
-        }
+        const prod = await Product.findById(item.product);
+        if (prod?.price !== undefined) price = Number(prod.price);
       } catch (e) {
-        // ignore lookup errors and fallback to client price
+        // Use client price as fallback on lookup error
       }
     }
 
-    reconciledItems.push({ product: it.product, quantity: qty, price });
+    reconciledItems.push({ product: item.product, quantity: qty, price });
     itemTotal += price * qty;
   }
 
-  // Use reconciledItems for the order stored in DB
-  items.length = 0;
-  items.push(...reconciledItems);
-
+  // Calculate fees and totals
   const deliveryFee = itemTotal === 0 ? 0 : itemTotal > 500 ? 0 : 49;
   const platformFee = itemTotal === 0 ? 0 : 20;
   const gst = Math.round(itemTotal * 0.05);
-
   const computedTotal = itemTotal + deliveryFee + platformFee + gst;
 
-  const orderNumber = `ORD-${Date.now()}`;
+  const totals = { itemTotal, deliveryFee, platformFee, gst, totalAmount: computedTotal };
 
+  // Return preview without persisting to database
+  if (preview === true) {
+    return res.status(200).json({
+      success: true,
+      message: 'Order preview computed',
+      items: reconciledItems,
+      totals,
+    });
+  }
+
+  // Create and save order to database
+  const orderNumber = `ORD-${Date.now()}`;
   const order = new Order({
     orderNumber,
     user: req.userId,
-    items,
+    items: reconciledItems,
     totalAmount: computedTotal,
     shippingAddress,
     paymentMethod,
   });
 
-  // If this is a preview request, do not persist — return computed totals and reconciled items
-  const isPreview = req.path === '/preview' || req.body?.preview === true;
-
-  if (isPreview) {
-    return res.status(200).json({
-      message: 'Preview computed',
-      items,
-      totals: { itemTotal, deliveryFee, platformFee, gst, totalAmount: computedTotal },
-    });
-  }
-
   await order.save();
 
   res.status(201).json({
+    success: true,
     message: 'Order created successfully',
     order,
-    totals: { itemTotal, deliveryFee, platformFee, gst, totalAmount: computedTotal },
+    totals,
   });
 });
 
-// Fetch all orders placed by the authenticated user with product details
+// Fetch user's orders
 const getUserOrders = asyncHandler(async (req, res) => {
   const orders = await Order.find({ user: req.userId })
     .populate('items.product')
     .sort({ createdAt: -1 });
-
-  res.status(200).json({ orders });
+  res.status(200).json({ success: true, orders });
 });
 
-// Retrieve specific order details with ownership verification
+// Fetch single order with authorization check
 const getOrderById = asyncHandler(async (req, res) => {
   const order = await Order.findById(req.params.id).populate('items.product');
-
   if (!order) {
     const error = new Error('Order not found');
     error.status = 404;
@@ -96,10 +96,10 @@ const getOrderById = asyncHandler(async (req, res) => {
     throw error;
   }
 
-  res.status(200).json({ order });
+  res.status(200).json({ success: true, order });
 });
 
-// Update order status and tracking information for shipment management
+// Update order status and tracking
 const updateOrderStatus = asyncHandler(async (req, res) => {
   const { orderStatus, trackingNumber } = req.body;
 
@@ -116,18 +116,19 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
   }
 
   res.status(200).json({
+    success: true,
     message: 'Order updated successfully',
     order,
   });
 });
 
-// Retrieve all orders across platform with user and product information (admin)
+// Fetch all orders (admin)
 const getAllOrders = asyncHandler(async (req, res) => {
   const orders = await Order.find()
     .populate('user', 'name email phone')
     .populate('items.product')
     .sort({ createdAt: -1 });
-
-  res.status(200).json({ orders });
+  res.status(200).json({ success: true, orders });
 });
-export{createOrder, getUserOrders, getOrderById, updateOrderStatus, getAllOrders};
+
+export { createOrder, getUserOrders, getOrderById, updateOrderStatus, getAllOrders };

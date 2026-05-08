@@ -1,45 +1,26 @@
 import axios from 'axios';
 
-/**
- * API client and endpoint helpers
- * --------------------------------
- * This module exposes a configured axios instance (`apiClient`) and
- * lightweight wrappers for backend endpoints used across the frontend.
- *
- * Notes:
- * - The wrappers are simple and intentionally thin: they forward
- *   arguments to the server and return axios promises.
- * - Non-functional, human-readable comments here to aid maintainers.
- */
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
-// Backend API base URL
-const API_BASE_URL = 'http://localhost:5000/api';
-
-// Create axios instance
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  headers: { 'Content-Type': 'application/json' },
 });
 
-// Add token to requests if available
+// Attach JWT token to every request
 apiClient.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
+    if (token) config.headers.Authorization = `Bearer ${token}`;
     return config;
   },
   (error) => Promise.reject(error)
 );
 
-// Handle response errors
+// Redirect to login on 401 (except auth endpoints)
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    // Only redirect on 401 for non-login/register endpoints
     const isAuthEndpoint = error.config?.url?.includes('/users/login') || 
                           error.config?.url?.includes('/users/register');
     
@@ -52,34 +33,23 @@ apiClient.interceptors.response.use(
   }
 );
 
-// ==================== USER APIs ====================
-
+// User authentication and profile endpoints
 export const userAPI = {
-  // Register user
-  register: (userData) =>
-    apiClient.post('/users/register', userData),
-
-  // Login user
-  login: (email, password) =>
-    apiClient.post('/users/login', { email, password }),
-
-  // Get user profile
-  getProfile: () =>
-    apiClient.get('/users/profile'),
-
-  // Update user profile
-  updateProfile: (userData) =>
-    apiClient.put('/users/profile', userData),
-
-  // Get all users (admin)
-  getAllUsers: () =>
-    apiClient.get('/users'),
+  register: (userData) => apiClient.post('/users/register', userData),
+  login: (email, password) => apiClient.post('/users/login', { email, password }),
+  getProfile: () => apiClient.get('/users/profile'),
+  updateProfile: (userData) => apiClient.put('/users/profile', userData),
+  getAllUsers: () => apiClient.get('/users'),
+  // Address management endpoints
+  addAddress: (addressData) => apiClient.post('/users/addresses', addressData),
+  getAddresses: () => apiClient.get('/users/addresses'),
+  updateAddress: (addressId, addressData) => apiClient.put(`/users/addresses/${addressId}`, addressData),
+  deleteAddress: (addressId) => apiClient.delete(`/users/addresses/${addressId}`),
+  setDefaultAddress: (addressId) => apiClient.patch(`/users/addresses/${addressId}/default`),
 };
 
-// ==================== PRODUCT APIs ====================
-
+// Product listing and management endpoints
 export const productAPI = {
-  // Get all products with filters
   getAllProducts: (filters = {}) => {
     const params = new URLSearchParams();
     if (filters.category) params.append('category', filters.category);
@@ -87,76 +57,31 @@ export const productAPI = {
     if (filters.minPrice) params.append('minPrice', filters.minPrice);
     if (filters.maxPrice) params.append('maxPrice', filters.maxPrice);
     if (filters.status) params.append('status', filters.status);
-
     return apiClient.get(`/products?${params.toString()}`);
   },
-
-  // Get product by ID
-  getProductById: (productId) =>
-    apiClient.get(`/products/${productId}`),
-
-  // Create product
-  createProduct: (productData) =>
-    apiClient.post('/products', productData),
-
-  // Update product
-  updateProduct: (productId, productData) =>
-    apiClient.put(`/products/${productId}`, productData),
-
-  // Delete product
-  deleteProduct: (productId) =>
-    apiClient.delete(`/products/${productId}`),
-
-  // Get products by seller
-  getProductsBySeller: (sellerId) =>
-    apiClient.get(`/products/seller/${sellerId}`),
+  getProductById: (productId) => apiClient.get(`/products/${productId}`),
+  createProduct: (productData) => apiClient.post('/products', productData),
+  updateProduct: (productId, productData) => apiClient.put(`/products/${productId}`, productData),
+  deleteProduct: (productId) => apiClient.delete(`/products/${productId}`),
+  getProductsBySeller: (sellerId) => apiClient.get(`/products/seller/${sellerId}`),
 };
 
-// ==================== ORDER APIs ====================
-
+// Order creation and management endpoints
 export const orderAPI = {
-  // Create order
-  createOrder: (orderData) =>
-    apiClient.post('/orders', orderData),
-  // Preview order totals without creating an order
-  previewOrder: (orderData) =>
-    apiClient.post('/orders/preview', orderData),
-
-  // Get user orders
-  getUserOrders: () =>
-    apiClient.get('/orders'),
-
-  // Get order by ID
-  getOrderById: (orderId) =>
-    apiClient.get(`/orders/${orderId}`),
-
-  // Update order status
-  updateOrderStatus: (orderId, statusData) =>
-    apiClient.put(`/orders/${orderId}`, statusData),
-
-  // Get all orders (admin)
-  getAllOrders: () =>
-    apiClient.get('/orders/admin/all'),
+  createOrder: (orderData) => apiClient.post('/orders', orderData),
+  previewOrder: (orderData) => apiClient.post('/orders/preview', orderData),
+  getUserOrders: () => apiClient.get('/orders'),
+  getOrderById: (orderId) => apiClient.get(`/orders/${orderId}`),
+  updateOrderStatus: (orderId, statusData) => apiClient.put(`/orders/${orderId}`, statusData),
+  getAllOrders: () => apiClient.get('/orders/admin/all'),
 };
 
-// ==================== REVIEW APIs ====================
-
+// Product review endpoints
 export const reviewAPI = {
-  // Get product reviews
-  getProductReviews: (productId) =>
-    apiClient.get(`/reviews/product/${productId}`),
-
-  // Create review
-  createReview: (reviewData) =>
-    apiClient.post('/reviews', reviewData),
-
-  // Update review
-  updateReview: (reviewId, reviewData) =>
-    apiClient.put(`/reviews/${reviewId}`, reviewData),
-
-  // Delete review
-  deleteReview: (reviewId) =>
-    apiClient.delete(`/reviews/${reviewId}`),
+  getProductReviews: (productId) => apiClient.get(`/reviews/product/${productId}`),
+  createReview: (reviewData) => apiClient.post('/reviews', reviewData),
+  updateReview: (reviewId, reviewData) => apiClient.put(`/reviews/${reviewId}`, reviewData),
+  deleteReview: (reviewId) => apiClient.delete(`/reviews/${reviewId}`),
 };
 
 export default apiClient;

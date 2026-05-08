@@ -36,17 +36,20 @@ const userSchema = new mongoose.Schema(
       default: null,
     },
     address: [{
+      _id: mongoose.Schema.Types.ObjectId,
+      name: String,
+      email: String,
+      phone: String,
       street: String,
       city: String,
       state: String,
       zipCode: String,
       country: String,
+      isDefault: {
+        type: Boolean,
+        default: false,
+      },
     }],
-    role: {
-      type: String,
-      enum: ['user', 'seller', 'admin'],
-      default: 'user',
-    },
     isActive: {
       type: Boolean,
       default: true,

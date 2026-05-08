@@ -156,18 +156,21 @@ function ReviewComponent({ productId, onReviewAdded }) {
             </div>
           )}
         </div>
-        {isAuthenticated && (
-          <button
-            onClick={() => {
-              setShowForm(!showForm);
-              setEditingId(null);
-              setFormData({ rating: 5, title: "", comment: "" });
-            }}
-            className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700 transition"
-          >
-            {showForm ? "Cancel" : "Write Review"}
-          </button>
-        )}
+        <button
+          onClick={() => {
+            if (!isAuthenticated) {
+              alert("Please login to write a review");
+              window.location.href = "/login";
+              return;
+            }
+            setShowForm(!showForm);
+            setEditingId(null);
+            setFormData({ rating: 5, title: "", comment: "" });
+          }}
+          className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700 transition"
+        >
+          {showForm ? "Cancel" : "Write Review"}
+        </button>
       </div>
 
       {/* ERROR */}

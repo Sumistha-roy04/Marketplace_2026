@@ -12,7 +12,6 @@ dotenv.config();
 const app = express();
 const BASE_PORT = parseInt(process.env.PORT, 10) || 5000;
 const NODE_ENV = process.env.NODE_ENV || 'development';
-let currentPort = BASE_PORT;
 const MAX_PORT = BASE_PORT + 10;
 
 connectDB().catch((error) => {
@@ -20,11 +19,8 @@ connectDB().catch((error) => {
   process.exit(1);
 });
 
-// Configure CORS to accept frontend from any port
+// Allow localhost on any port in development, restrict to CORS_ORIGIN in production
 const getCorsOrigin = () => {
-  const corsOrigin = process.env.CORS_ORIGIN || 'http://localhost:5173';
-  
-  // In development, allow any localhost port
   if (NODE_ENV === 'development') {
     return (origin, callback) => {
       if (!origin || origin.includes('localhost') || origin.includes('127.0.0.1')) {
@@ -34,17 +30,10 @@ const getCorsOrigin = () => {
       }
     };
   }
-  
-  // In production, use specific origin
-  return corsOrigin;
+  return process.env.CORS_ORIGIN || 'http://localhost:5173';
 };
 
-app.use(
-  cors({
-    origin: getCorsOrigin(),
-    credentials: true,
-  })
-);
+app.use(cors({ origin: getCorsOrigin(), credentials: true }));
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
@@ -52,25 +41,27 @@ app.get('/health', (req, res) => {
   res.json({ status: 'operational', environment: NODE_ENV });
 });
 
+// Route handlers
 app.use('/api/users', userRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/reviews', reviewRoutes);
 
+// 404 fallback
 app.use((req, res) => {
   res.status(404).json({ success: false, message: 'Endpoint not found' });
 });
 
+// Global error handler
 app.use((err, req, res, next) => {
   const statusCode = err.status || err.statusCode || 500;
   let message = err.message || 'Internal Server Error';
 
+  // Parse known error types
   if (err.name === 'ValidationError') {
-    const errors = Object.values(err.errors).map(e => e.message);
-    message = errors.join(', ');
+    message = Object.values(err.errors).map(e => e.message).join(', ');
   } else if (err.code === 11000) {
-    const field = Object.keys(err.keyValue)[0];
-    message = `${field} already exists`;
+    message = `${Object.keys(err.keyValue)[0]} already exists`;
   } else if (err.name === 'CastError') {
     message = 'Invalid resource identifier';
   }
@@ -95,11 +86,10 @@ const startServer = (port) => {
 
   server.on('error', (error) => {
     if (error.code === 'EADDRINUSE' && port < MAX_PORT) {
-      const nextPort = port + 1;
-      console.warn(`[Server] Port ${port} is in use. Trying port ${nextPort} instead.`);
-      startServer(nextPort);
+      console.warn(`[Server] Port ${port} in use, trying ${port + 1}...`);
+      startServer(port + 1);
     } else if (error.code === 'EADDRINUSE') {
-      console.error(`[Server] Ports ${BASE_PORT}-${MAX_PORT} are in use. Please stop the conflicting process or set a different PORT in .env.`);
+      console.error(`[Server] All ports ${BASE_PORT}-${MAX_PORT} are in use`);
       process.exit(1);
     } else {
       console.error('[Server] Startup error:', error);
@@ -108,4 +98,4 @@ const startServer = (port) => {
   });
 };
 
-startServer(currentPort);
+startServer(BASE_PORT);

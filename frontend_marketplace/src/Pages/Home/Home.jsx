@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import ProductCard from "../../components/ProductCard.jsx";
 import Header from "../../components/Header.jsx";
-import RecentlyViewed from "../../components/RecentlyViewed.jsx";
 import CategoriesBar from "../../components/CategoriesBar.jsx";
 import SavedSearchesWidget from "../../components/SavedSearchesWidget.jsx";
 import { productsData } from "../../constants/products.js";
@@ -123,8 +122,6 @@ function Home() {
           ))}
         </div>
       </div>
-
-      <RecentlyViewed />
     </div>
   );
 }

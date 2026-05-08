@@ -1,10 +1,11 @@
 import mongoose from 'mongoose';
 
+// Connect to MongoDB with fallback to local instance
 const connectDB = async () => {
   const mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/marketplace';
 
   if (!process.env.MONGODB_URI) {
-    console.warn('[Database] MONGODB_URI is not defined. Falling back to local MongoDB at mongodb://127.0.0.1:27017/marketplace');
+    console.warn('[Database] Using local MongoDB instance');
   }
 
   await mongoose.connect(mongoUri, {
@@ -12,7 +13,7 @@ const connectDB = async () => {
     useUnifiedTopology: true,
   });
 
-  console.log('✓ MongoDB Connected Successfully');
+  console.log('[Database] Connected successfully');
   return mongoose.connection;
 };
 
