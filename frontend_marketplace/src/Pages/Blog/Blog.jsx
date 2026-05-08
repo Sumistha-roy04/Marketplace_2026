@@ -76,13 +76,13 @@ function Blog() {
 
       <div className="max-w-7xl mx-auto space-y-6 px-4 py-6">
         <section className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] items-stretch">
-          <div className="relative overflow-hidden rounded-[28px] shadow-xl bg-black min-h-[300px]">
+          <div className="relative overflow-hidden rounded-[28px] shadow-xl bg-black min-h-75">
             <img
               src={featuredPosts[0].image}
               alt={featuredPosts[0].title}
               className="absolute inset-0 h-full w-full object-cover opacity-90"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/35 to-transparent" />
+            <div className="absolute inset-0 bg-linear-to-r from-black/80 via-black/35 to-transparent" />
             <div className="relative z-10 h-full flex items-end p-8">
               <div className="max-w-xl text-white">
                 <div className="flex flex-wrap items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-teal-200">

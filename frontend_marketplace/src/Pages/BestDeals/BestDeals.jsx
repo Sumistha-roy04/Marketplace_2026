@@ -46,7 +46,7 @@ export default function BestDeals() {
     <div className="min-h-screen bg-white">
       <Header activePage="best-deals" onSearchQueryChange={setSearchQuery} searchQuery={searchQuery} onSearchSubmit={(e) => e.preventDefault()} onPostAdClick={() => navigate("/post-ad")} />
 
-      <div className="relative overflow-hidden bg-gradient-to-br from-teal-600 to-teal-400 px-6 py-14 text-white">
+      <div className="relative overflow-hidden bg-linear-to-br from-teal-600 to-teal-400 px-6 py-14 text-white">
         <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10" />
         <div className="absolute -bottom-10 left-10 h-40 w-40 rounded-full bg-white/10" />
         <div className="relative mx-auto max-w-4xl text-center">
@@ -152,7 +152,7 @@ export default function BestDeals() {
                 <div
                   key={product.id ?? index}
                   onClick={() => navigate(`/product/${product.id}`)}
-                  className="group cursor-pointer overflow-hidden rounded-[24px] bg-white border border-gray-100 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                  className="group cursor-pointer overflow-hidden rounded-3xl bg-white border border-gray-100 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
                 >
                   <div className="relative h-48 overflow-hidden">
                     <img
