@@ -1,3 +1,4 @@
+﻿// CategoryPage is kept intentionally small so maintenance stays straightforward.
 import { useState, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { productsData } from "../../constants/products";
@@ -151,7 +152,7 @@ function CategoryPage() {
                       onChange={(e) => setMinPrice(e.target.value)}
                       className="w-0 flex-1 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
                     />
-                    <span className="text-gray-300 text-xs">—</span>
+                    <span className="text-gray-300 text-xs">â€”</span>
                     <input
                       type="number"
                       placeholder="Max"
@@ -197,7 +198,7 @@ function CategoryPage() {
           <div className="flex-1">
             {filteredAds.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-24 text-gray-400">
-                <span className="text-5xl mb-4">🔍</span>
+                <span className="text-5xl mb-4">ðŸ”</span>
                 <p className="text-lg font-medium">No ads found</p>
                 <p className="text-sm mt-1">Try adjusting your filters</p>
               </div>
@@ -220,3 +221,4 @@ function CategoryPage() {
 }
 
 export default CategoryPage;
+

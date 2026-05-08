@@ -1,3 +1,4 @@
+﻿// The ChatModal component handles a focused UI task with minimal side effects.
 import { useEffect, useRef, useState } from "react";
 import { isDarkModeEnabled } from "../utility/theme.js";
 
@@ -37,7 +38,7 @@ function ChatModal({ isOpen, onClose, messages, setMessages, input, setInput }) 
         {/* Header */}
         <div className={`flex items-center justify-between border-b ${darkMode ? "border-slate-700 bg-slate-800" : ""} p-4`}>
           <h4 className={`font-semibold ${darkMode ? "text-slate-100" : ""}`}>Messages</h4>
-          <button onClick={onClose} className={`${darkMode ? "text-slate-400 hover:text-slate-200" : ""}`}>✕</button>
+          <button onClick={onClose} className={`${darkMode ? "text-slate-400 hover:text-slate-200" : ""}`}>âœ•</button>
         </div>
 
         {/* Messages */}
@@ -72,7 +73,7 @@ function ChatModal({ isOpen, onClose, messages, setMessages, input, setInput }) 
             onClick={sendMessage}
             className="rounded-lg bg-teal-600 px-4 text-white hover:bg-teal-700"
           >
-            ➤
+            âž¤
           </button>
         </div>
 

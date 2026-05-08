@@ -1,33 +1,37 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+﻿// AuthContext centralizes shared React state so pages stay simple to reason about.
+import { createContext, useContext, useState } from 'react'; // ← add useContext here
 import { userAPI } from '../services/api.js';
 
 const AuthContext = createContext();
 
+const readInitialAuth = () => {
+  const savedToken = localStorage.getItem('token');
+  const savedUser = localStorage.getItem('user');
+
+  if (!savedToken || !savedUser) {
+    return { token: null, user: null };
+  }
+
+  try {
+    return { token: savedToken, user: JSON.parse(savedUser) };
+  } catch {
+    return { token: null, user: null };
+  }
+};
+
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const initialAuth = readInitialAuth();
+  const [user, setUser] = useState(initialAuth.user);
+  const [token, setToken] = useState(initialAuth.token);
+  const [loading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Load auth state from localStorage on mount
-  useEffect(() => {
-    const savedToken = localStorage.getItem('token');
-    const savedUser = localStorage.getItem('user');
-
-    if (savedToken && savedUser) {
-      setToken(savedToken);
-      setUser(JSON.parse(savedUser));
-    }
-    setLoading(false);
-  }, []);
-
-  // Register new user account
   const register = async (name, email, password, phone = '') => {
     try {
       setError(null);
       const response = await userAPI.register({ name, email, password, phone });
       const { token: newToken, user: userData } = response.data;
-      
+
       setToken(newToken);
       setUser(userData);
       localStorage.setItem('token', newToken);
@@ -41,13 +45,12 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Login with email and password
   const login = async (email, password) => {
     try {
       setError(null);
       const response = await userAPI.login(email, password);
       const { token: newToken, user: userData } = response.data;
-      
+
       setToken(newToken);
       setUser(userData);
       localStorage.setItem('token', newToken);
@@ -61,7 +64,6 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Clear auth state and logout
   const logout = () => {
     setUser(null);
     setToken(null);
@@ -70,13 +72,12 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('user');
   };
 
-  // Update authenticated user's profile
   const updateUserProfile = async (profileData) => {
     try {
       setError(null);
       const response = await userAPI.updateProfile(profileData);
       const updatedUser = response.data.user;
-      
+
       setUser(updatedUser);
       localStorage.setItem('user', JSON.stringify(updatedUser));
       return response.data;
@@ -102,10 +103,7 @@ export const AuthProvider = ({ children }) => {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within AuthProvider');
-  }
-  return context;
-};
+export { AuthContext };
+
+
+export const useAuth = () => useContext(AuthContext);

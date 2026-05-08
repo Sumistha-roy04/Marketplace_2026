@@ -1,3 +1,4 @@
+﻿// Terms and Conditions is kept intentionally small so maintenance stays straightforward.
 import { Link } from "react-router-dom";
 import Header from "../../components/Header.jsx";
 
@@ -45,7 +46,7 @@ export default function TermsAndConditions() {
 
             <div className="border-l-4 border-red-400 bg-red-50 p-4 rounded-md mb-4">
               <p className="text-red-700 font-medium mb-1">
-                ⚠ Prohibited Items
+                Warning: Prohibited Items
               </p>
               <p className="text-red-600 text-sm">
                 Illegal goods, weapons, drugs, counterfeit items, and
@@ -155,3 +156,4 @@ export default function TermsAndConditions() {
     </div>
   );
 }
+

@@ -1,3 +1,4 @@
+﻿// The CategoriesBar component handles a focused UI task with minimal side effects.
 import {
   FaBook,
   FaBriefcase,

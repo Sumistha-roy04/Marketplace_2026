@@ -21,9 +21,13 @@ export const authMiddleware = (req, res, next) => {
     const decoded = jwt.verify(token, JWT_SECRET);
     req.userId = decoded.userId;
     next();
-  } catch (error) {
-    error.status = error.name === 'TokenExpiredError' ? 401 : 401;
-    error.message = error.name === 'TokenExpiredError' ? 'Token has expired' : 'Invalid authorization token';
+  } catch (err) {
+    const error = new Error(
+      err.name === 'TokenExpiredError'
+        ? 'Token has expired'
+        : 'Invalid authorization token'
+    );
+    error.status = 401;
     next(error);
   }
 };
@@ -37,9 +41,10 @@ export const optionalAuth = (req, res, next) => {
     try {
       const decoded = jwt.verify(token, JWT_SECRET);
       req.userId = decoded.userId;
-    } catch (error) {
+    } catch {
       // Silent fail - allow request to proceed without user context
     }
   }
+
   next();
 };

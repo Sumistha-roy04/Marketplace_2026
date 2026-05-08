@@ -1,3 +1,4 @@
+﻿// Utility helpers in userTracking keep repeated client logic lightweight and reusable.
 const RECENTLY_VIEWED_KEY = 'marketplace_recently_viewed';
 const SAVED_SEARCHES_KEY = 'marketplace_saved_searches';
 const SELLER_RATINGS_KEY = 'marketplace_seller_ratings';
@@ -111,3 +112,4 @@ export function getSellerRatingCount(sellerName) {
   const ratings = readList(SELLER_RATINGS_KEY);
   return ratings.find((r) => r.sellerName === sellerName)?.ratings?.length || 0;
 }
+

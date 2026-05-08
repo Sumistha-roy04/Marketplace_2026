@@ -1,3 +1,4 @@
+﻿// Utility helpers in currency keep repeated client logic lightweight and reusable.
 const CURRENCY_KEY = 'marketplace_currency';
 const CURRENCY_EVENT = 'currencychange';
 
@@ -21,8 +22,8 @@ function parseAmount(value) {
   const raw = String(value ?? '').trim();
   const amount = Number(raw.replace(/[^0-9.]/g, '')) || 0;
 
-  if (raw.includes('₹')) return { amount, currency: 'INR' };
-  if (raw.includes('€')) return { amount, currency: 'EUR' };
+  if (raw.includes('â‚¹')) return { amount, currency: 'INR' };
+  if (raw.includes('â‚¬')) return { amount, currency: 'EUR' };
   return { amount, currency: 'USD' };
 }
 
@@ -65,3 +66,4 @@ export function subscribeCurrencyChange(onChange) {
   window.addEventListener(CURRENCY_EVENT, handler);
   return () => window.removeEventListener(CURRENCY_EVENT, handler);
 }
+

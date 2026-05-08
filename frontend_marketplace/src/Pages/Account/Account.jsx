@@ -1,3 +1,4 @@
+﻿// Account is kept intentionally small so maintenance stays straightforward.
 import { useNavigate, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 import Header from "../../components/Header.jsx";
@@ -9,7 +10,6 @@ import {
   addAddress,
   updateAddress,
   removeAddress,
-  setDefaultAddress,
 } from "../../utility/marketplaceStore.js";
 import { isDarkModeEnabled, setDarkMode as setGlobalDarkMode } from "../../utility/theme.js";
 import {
@@ -97,16 +97,20 @@ export default function Account() {
       const params = new URLSearchParams(routerLocation.search);
       const tab = params.get("tab");
       const editId = params.get("edit");
-      if (tab) setActiveTab(tab);
+      if (tab) {
+        queueMicrotask(() => setActiveTab(tab));
+      }
       if (editId) {
         const addr = getAddresses().find((a) => String(a.id) === String(editId));
         if (addr) {
-          setActiveTab("Addresses");
-          setAddrEditingId(addr.id);
-          setAddrForm({ name: addr.name, phone: addr.phone, street: addr.street, city: addr.city, state: addr.state, zipCode: addr.zipCode, country: addr.country || "India" });
+          queueMicrotask(() => {
+            setActiveTab("Addresses");
+            setAddrEditingId(addr.id);
+            setAddrForm({ name: addr.name, phone: addr.phone, street: addr.street, city: addr.city, state: addr.state, zipCode: addr.zipCode, country: addr.country || "India" });
+          });
         }
       }
-    } catch (e) {
+    } catch {
       // ignore
     }
   }, [routerLocation.search]);
@@ -184,11 +188,6 @@ export default function Account() {
     }
     setAddrForm({ name: "", phone: "", street: "", city: "", state: "", zipCode: "", country: "India" });
     setAddrEditingId(null);
-    setAddresses(getAddresses());
-  };
-
-  const setDefault = (id) => {
-    setDefaultAddress(id);
     setAddresses(getAddresses());
   };
 
@@ -323,7 +322,7 @@ export default function Account() {
 
               {myAds.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-gray-400">
-                  <span className="text-5xl mb-4">📋</span>
+                  <span className="text-5xl mb-4">ðŸ“‹</span>
                   <p className="font-medium">No ads posted yet</p>
                   <p className="text-sm mt-1">Click "Post New Ad" to get started</p>
                 </div>
@@ -401,7 +400,7 @@ export default function Account() {
 
               {wishlist.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-gray-400">
-                  <span className="text-5xl mb-4">🤍</span>
+                  <span className="text-5xl mb-4">ðŸ¤</span>
                   <p className="font-medium">No favorites yet</p>
                   <p className="text-sm mt-1">Add items to your wishlist from any product</p>
                 </div>
@@ -422,7 +421,7 @@ export default function Account() {
                         className="text-gray-300 hover:text-red-400 transition text-lg shrink-0"
                         title="Remove from favorites"
                       >
-                        ✕
+                        âœ•
                       </button>
                     </div>
                   ))}
@@ -447,7 +446,7 @@ export default function Account() {
                   addresses.map((addr) => (
                     <div key={addr.id} className="flex items-start justify-between p-4 rounded-lg border border-gray-100">
                       <div>
-                        <p className="font-medium text-gray-800">{addr.name} — <span className="text-xs text-gray-500">{addr.phone}</span></p>
+                        <p className="font-medium text-gray-800">{addr.name} â€” <span className="text-xs text-gray-500">{addr.phone}</span></p>
                         <p className="text-sm text-gray-600 mt-1">{addr.street}, {addr.city}, {addr.state} {addr.zipCode}</p>
                         <p className="text-xs text-gray-400 mt-1">{addr.country}</p>
                       </div>
@@ -524,7 +523,7 @@ export default function Account() {
 
               {orders.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-gray-400">
-                  <span className="text-5xl mb-4">🧾</span>
+                  <span className="text-5xl mb-4">ðŸ§¾</span>
                   <p className="font-medium">No recent orders</p>
                   <p className="text-sm mt-1">Place an order from the cart to see it here</p>
                 </div>
@@ -535,7 +534,7 @@ export default function Account() {
                       <div>
                         <p className="font-medium text-gray-800">Order {o.orderNumber || o._id}</p>
                         <p className="text-xs text-gray-500 mt-1">{new Date(o.createdAt || o.createdAt).toLocaleString()}</p>
-                        <p className="text-sm text-gray-600 mt-2">{o.items?.length || 0} items — {o.orderStatus || o.status || 'Processing'}</p>
+                        <p className="text-sm text-gray-600 mt-2">{o.items?.length || 0} items â€” {o.orderStatus || o.status || 'Processing'}</p>
                       </div>
                       <div className="text-right">
                         <p className="font-semibold text-gray-800">{o.totalAmount ? `$${o.totalAmount}` : o.totalAmount}</p>
@@ -604,3 +603,4 @@ export default function Account() {
     </div>
   );
 }
+

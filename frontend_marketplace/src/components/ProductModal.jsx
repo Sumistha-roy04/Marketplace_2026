@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from "react";
+﻿// The ProductModal component handles a focused UI task with minimal side effects.
+import { useEffect, useState } from "react";
 import { addToCart, addToWishlist } from "../utility/marketplaceStore.js";
 import { isDarkModeEnabled } from "../utility/theme.js";
 import ReviewComponent from "./ReviewComponent.jsx";
@@ -236,3 +237,4 @@ function ProductModal({ product, onClose }) {
 }
 
 export default ProductModal;
+

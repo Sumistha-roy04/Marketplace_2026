@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+﻿// The ReviewComponent component handles a focused UI task with minimal side effects.
+import { useCallback, useEffect, useState } from "react";
 import { Star, Trash2, Edit2 } from "lucide-react";
 import { reviewAPI } from "../services/api.js";
 import { isDarkModeEnabled } from "../utility/theme.js";
@@ -8,10 +9,8 @@ function ReviewComponent({ productId, onReviewAdded }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [darkMode, setDarkMode] = useState(() => isDarkModeEnabled());
-  const [isAuthenticated, setIsAuthenticated] = useState(
-    () => !!localStorage.getItem("token")
-  );
-  const [currentUser, setCurrentUser] = useState(() => {
+  const [isAuthenticated] = useState(() => !!localStorage.getItem("token"));
+  const [currentUser] = useState(() => {
     const user = localStorage.getItem("user");
     return user ? JSON.parse(user) : null;
   });
@@ -25,17 +24,7 @@ function ReviewComponent({ productId, onReviewAdded }) {
     comment: "",
   });
 
-  // Fetch reviews
-  useEffect(() => {
-    fetchReviews();
-    const onThemeChange = (event) => {
-      setDarkMode(Boolean(event.detail?.darkMode));
-    };
-    window.addEventListener("themechange", onThemeChange);
-    return () => window.removeEventListener("themechange", onThemeChange);
-  }, [productId]);
-
-  const fetchReviews = async () => {
+  const fetchReviews = useCallback(async () => {
     try {
       setLoading(true);
       const response = await reviewAPI.getProductReviews(productId);
@@ -47,7 +36,17 @@ function ReviewComponent({ productId, onReviewAdded }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [productId]);
+
+  // Fetch reviews
+  useEffect(() => {
+    fetchReviews();
+    const onThemeChange = (event) => {
+      setDarkMode(Boolean(event.detail?.darkMode));
+    };
+    window.addEventListener("themechange", onThemeChange);
+    return () => window.removeEventListener("themechange", onThemeChange);
+  }, [fetchReviews]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -87,7 +86,7 @@ function ReviewComponent({ productId, onReviewAdded }) {
       setLoading(true);
       await reviewAPI.deleteReview(reviewId);
       await fetchReviews();
-    } catch (err) {
+    } catch {
       setError("Error deleting review");
     } finally {
       setLoading(false);
@@ -329,7 +328,7 @@ function ReviewComponent({ productId, onReviewAdded }) {
                       darkMode ? "text-slate-400" : "text-gray-500"
                     }`}
                   >
-                    by {review.user?.name || "Anonymous"} •{" "}
+                    by {review.user?.name || "Anonymous"} â€¢{" "}
                     {new Date(review.createdAt).toLocaleDateString()}
                   </p>
                 </div>
@@ -379,3 +378,4 @@ function ReviewComponent({ productId, onReviewAdded }) {
 }
 
 export default ReviewComponent;
+

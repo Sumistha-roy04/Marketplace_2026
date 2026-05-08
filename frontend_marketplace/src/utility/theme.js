@@ -1,3 +1,4 @@
+﻿// Utility helpers in theme keep repeated client logic lightweight and reusable.
 const THEME_KEY = 'darkMode';
 
 // Check if dark mode is enabled in localStorage
@@ -17,3 +18,4 @@ export function setDarkMode(isDarkMode) {
   applyTheme(isDarkMode);
   window.dispatchEvent(new CustomEvent('themechange', { detail: { darkMode: isDarkMode } }));
 }
+

@@ -1,3 +1,4 @@
+﻿// Shared products constants keep values predictable across the frontend.
 export const productsData = [
   {
     id: 1,
@@ -12,7 +13,7 @@ export const productsData = [
   },
   {
     id: 2,
-    title: "iPhone 14 Pro Max – 256GB Space Black",
+    title: "iPhone 14 Pro Max â€“ 256GB Space Black",
     price: "$899",
     location: "Los Angeles, CA",
     time: "45 minutes ago",
@@ -45,7 +46,7 @@ export const productsData = [
   },
   {
     id: 5,
-    title: "Nike Air Jordan 1 Retro High – Size 10",
+    title: "Nike Air Jordan 1 Retro High â€“ Size 10",
     price: "$185",
     location: "Phoenix, AZ",
     time: "30 minutes ago",
@@ -56,7 +57,7 @@ export const productsData = [
   },
   {
     id: 6,
-    title: "MacBook Pro 14\" M2 – 16GB RAM",
+    title: "MacBook Pro 14\" M2 â€“ 16GB RAM",
     price: "$1,750",
     location: "San Francisco, CA",
     time: "5 hours ago",
@@ -67,18 +68,18 @@ export const productsData = [
   },
   {
     id: 7,
-    title: "Leather Sectional Sofa – Grey",
+    title: "Leather Sectional Sofa â€“ Grey",
     price: "$950",
     location: "Philadelphia, PA",
     time: "2 days ago",
     image: "https://picsum.photos/seed/sofa7/300/200",
     category: "Furniture",
-    description: "Large grey leather sectional sofa with chaise lounge. Seats up to 5 comfortably. Genuine leather with minimal wear. Dimensions: 110\" x 85\". Moving sale — must go this week. Buyer to arrange pickup.",
+    description: "Large grey leather sectional sofa with chaise lounge. Seats up to 5 comfortably. Genuine leather with minimal wear. Dimensions: 110\" x 85\". Moving sale â€” must go this week. Buyer to arrange pickup.",
     featured: true,
   },
   {
     id: 8,
-    title: "Honda Civic 2019 – Low Mileage",
+    title: "Honda Civic 2019 â€“ Low Mileage",
     price: "$18,200",
     location: "San Antonio, TX",
     time: "6 hours ago",
@@ -100,7 +101,7 @@ export const productsData = [
   },
   {
     id: 10,
-    title: "Vintage Wooden Dining Table – 6 Seats",
+    title: "Vintage Wooden Dining Table â€“ 6 Seats",
     price: "$430",
     location: "Dallas, TX",
     time: "3 days ago",
@@ -111,7 +112,7 @@ export const productsData = [
   },
   {
     id: 11,
-    title: "Samsung Galaxy S23 Ultra – 512GB",
+    title: "Samsung Galaxy S23 Ultra â€“ 512GB",
     price: "$820",
     location: "San Jose, CA",
     time: "4 hours ago",
@@ -122,7 +123,7 @@ export const productsData = [
   },
   {
     id: 12,
-    title: "Trek Marlin 7 Mountain Bike – 2022",
+    title: "Trek Marlin 7 Mountain Bike â€“ 2022",
     price: "$670",
     location: "Austin, TX",
     time: "2 hours ago",
@@ -144,7 +145,7 @@ export const productsData = [
   },
   {
     id: 14,
-    title: "Adidas Ultraboost 22 – Size 9",
+    title: "Adidas Ultraboost 22 â€“ Size 9",
     price: "$140",
     location: "Fort Worth, TX",
     time: "50 minutes ago",
@@ -155,7 +156,7 @@ export const productsData = [
   },
   {
     id: 15,
-    title: "KitchenAid Stand Mixer – Artisan Series",
+    title: "KitchenAid Stand Mixer â€“ Artisan Series",
     price: "$310",
     location: "Columbus, OH",
     time: "7 hours ago",
@@ -166,7 +167,7 @@ export const productsData = [
   },
   {
     id: 16,
-    title: "Ford Mustang GT 2018 – V8",
+    title: "Ford Mustang GT 2018 â€“ V8",
     price: "$32,000",
     location: "Charlotte, NC",
     time: "5 hours ago",
@@ -177,7 +178,7 @@ export const productsData = [
   },
   {
     id: 17,
-    title: "LG OLED 55\" Smart TV – C2 Series",
+    title: "LG OLED 55\" Smart TV â€“ C2 Series",
     price: "$1,299",
     location: "Indianapolis, IN",
     time: "2 days ago",
@@ -188,7 +189,7 @@ export const productsData = [
   },
   {
     id: 18,
-    title: "Wooden Bookshelf – 5 Tier",
+    title: "Wooden Bookshelf â€“ 5 Tier",
     price: "$175",
     location: "San Francisco, CA",
     time: "4 days ago",
@@ -199,7 +200,7 @@ export const productsData = [
   },
   {
     id: 19,
-    title: "Apple Watch Series 8 – 45mm GPS",
+    title: "Apple Watch Series 8 â€“ 45mm GPS",
     price: "$349",
     location: "Seattle, WA",
     time: "1 hour ago",
@@ -221,7 +222,7 @@ export const productsData = [
   },
   {
     id: 21,
-    title: "Levi's 501 Original Jeans – W32 L32",
+    title: "Levi's 501 Original Jeans â€“ W32 L32",
     price: "$55",
     location: "Nashville, TN",
     time: "20 minutes ago",
@@ -232,7 +233,7 @@ export const productsData = [
   },
   {
     id: 22,
-    title: "PlayStation 5 Console – Disc Edition",
+    title: "PlayStation 5 Console â€“ Disc Edition",
     price: "$450",
     location: "Oklahoma City, OK",
     time: "2 hours ago",
@@ -254,7 +255,7 @@ export const productsData = [
   },
   {
     id: 24,
-    title: "BMW 3 Series 2021 – Automatic",
+    title: "BMW 3 Series 2021 â€“ Automatic",
     price: "$41,000",
     location: "Las Vegas, NV",
     time: "1 day ago",
@@ -265,7 +266,7 @@ export const productsData = [
   },
   {
     id: 25,
-    title: "Dell XPS 15 Laptop – Intel i7",
+    title: "Dell XPS 15 Laptop â€“ Intel i7",
     price: "$1,450",
     location: "Memphis, TN",
     time: "8 hours ago",
@@ -276,7 +277,7 @@ export const productsData = [
   },
   {
     id: 26,
-    title: "Office Ergonomic Chair – Mesh Back",
+    title: "Office Ergonomic Chair â€“ Mesh Back",
     price: "$260",
     location: "Louisville, KY",
     time: "3 days ago",
@@ -287,7 +288,7 @@ export const productsData = [
   },
   {
     id: 27,
-    title: "Google Pixel 8 Pro – 128GB Obsidian",
+    title: "Google Pixel 8 Pro â€“ 128GB Obsidian",
     price: "$750",
     location: "Portland, OR",
     time: "2 hours ago",
@@ -309,7 +310,7 @@ export const productsData = [
   },
   {
     id: 29,
-    title: "Rolex Submariner – Stainless Steel",
+    title: "Rolex Submariner â€“ Stainless Steel",
     price: "$9,800",
     location: "Boston, MA",
     time: "12 hours ago",
@@ -320,7 +321,7 @@ export const productsData = [
   },
   {
     id: 30,
-    title: "Yamaha Acoustic Guitar – FG800",
+    title: "Yamaha Acoustic Guitar â€“ FG800",
     price: "$220",
     location: "Milwaukee, WI",
     time: "1 day ago",
@@ -331,7 +332,7 @@ export const productsData = [
   },
   {
     id: 31,
-    title: "Nintendo Switch OLED – White",
+    title: "Nintendo Switch OLED â€“ White",
     price: "$310",
     location: "Albuquerque, NM",
     time: "4 hours ago",
@@ -342,7 +343,7 @@ export const productsData = [
   },
   {
     id: 32,
-    title: "Chevrolet Silverado 1500 – 2017",
+    title: "Chevrolet Silverado 1500 â€“ 2017",
     price: "$28,500",
     location: "Tucson, AZ",
     time: "2 days ago",
@@ -353,13 +354,13 @@ export const productsData = [
   },
   {
     id: 33,
-    title: "Instant Pot Duo 7-in-1 – 6 Quart",
+    title: "Instant Pot Duo 7-in-1 â€“ 6 Quart",
     price: "$90",
     location: "Fresno, CA",
     time: "9 hours ago",
     image: "https://picsum.photos/seed/pot33/300/200",
     category: "Electronics",
-    description: "Instant Pot Duo 7-in-1 electric pressure cooker, 6-quart capacity. Functions as pressure cooker, slow cooker, rice cooker, steamer, sauté pan, food warmer, and yogurt maker. Lightly used, all parts present and clean.",
+    description: "Instant Pot Duo 7-in-1 electric pressure cooker, 6-quart capacity. Functions as pressure cooker, slow cooker, rice cooker, steamer, sautÃ© pan, food warmer, and yogurt maker. Lightly used, all parts present and clean.",
     featured: true,
   },
   {
@@ -386,7 +387,7 @@ export const productsData = [
   },
   {
     id: 36,
-    title: "GoPro HERO11 Black – Action Camera",
+    title: "GoPro HERO11 Black â€“ Action Camera",
     price: "$350",
     location: "Mesa, AZ",
     time: "5 hours ago",
@@ -397,7 +398,7 @@ export const productsData = [
   },
   {
     id: 37,
-    title: "Under Armour Training Jacket – L",
+    title: "Under Armour Training Jacket â€“ L",
     price: "$75",
     location: "Atlanta, GA",
     time: "1 hour ago",
@@ -408,7 +409,7 @@ export const productsData = [
   },
   {
     id: 38,
-    title: "Tesla Model 3 2022 – Long Range",
+    title: "Tesla Model 3 2022 â€“ Long Range",
     price: "$48,000",
     location: "Raleigh, NC",
     time: "1 day ago",
@@ -430,18 +431,18 @@ export const productsData = [
   },
   {
     id: 40,
-    title: "Standing Desk – Electric Height Adjust",
+    title: "Standing Desk â€“ Electric Height Adjust",
     price: "$490",
     location: "Minneapolis, MN",
     time: "4 days ago",
     image: "https://picsum.photos/seed/desk40/300/200",
     category: "Furniture",
-    description: "Electric height-adjustable standing desk with dual motors and 4 memory presets. 60\" x 24\" bamboo desktop. Height range 25–51 inches. Cable management tray included. Used for 1 year in a home office, excellent condition.",
+    description: "Electric height-adjustable standing desk with dual motors and 4 memory presets. 60\" x 24\" bamboo desktop. Height range 25â€“51 inches. Cable management tray included. Used for 1 year in a home office, excellent condition.",
     featured: true,
   },
   {
     id: 41,
-    title: "iPad Air 5th Gen – 64GB Wi-Fi",
+    title: "iPad Air 5th Gen â€“ 64GB Wi-Fi",
     price: "$540",
     location: "Cleveland, OH",
     time: "2 hours ago",
@@ -452,7 +453,7 @@ export const productsData = [
   },
   {
     id: 42,
-    title: "Harley-Davidson Street 750 – 2019",
+    title: "Harley-Davidson Street 750 â€“ 2019",
     price: "$7,200",
     location: "Wichita, KS",
     time: "6 days ago",
@@ -496,7 +497,7 @@ export const productsData = [
   },
   {
     id: 46,
-    title: "Whirlpool Front Load Washer – 4.5 Cu Ft",
+    title: "Whirlpool Front Load Washer â€“ 4.5 Cu Ft",
     price: "$680",
     location: "Aurora, CO",
     time: "2 days ago",
@@ -507,7 +508,7 @@ export const productsData = [
   },
   {
     id: 47,
-    title: "Patagonia Down Sweater Jacket – M",
+    title: "Patagonia Down Sweater Jacket â€“ M",
     price: "$165",
     location: "Honolulu, HI",
     time: "4 hours ago",
@@ -518,7 +519,7 @@ export const productsData = [
   },
   {
     id: 48,
-    title: "Audi A4 2020 – Quattro AWD",
+    title: "Audi A4 2020 â€“ Quattro AWD",
     price: "$37,500",
     location: "Anaheim, CA",
     time: "3 hours ago",
@@ -529,7 +530,7 @@ export const productsData = [
   },
   {
     id: 49,
-    title: "Philips Hue Starter Kit – 4 Bulbs",
+    title: "Philips Hue Starter Kit â€“ 4 Bulbs",
     price: "$115",
     location: "Corpus Christi, TX",
     time: "8 hours ago",
@@ -540,7 +541,7 @@ export const productsData = [
   },
   {
     id: 50,
-    title: "Marble Coffee Table – Modern Design",
+    title: "Marble Coffee Table â€“ Modern Design",
     price: "$340",
     location: "Riverside, CA",
     time: "5 days ago",
@@ -557,12 +558,12 @@ export const productsData = [
     time: "1 day ago",
     image: "https://picsum.photos/seed/drone51/300/200",
     category: "Hobbies",
-    description: "DJI Mini 3 Pro drone with 4K/60fps camera and tri-directional obstacle sensing. Under 249g — no FAA registration required. Comes with RC-N1 controller, 2 batteries, charging hub, ND filter set, and carrying bag.",
+    description: "DJI Mini 3 Pro drone with 4K/60fps camera and tri-directional obstacle sensing. Under 249g â€” no FAA registration required. Comes with RC-N1 controller, 2 batteries, charging hub, ND filter set, and carrying bag.",
     featured: true,
   },
   {
     id: 52,
-    title: "Converse Chuck Taylor All Stars – Size 8",
+    title: "Converse Chuck Taylor All Stars â€“ Size 8",
     price: "$60",
     location: "St. Louis, MO",
     time: "15 minutes ago",
@@ -573,7 +574,7 @@ export const productsData = [
   },
   {
     id: 53,
-    title: "LG French Door Refrigerator – 26 Cu Ft",
+    title: "LG French Door Refrigerator â€“ 26 Cu Ft",
     price: "$1,580",
     location: "Pittsburgh, PA",
     time: "4 days ago",
@@ -595,7 +596,7 @@ export const productsData = [
   },
   {
     id: 55,
-    title: "Wayfair 3-Drawer Nightstand – Walnut",
+    title: "Wayfair 3-Drawer Nightstand â€“ Walnut",
     price: "$145",
     location: "Anchorage, AK",
     time: "6 hours ago",
@@ -606,7 +607,7 @@ export const productsData = [
   },
   {
     id: 56,
-    title: "Kindle Paperwhite – 8GB Waterproof",
+    title: "Kindle Paperwhite â€“ 8GB Waterproof",
     price: "$110",
     location: "St. Paul, MN",
     time: "3 hours ago",
@@ -617,18 +618,18 @@ export const productsData = [
   },
   {
     id: 57,
-    title: "North Face Thermoball Eco Jacket – L",
+    title: "North Face Thermoball Eco Jacket â€“ L",
     price: "$195",
     location: "Greensboro, NC",
     time: "2 hours ago",
     image: "https://picsum.photos/seed/jacket57/300/200",
     category: "Fashion",
-    description: "The North Face Thermoball Eco insulated jacket in size Large, TNF Black. Made with 100% recycled materials. Packable, lightweight, and warm down to 25°F. Worn only a few times, no damage or pilling. DWR finish intact.",
+    description: "The North Face Thermoball Eco insulated jacket in size Large, TNF Black. Made with 100% recycled materials. Packable, lightweight, and warm down to 25Â°F. Worn only a few times, no damage or pilling. DWR finish intact.",
     featured: true,
   },
   {
     id: 58,
-    title: "Subaru Outback 2022 – AWD Premium",
+    title: "Subaru Outback 2022 â€“ AWD Premium",
     price: "$35,800",
     location: "Plano, TX",
     time: "1 day ago",
@@ -640,3 +641,4 @@ export const productsData = [
 ];
 
 export default productsData;
+

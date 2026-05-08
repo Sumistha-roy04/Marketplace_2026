@@ -1,3 +1,4 @@
+﻿// About is kept intentionally small so maintenance stays straightforward.
 import { useNavigate } from "react-router-dom";
 import Header from "../../components/Header.jsx";
 export default function About() {
@@ -57,10 +58,10 @@ export default function About() {
               Simple, Fast & Local
             </h2>
             <ul className="space-y-3 text-gray-600 text-sm">
-              <li>✔ List items in seconds</li>
-              <li>✔ Discover nearby deals instantly</li>
-              <li>✔ Chat and meet locally</li>
-              <li>✔ No middlemen, no hassle</li>
+              <li>âœ” List items in seconds</li>
+              <li>âœ” Discover nearby deals instantly</li>
+              <li>âœ” Chat and meet locally</li>
+              <li>âœ” No middlemen, no hassle</li>
             </ul>
           </div>
 
@@ -80,7 +81,7 @@ export default function About() {
             Ready to join your local marketplace?
           </h2>
           <p className="mb-6 text-gray-100">
-            Start buying and selling today — it’s fast and free.
+            Start buying and selling today â€” itâ€™s fast and free.
           </p>
 
           <div className="flex justify-center gap-4">
@@ -99,3 +100,4 @@ export default function About() {
     </div>
   );
 }
+

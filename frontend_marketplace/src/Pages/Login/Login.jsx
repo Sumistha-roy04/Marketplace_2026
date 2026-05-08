@@ -1,7 +1,8 @@
+﻿// Login is kept intentionally small so maintenance stays straightforward.
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Header from "../../components/Header.jsx";
-import { useAuth } from "../../contexts/AuthContext.jsx";
+import { useAuth } from "../../contexts/useAuth.jsx";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -60,7 +61,7 @@ export default function Login() {
 
         {error && (
           <div className="mb-4 p-4 bg-red-50 border-l-4 border-red-500 rounded-md flex items-start gap-3 shadow-md">
-            <div className="text-red-600 text-xl leading-none mt-0.5">⚠</div>
+            <div className="text-red-600 text-xl leading-none mt-0.5">!</div>
             <div className="flex-1">
               <p className="text-sm font-semibold text-red-800">Login Failed</p>
               <p className="text-sm text-red-700 mt-1">{error}</p>
@@ -71,7 +72,7 @@ export default function Login() {
               className="text-red-500 hover:text-red-700 font-bold text-lg leading-none hover:bg-red-100 rounded px-2 py-1 transition"
               aria-label="Close error"
             >
-              ×
+              Ã—
             </button>
           </div>
         )}
@@ -139,7 +140,7 @@ export default function Login() {
         </form>
 
         <p className="text-center text-sm text-gray-600 mt-6">
-          Don’t have an account?{" "}
+          Donâ€™t have an account?{" "}
           <Link
             to="/register"
             className="text-teal-600 font-medium hover:underline"
@@ -165,7 +166,7 @@ export default function Login() {
             to="/"
             className="text-xs text-teal-600 hover:underline"
           >
-            ← Back to Home
+            â† Back to Home
           </Link>
         </div>
 
@@ -176,3 +177,4 @@ export default function Login() {
     </div>
   );
 }
+

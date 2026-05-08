@@ -1,3 +1,4 @@
+﻿// Checkout is kept intentionally small so maintenance stays straightforward.
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -319,7 +320,7 @@ export default function Checkout() {
                   />
                 ) : (
                   <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center">
-                    📦
+                    ðŸ“¦
                   </div>
                 )}
 
@@ -349,7 +350,7 @@ export default function Checkout() {
                     }
                     className="w-8 h-8 flex items-center justify-center bg-white border rounded"
                   >
-                    −
+                    âˆ’
                   </button>
 
                   <span className="w-6 text-center text-sm font-medium">
@@ -640,7 +641,7 @@ export default function Checkout() {
           disabled={cart.length === 0}
           className="w-full bg-teal-600 hover:bg-teal-700 text-white h-12 rounded-xl font-semibold"
         >
-          Place order · ₹
+          Place order Â· â‚¹
             {(serverTotals?.totalAmount ?? total).toLocaleString()}
         </button>
       </div>
