@@ -9,7 +9,7 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Initialize from localStorage
+  // Load auth state from localStorage on mount
   useEffect(() => {
     const savedToken = localStorage.getItem('token');
     const savedUser = localStorage.getItem('user');
@@ -21,21 +21,15 @@ export const AuthProvider = ({ children }) => {
     setLoading(false);
   }, []);
 
-  // Register user
+  // Register new user account
   const register = async (name, email, password, phone = '') => {
     try {
       setError(null);
-      const response = await userAPI.register({
-        name,
-        email,
-        password,
-        phone,
-      });
-
+      const response = await userAPI.register({ name, email, password, phone });
       const { token: newToken, user: userData } = response.data;
+      
       setToken(newToken);
       setUser(userData);
-
       localStorage.setItem('token', newToken);
       localStorage.setItem('user', JSON.stringify(userData));
 
@@ -47,16 +41,15 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Login user
+  // Login with email and password
   const login = async (email, password) => {
     try {
       setError(null);
       const response = await userAPI.login(email, password);
-
       const { token: newToken, user: userData } = response.data;
+      
       setToken(newToken);
       setUser(userData);
-
       localStorage.setItem('token', newToken);
       localStorage.setItem('user', JSON.stringify(userData));
 
@@ -68,7 +61,7 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Logout user
+  // Clear auth state and logout
   const logout = () => {
     setUser(null);
     setToken(null);
@@ -77,12 +70,13 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('user');
   };
 
-  // Update user profile
+  // Update authenticated user's profile
   const updateUserProfile = async (profileData) => {
     try {
       setError(null);
       const response = await userAPI.updateProfile(profileData);
       const updatedUser = response.data.user;
+      
       setUser(updatedUser);
       localStorage.setItem('user', JSON.stringify(updatedUser));
       return response.data;

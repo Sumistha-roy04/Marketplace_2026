@@ -31,8 +31,7 @@ export const PAYMENT_METHODS = [
   'wallet',
 ];
 
-// User roles
-export const USER_ROLES = ['user', 'seller', 'admin'];
+
 
 // Error messages
 export const ERROR_MESSAGES = {

@@ -11,6 +11,7 @@ import {
   Check,
 } from "lucide-react";
 import Header from "../../components/Header.jsx";
+import ReviewComponent from "../../components/ReviewComponent.jsx";
 import {
   formatCurrency,
   getSelectedCurrency,
@@ -374,6 +375,10 @@ export default function ProductDetail() {
               <p className={`mt-3 text-sm leading-relaxed ${darkMode ? "text-slate-300" : "text-gray-700"}`}>
                 {product.description}
               </p>
+            </section>
+
+            <section className={`${cardBase} p-6 md:col-span-3`}>
+              <ReviewComponent productId={productId} />
             </section>
           </div>
         </div>
