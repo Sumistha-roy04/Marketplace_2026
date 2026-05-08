@@ -1,4 +1,4 @@
-﻿// The ChatModal component handles a focused UI task with minimal side effects.
+// ChatModal component
 import { useEffect, useRef, useState } from "react";
 import { isDarkModeEnabled } from "../utility/theme.js";
 
@@ -7,14 +7,17 @@ function ChatModal({ isOpen, onClose, messages, setMessages, input, setInput }) 
   const inputRef = useRef(null);
   const [darkMode, setDarkMode] = useState(() => isDarkModeEnabled());
 
+  // Setup component side effects
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  // Setup component side effects
   useEffect(() => {
     if (isOpen) inputRef.current?.focus();
   }, [isOpen]);
 
+  // Setup component side effects
   useEffect(() => {
     const onThemeChange = (event) => {
       setDarkMode(Boolean(event.detail?.darkMode));
@@ -31,6 +34,7 @@ function ChatModal({ isOpen, onClose, messages, setMessages, input, setInput }) 
     setInput("");
   };
 
+  // Render component UI
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
       <div className={`flex h-[500px] w-[400px] flex-col rounded-xl ${darkMode ? "bg-slate-900 shadow-2xl" : "bg-white shadow-xl"}`}>
@@ -38,7 +42,7 @@ function ChatModal({ isOpen, onClose, messages, setMessages, input, setInput }) 
         {/* Header */}
         <div className={`flex items-center justify-between border-b ${darkMode ? "border-slate-700 bg-slate-800" : ""} p-4`}>
           <h4 className={`font-semibold ${darkMode ? "text-slate-100" : ""}`}>Messages</h4>
-          <button onClick={onClose} className={`${darkMode ? "text-slate-400 hover:text-slate-200" : ""}`}>âœ•</button>
+          <button onClick={onClose} className={`${darkMode ? "text-slate-400 hover:text-slate-200" : ""}`}>✕</button>
         </div>
 
         {/* Messages */}

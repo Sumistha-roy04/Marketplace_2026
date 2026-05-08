@@ -1,4 +1,4 @@
-﻿// Utility helpers in theme keep repeated client logic lightweight and reusable.
+// Helper functions for theme
 const THEME_KEY = 'darkMode';
 
 // Check if dark mode is enabled in localStorage

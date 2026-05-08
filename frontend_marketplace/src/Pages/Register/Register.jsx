@@ -1,4 +1,4 @@
-﻿// Register is kept intentionally small so maintenance stays straightforward.
+// Register view
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import Header from "../../components/Header.jsx";
@@ -7,6 +7,7 @@ import { useAuth } from "../../contexts/useAuth.jsx";
 
 export default function Register() {
   const navigate = useNavigate();
+  // Pull authentication context
   const { register } = useAuth();
 
   const [name, setName] = useState("");
@@ -20,6 +21,7 @@ export default function Register() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Process form submission
   const handleSearchSubmit = (event) => {
     event.preventDefault();
     const trimmedQuery = searchQuery.trim();
@@ -35,6 +37,7 @@ export default function Register() {
 
   const strength = getStrength();
 
+  // Process form submission
   const handleRegister = async (e) => {
     e.preventDefault();
     setError("");
@@ -56,6 +59,7 @@ export default function Register() {
     }
   };
 
+  // Render component UI
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       <Header
@@ -91,7 +95,7 @@ export default function Register() {
               className="text-red-500 hover:text-red-700 font-bold text-lg leading-none hover:bg-red-100 rounded px-2 py-1 transition"
               aria-label="Close error"
             >
-              Ã—
+              ×
             </button>
           </div>
         )}

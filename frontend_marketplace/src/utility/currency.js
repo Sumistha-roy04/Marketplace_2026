@@ -1,4 +1,4 @@
-﻿// Utility helpers in currency keep repeated client logic lightweight and reusable.
+// Helper functions for currency
 const CURRENCY_KEY = 'marketplace_currency';
 const CURRENCY_EVENT = 'currencychange';
 
@@ -22,7 +22,7 @@ function parseAmount(value) {
   const raw = String(value ?? '').trim();
   const amount = Number(raw.replace(/[^0-9.]/g, '')) || 0;
 
-  if (raw.includes('â‚¹')) return { amount, currency: 'INR' };
+  if (raw.includes('₹')) return { amount, currency: 'INR' };
   if (raw.includes('â‚¬')) return { amount, currency: 'EUR' };
   return { amount, currency: 'USD' };
 }

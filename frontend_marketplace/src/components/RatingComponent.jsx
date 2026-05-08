@@ -14,6 +14,7 @@ export function StarRating({ rating, size = "md" }) {
   const fullStars = Math.floor(rating);
   const hasHalf = rating % 1 !== 0;
 
+  // Render component UI
   return (
     <div className={`flex gap-0.5 ${sizeClasses[size]}`}>
       {[1, 2, 3, 4, 5].map((star) => (

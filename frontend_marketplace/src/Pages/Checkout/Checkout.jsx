@@ -1,4 +1,4 @@
-﻿// Checkout is kept intentionally small so maintenance stays straightforward.
+// Checkout view
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -173,6 +173,8 @@ export default function Checkout() {
       const payload = {
         items: cart.map((item) => ({
           product: item.id,
+          title: item.title,
+          image: item.image,
           quantity: item.qty,
           price: item.price,
         })),
@@ -248,6 +250,8 @@ export default function Checkout() {
     const payload = {
       items: cart.map((item) => ({
         product: item.id,
+        title: item.title,
+        image: item.image,
         quantity: item.qty,
         price: item.price,
       })),
@@ -283,6 +287,7 @@ export default function Checkout() {
     }
   };
 
+  // Render component UI
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
@@ -314,13 +319,13 @@ export default function Checkout() {
               >
                 {item.image ? (
                   <img
-                    src={item.image}
+                    src={item.image || item.images?.[0]?.url}
                     alt={item.title}
                     className="w-16 h-16 rounded-lg object-cover border"
                   />
                 ) : (
                   <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center">
-                    ðŸ“¦
+                    📦
                   </div>
                 )}
 
@@ -350,7 +355,7 @@ export default function Checkout() {
                     }
                     className="w-8 h-8 flex items-center justify-center bg-white border rounded"
                   >
-                    âˆ’
+                    -
                   </button>
 
                   <span className="w-6 text-center text-sm font-medium">
@@ -641,8 +646,7 @@ export default function Checkout() {
           disabled={cart.length === 0}
           className="w-full bg-teal-600 hover:bg-teal-700 text-white h-12 rounded-xl font-semibold"
         >
-          Place order Â· â‚¹
-            {(serverTotals?.totalAmount ?? total).toLocaleString()}
+          Place order &middot; {formatCurrency(serverTotals?.totalAmount ?? total, currency)}
         </button>
       </div>
     </div>

@@ -61,7 +61,7 @@ function getOrderItemAmount(item) {
 
 function buildReceiptPdf(order, currency) {
   // Build and immediately save a printable PDF receipt for the provided order.
-  // This is a purely presentational operation â€” it reads order data and
+  // This is a purely presentational operation — it reads order data and
   // formats it for printing. It does not modify application state.
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -177,6 +177,7 @@ function buildReceiptPdf(order, currency) {
 function OverviewPanel({ orders, wishlistItems }) {
   const latestOrder = orders[0] || null;
 
+  // Render component UI
   return (
     <section className="space-y-6">
       <div>
@@ -293,7 +294,7 @@ function RecentOrdersPanel({ currency, orders = [] }) {
               <div key={`${item._orderId}_${idx}`} className="flex items-start justify-between gap-4 py-5">
                 <div className="flex gap-4">
                   <div className="h-16 w-16 overflow-hidden rounded-2xl bg-linear-to-br from-teal-200 to-teal-500">
-                    {item.image && <img src={item.image} alt={getOrderItemName(item, idx)} className="h-full w-full object-cover" />}
+                    {item.image && <img src={item.image || item.images?.[0]?.url} alt={getOrderItemName(item, idx)} className="h-full w-full object-cover" />}
                   </div>
                   <div>
                     <p className="text-[0.72rem] font-bold uppercase tracking-[0.22em] text-teal-600">{item._orderNumber}</p>
@@ -342,7 +343,7 @@ function SavedItemsPanel({ wishlistItems, currency }) {
               <div key={item.id} className="flex items-center justify-between gap-4 py-4">
                 <div className="flex items-center gap-3">
                   <div className="h-14 w-14 overflow-hidden rounded-xl bg-gray-200">
-                    {item.image && <img src={item.image} alt={item.title} className="h-full w-full object-cover" />}
+                    {item.image && <img src={item.image || item.images?.[0]?.url} alt={item.title} className="h-full w-full object-cover" />}
                   </div>
                   <div>
                     <p className="text-[0.92rem] font-medium text-gray-900">{item.title}</p>
@@ -603,6 +604,7 @@ export default function OrderStatus() {
   const [currency, setCurrency] = useState(() => getSelectedCurrency());
   const [showSupportPanel, setShowSupportPanel] = useState(false);
 
+  // Setup component side effects
   useEffect(() => {
     const fetchOrders = async () => {
       try {
@@ -731,6 +733,7 @@ function OrderDetailModal() {
   const [orderId, setOrderId] = useState(null);
   const [order, setOrder] = useState(null);
 
+  // Setup component side effects
   useEffect(() => {
     const handler = (e) => {
       const id = e.detail?.orderId;
@@ -744,6 +747,7 @@ function OrderDetailModal() {
     return () => window.removeEventListener("openOrderDetail", handler);
   }, []);
 
+  // Setup component side effects
   useEffect(() => {
     if (!orderId) return;
 

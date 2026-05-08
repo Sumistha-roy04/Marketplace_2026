@@ -23,6 +23,7 @@ export const AuthProvider = ({ children }) => {
   const initialAuth = readInitialAuth();
   const [user, setUser] = useState(initialAuth.user);
   const [token, setToken] = useState(initialAuth.token);
+  // Manage component state
   const [loading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -100,6 +101,7 @@ export const AuthProvider = ({ children }) => {
     isAuthenticated: !!token,
   };
 
+  // Render component UI
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 

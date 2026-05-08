@@ -1,4 +1,4 @@
-﻿// Utility helpers in marketplaceStore keep repeated client logic lightweight and reusable.
+// Helper functions for marketplaceStore
 const CART_KEY = 'marketplace_cart_items';
 const WISHLIST_KEY = 'marketplace_wishlist_items';
 const ADDRESSES_KEY = 'marketplace_addresses';
@@ -48,7 +48,7 @@ function normalizeProduct(product) {
     id: product?.id ?? `${product?.title ?? 'product'}-${Date.now()}`,
     title: product?.title ?? product?.name ?? 'Untitled product',
     price: parsePrice(product?.price),
-    image: product?.image ?? product?.photos?.[0] ?? '',
+    image: product?.image ?? product?.images?.[0]?.url ?? product?.photos?.[0] ?? '',
     photos: Array.isArray(product?.photos) ? product.photos : [],
     location: product?.location ?? '',
     description: product?.description ?? '',

@@ -1,4 +1,4 @@
-﻿// BestDeals is kept intentionally small so maintenance stays straightforward.
+// BestDeals view
 import { useState } from "react";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -30,7 +30,7 @@ export default function BestDeals() {
 
   useEffect(() => subscribeCurrencyChange(setCurrency), []);
 
-  // Apply multi-stage filtering: by category â†’ search â†’ sort. Separate top deal for hero layout.
+  // Apply multi-stage filtering: by category → search → sort. Separate top deal for hero layout.
   const filtered = featuredProducts
     .filter((p) => activeCategory === "All" || p.category === activeCategory)
     .filter((p) => p.title.toLowerCase().includes(searchQuery.toLowerCase()))
@@ -43,6 +43,7 @@ export default function BestDeals() {
   const topPick = filtered[0];
   const rest = filtered.slice(1);
 
+  // Render component UI
   return (
     <div className="min-h-screen bg-white">
       <Header activePage="best-deals" onSearchQueryChange={setSearchQuery} searchQuery={searchQuery} onSearchSubmit={(e) => e.preventDefault()} onPostAdClick={() => navigate("/post-ad")} />
@@ -56,7 +57,7 @@ export default function BestDeals() {
           </span>
           <h1 className="mt-4 text-[2.8rem] font-extrabold tracking-[-0.03em]">Best Deals</h1>
           <p className="mt-3 text-[1.05rem] text-teal-100">
-            Hand-picked listings with the biggest savings â€” updated daily
+            Hand-picked listings with the biggest savings — updated daily
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <div className="rounded-2xl bg-white/15 px-5 py-3 text-center">
@@ -119,7 +120,7 @@ export default function BestDeals() {
               >
                 <div className="grid md:grid-cols-2">
                   <div className="relative h-64 md:h-auto overflow-hidden">
-                    <img src={topPick.image} alt={topPick.title} className="h-full w-full object-cover" />
+                    <img src={topPick.image || topPick.images?.[0]?.url} alt={topPick.title} className="h-full w-full object-cover" />
                     <span className="absolute left-4 top-4 rounded-full bg-teal-600 px-3 py-1 text-[0.75rem] font-bold text-white shadow">
                       â­ Top Pick
                     </span>
@@ -136,7 +137,7 @@ export default function BestDeals() {
                       </div>
                     </div>
                     <button className="mt-5 rounded-xl bg-teal-600 px-6 py-3 text-[0.88rem] font-semibold text-white transition hover:bg-teal-700">
-                      View Deal â†’
+                      View Deal →
                     </button>
                   </div>
                 </div>
@@ -157,7 +158,7 @@ export default function BestDeals() {
                 >
                   <div className="relative h-48 overflow-hidden">
                     <img
-                      src={product.image}
+                      src={product.image || product.images?.[0]?.url}
                       alt={product.title}
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />

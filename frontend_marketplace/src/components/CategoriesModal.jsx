@@ -1,4 +1,4 @@
-﻿// The CategoriesModal component handles a focused UI task with minimal side effects.
+// CategoriesModal component
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -159,6 +159,7 @@ function CategoriesModal({ onClose }) {
     onClose();
   };
 
+  // Render component UI
   return (
     <div
       onClick={onClose}
@@ -204,7 +205,7 @@ function CategoriesModal({ onClose }) {
 
         {/* RIGHT PANEL */}
         <div className="flex-1 overflow-y-auto p-6">
-          {/* Header â€” clicking the category title navigates to category page */}
+          {/* Header — clicking the category title navigates to category page */}
           <div className="mb-5 border-b border-gray-100 pb-3">
             <button
               onClick={() => goToCategory(activeCategory.name)}
@@ -215,7 +216,7 @@ function CategoriesModal({ onClose }) {
                 {activeCategory?.name}
               </h2>
               <span className="text-xs text-gray-400 group-hover:text-teal-500 transition-colors ml-1">
-                View all â†’
+                View all →
               </span>
             </button>
           </div>
@@ -255,7 +256,7 @@ function CategoriesModal({ onClose }) {
           onClick={onClose}
           className="absolute right-4 top-3 flex h-8 w-8 items-center justify-center rounded-full text-lg font-light text-gray-400 transition-all hover:bg-gray-100 hover:text-gray-700"
         >
-          âœ•
+          ✕
         </button>
       </div>
     </div>

@@ -20,6 +20,7 @@ const CATEGORY_SPECS = {
 };
 
 function StarRating({ rating = 4.5 }) {
+  // Render component UI
   return (
     <span className="flex items-center gap-0.5">
       {[1, 2, 3, 4, 5].map((s) => (
@@ -172,6 +173,7 @@ function ProductPreview({ category, title, price, description, photos, specs, fe
 
 export default function PostAd() {
   const navigate = useNavigate();
+  // Pull authentication context
   const { isAuthenticated } = useAuth();
   const [step, setStep] = useState(1);
   const [isDarkMode, setIsDarkMode] = useState(() => isDarkModeEnabled());
@@ -187,6 +189,7 @@ export default function PostAd() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // Setup component side effects
   useEffect(() => {
     const onThemeChange = (event) => setIsDarkMode(Boolean(event.detail?.darkMode));
     window.addEventListener("themechange", onThemeChange);
@@ -220,6 +223,7 @@ export default function PostAd() {
     setSpecs((prev) => ({ ...prev, [key]: val }));
   };
 
+  // Process form submission
   const handleSubmit = async () => {
     if (!title.trim() || !price) {
       alert("Please fill in the title and price.");

@@ -1,8 +1,9 @@
-﻿// Terms and Conditions is kept intentionally small so maintenance stays straightforward.
+// Terms_and_Conditions view
 import { Link } from "react-router-dom";
 import Header from "../../components/Header.jsx";
 
 export default function TermsAndConditions() {
+  // Render component UI
   return (
     <div className="bg-gray-50 min-h-screen">
       <Header activePage="terms" />

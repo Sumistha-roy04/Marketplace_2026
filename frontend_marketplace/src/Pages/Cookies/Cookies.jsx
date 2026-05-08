@@ -1,8 +1,9 @@
-﻿// Cookies is kept intentionally small so maintenance stays straightforward.
+// Cookies view
 import { Link } from "react-router-dom";
 import Header from "../../components/Header.jsx";
 
 export default function Cookies() {
+  // Render component UI
   return (
     <div className="bg-gray-50 min-h-screen">
       <Header activePage="cookies" />

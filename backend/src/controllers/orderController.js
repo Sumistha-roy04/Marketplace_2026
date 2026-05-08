@@ -19,18 +19,33 @@ const createOrder = asyncHandler(async (req, res) => {
   for (const item of items) {
     const qty = Number(item.quantity ?? item.qty ?? 1);
     let price = Number(item.price ?? 0);
+    let validProductId = null;
 
     // Override with server price if product exists
     if (item.product) {
       try {
         const prod = await Product.findById(item.product);
-        if (prod?.price !== undefined) price = Number(prod.price);
+        if (prod) {
+          validProductId = prod._id;
+          if (prod.price !== undefined) price = Number(prod.price);
+        }
       } catch (e) {
         // Use client price as fallback on lookup error
       }
     }
 
-    reconciledItems.push({ product: item.product, quantity: qty, price });
+    const reconciledItem = { 
+      title: item.title,
+      image: item.image,
+      quantity: qty, 
+      price 
+    };
+    
+    if (validProductId) {
+      reconciledItem.product = validProductId;
+    }
+
+    reconciledItems.push(reconciledItem);
     itemTotal += price * qty;
   }
 

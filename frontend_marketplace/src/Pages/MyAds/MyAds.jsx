@@ -1,4 +1,4 @@
-﻿// MyAds is kept intentionally small so maintenance stays straightforward.
+// MyAds view
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "../../components/Header.jsx";
@@ -19,6 +19,7 @@ export default function MyAds() {
   const [currency, setCurrency] = useState(() => getSelectedCurrency());
   const [darkMode, setDarkMode] = useState(() => isDarkModeEnabled());
 
+  // Process form submission
   const handleSearchSubmit = (event) => {
     event.preventDefault();
     const trimmedQuery = searchQuery.trim();
@@ -76,6 +77,7 @@ export default function MyAds() {
     }
   };
 
+  // Render component UI
   return (
     <div className={`${darkMode ? "bg-slate-950 text-slate-100" : "bg-gray-50"}`}>
       <Header
@@ -112,7 +114,7 @@ export default function MyAds() {
           <div className={`flex flex-col items-center justify-center py-20 rounded-xl ${
             darkMode ? "bg-slate-900" : "bg-white"
           } border ${darkMode ? "border-slate-700" : "border-gray-200"}`}>
-            <span className="text-5xl mb-4">ðŸ“‹</span>
+            <span className="text-5xl mb-4">📋</span>
             <p className="font-semibold text-lg">No ads posted yet</p>
             <p className={`text-sm mt-1 ${darkMode ? "text-slate-400" : "text-gray-500"}`}>
               Start by clicking "Post New Ad"
@@ -131,7 +133,7 @@ export default function MyAds() {
               >
                 <div className="relative bg-gray-300 h-48 overflow-hidden">
                   <img
-                    src={ad.image || ad.photos?.[0] || "https://via.placeholder.com/400x300?text=No+Image"}
+                    src={ad.image || ad.images?.[0]?.url || ad.photos?.[0] || "https://via.placeholder.com/400x300?text=No+Image"}
                     alt={ad.title}
                     className="w-full h-full object-cover hover:scale-105 transition duration-300"
                   />
@@ -154,7 +156,7 @@ export default function MyAds() {
 
                   <div className={`flex gap-2 mt-2 text-xs ${darkMode ? "text-slate-400" : "text-gray-500"}`}>
                     <span>{ad.category}</span>
-                    <span>â€¢</span>
+                    <span>•</span>
                     <span>{ad.time || "Just now"}</span>
                   </div>
 

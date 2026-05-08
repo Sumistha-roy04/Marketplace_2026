@@ -1,4 +1,4 @@
-﻿// The RecentlyViewed component handles a focused UI task with minimal side effects.
+// RecentlyViewed component
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { getRecentlyViewed } from "../utility/userTracking.js";
@@ -16,6 +16,7 @@ export default function RecentlyViewed() {
 
   if (recently.length === 0) return null;
 
+  // Render component UI
   return (
     <section className="bg-white py-12">
       <div className="max-w-6xl mx-auto px-4">
@@ -30,7 +31,7 @@ export default function RecentlyViewed() {
             >
               <div className="relative h-40 overflow-hidden bg-gray-200">
                 <img
-                  src={product.image}
+                  src={product.image || product.images?.[0]?.url}
                   alt={product.title}
                   className="h-full w-full object-cover group-hover:scale-105 transition-transform"
                 />
