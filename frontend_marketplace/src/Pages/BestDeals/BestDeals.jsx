@@ -3,8 +3,8 @@ import { useState } from "react";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "../../components/Header.jsx";
-
-import { productsData } from "../../constants/products.js";
+import { Flame, Search, Star, MapPin, Clock } from "lucide-react";
+import { productAPI } from "../../services/api.js";
 import {
   formatCurrency,
   getSelectedCurrency,
@@ -24,9 +24,23 @@ export default function BestDeals() {
   const [sortBy, setSortBy] = useState("default");
   const [searchQuery, setSearchQuery] = useState("");
   const [currency, setCurrency] = useState(() => getSelectedCurrency());
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    let isMounted = true;
+    productAPI.getAllProducts()
+      .then((res) => {
+        if (isMounted) setProducts(res.data?.products || []);
+      })
+      .catch((err) => {
+        console.warn("Failed to fetch products:", err);
+        if (isMounted) setProducts([]); // Fallback to empty if API fails
+      });
+    return () => { isMounted = false; };
+  }, []);
 
   // Curate deals from the featured-flagged products in the product database.
-  const featuredProducts = productsData.filter((p) => p.featured);
+  const featuredProducts = products.filter((p) => p.featured);
 
   useEffect(() => subscribeCurrencyChange(setCurrency), []);
 
@@ -52,8 +66,8 @@ export default function BestDeals() {
         <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10" />
         <div className="absolute -bottom-10 left-10 h-40 w-40 rounded-full bg-white/10" />
         <div className="relative mx-auto max-w-4xl text-center">
-          <span className="inline-block rounded-full bg-white/20 px-4 py-1 text-[0.78rem] font-bold uppercase tracking-[0.2em]">
-            ðŸ”¥ Limited Time
+          <span className="inline-block rounded-full bg-white/20 px-4 py-1 text-[0.78rem] font-bold uppercase tracking-[0.2em] flex items-center justify-center gap-1.5 w-fit mx-auto">
+            <Flame size={14} className="inline" /> Limited Time
           </span>
           <h1 className="mt-4 text-[2.8rem] font-extrabold tracking-[-0.03em]">Best Deals</h1>
           <p className="mt-3 text-[1.05rem] text-teal-100">
@@ -107,7 +121,7 @@ export default function BestDeals() {
 
         {filtered.length === 0 ? (
           <div className="py-20 text-center">
-            <p className="text-5xl">ðŸ”</p>
+            <Search size={48} className="mx-auto text-gray-300" />
             <p className="mt-4 text-lg font-semibold text-gray-700">No deals found</p>
             <p className="mt-1 text-sm text-gray-400">Try a different category or search term</p>
           </div>
@@ -133,7 +147,7 @@ export default function BestDeals() {
                       <p className="text-[2rem] font-extrabold tracking-[-0.03em] text-teal-600">{formatCurrency(topPick.price, currency)}</p>
                       <div className="text-right text-[0.8rem] text-gray-400">
                         <p>ðŸ“ {topPick.location}</p>
-                        <p className="mt-1">ðŸ•’ {topPick.time}</p>
+                        <p className="mt-1 flex items-center justify-end gap-1"><Clock size={12} /> {topPick.time}</p>
                       </div>
                     </div>
                     <button className="mt-5 rounded-xl bg-teal-600 px-6 py-3 text-[0.88rem] font-semibold text-white transition hover:bg-teal-700">

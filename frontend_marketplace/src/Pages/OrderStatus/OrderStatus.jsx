@@ -1,3 +1,4 @@
+import { Package } from "lucide-react";
 ﻿
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -331,7 +332,7 @@ function SavedItemsPanel({ wishlistItems, currency }) {
         <div className="divide-y divide-gray-100 px-6">
           {wishlistItems.length === 0 ? (
             <div className="py-10 text-center">
-              <p className="text-4xl">ðŸ¤</p>
+              <Package size={48} className="mx-auto text-gray-300" />
               <p className="mt-3 text-[0.95rem] font-medium text-gray-700">No saved items yet.</p>
               <p className="mt-1 text-sm text-gray-500">Browse listings and add products you want to revisit later.</p>
               <Link to="/" className="mt-4 inline-block rounded-xl bg-teal-600 px-5 py-2.5 text-[0.85rem] font-semibold text-white transition hover:bg-teal-700">

@@ -1,3 +1,4 @@
+import { Star } from "lucide-react";
 // MyAds view
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";

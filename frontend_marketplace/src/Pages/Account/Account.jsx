@@ -1,3 +1,5 @@
+import { Package, FileText } from "lucide-react";
+import { Flame, Search, Star, MapPin, Clock, Package, FileText, History } from "lucide-react";
 // Account view
 import { useNavigate, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
@@ -526,7 +528,7 @@ export default function Account() {
 
               {orders.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-gray-400">
-                  <span className="text-5xl mb-4">ðŸ§¾</span>
+                  <FileText size={48} className="mx-auto text-gray-300 mb-4" />
                   <p className="font-medium">No recent orders</p>
                   <p className="text-sm mt-1">Place an order from the cart to see it here</p>
                 </div>

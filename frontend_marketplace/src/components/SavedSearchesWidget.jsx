@@ -1,3 +1,4 @@
+import { Star } from "lucide-react";
 // SavedSearchesWidget component
 import { useNavigate } from "react-router-dom";
 import { getSavedSearches, removeSavedSearch } from "../utility/userTracking.js";
