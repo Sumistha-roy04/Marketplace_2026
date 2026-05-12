@@ -1,3 +1,4 @@
+import { History } from "lucide-react";
 // RecentlyViewed component
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";

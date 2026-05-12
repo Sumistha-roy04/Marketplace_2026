@@ -1,7 +1,8 @@
+import { Search } from "lucide-react";
 // CategoryPage view
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { productsData } from "../../constants/products";
+import { productAPI } from "../../services/api";
 import ProductCard from "../../components/ProductCard";
 import Header from "../../components/Header";
 import { CATEGORY_PAGE_SORT_OPTIONS } from "../../constants/filters.js";
@@ -24,9 +25,24 @@ function CategoryPage() {
   const decodedCategory = decodeURIComponent(categoryName || "");
   const decodedSubCategory = subCategory ? decodeURIComponent(subCategory) : null;
 
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    let isMounted = true;
+    productAPI.getAllProducts()
+      .then((res) => {
+        if (isMounted) setProducts(res.data?.products || []);
+      })
+      .catch((err) => {
+        console.warn("Failed to fetch products:", err);
+        if (isMounted) setProducts([]); // Fallback to empty if API fails
+      });
+    return () => { isMounted = false; };
+  }, []);
+
   const filteredAds = useMemo(() => {
     // Apply filters in stages to keep each branch easy to reason about.
-    let ads = productsData;
+    let ads = products;
 
     if (decodedCategory.toLowerCase() !== "all ads") {
       ads = ads.filter(
@@ -200,7 +216,7 @@ function CategoryPage() {
           <div className="flex-1">
             {filteredAds.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-24 text-gray-400">
-                <span className="text-5xl mb-4">ðŸ”</span>
+                <Search size={48} className="mx-auto text-gray-300 mb-4" />
                 <p className="text-lg font-medium">No ads found</p>
                 <p className="text-sm mt-1">Try adjusting your filters</p>
               </div>
