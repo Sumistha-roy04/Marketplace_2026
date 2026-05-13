@@ -67,7 +67,7 @@ function App() {
         const res = await userAPI.getProfile();
         
         // Naya data aane par user ko refresh karo
-        const user = res.data;
+        const user = res.data.user;
 
         // ✅ Store updated data inside localStorage (Replaces Redux dispatch)
         localStorage.setItem("user", JSON.stringify(user));
@@ -87,7 +87,6 @@ function App() {
   // Render component UI
   return (
     <div className={`min-h-screen flex flex-col transition-colors duration-300 ${isDarkModeEnabled() ? "bg-slate-950 text-slate-100" : "bg-gray-50 text-gray-900"}`}>
-      <Header activePage="home" />
       <div className="flex-1 overflow-y-auto">
         <Routes>
           <Route path="/" element={<Home />} />

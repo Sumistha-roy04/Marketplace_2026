@@ -155,7 +155,22 @@ function buildReceiptPdf(order, currency) {
   y += 2;
   doc.setDrawColor(229, 231, 235);
   doc.line(left, y, right, y);
-  y += 8;
+  y += 6;
+
+  const itemTotalRaw = items.reduce((sum, item) => sum + getOrderItemAmount(item), 0);
+  const deliveryFee = itemTotalRaw > 500 ? 0 : 49;
+  const platformFee = items.length > 0 ? 20 : 0;
+  const gst = Math.round(itemTotalRaw * 0.05);
+
+  addLine("Item Total", formatCurrencyForPdf(itemTotalRaw, currency));
+  addLine("Delivery Charges", deliveryFee === 0 ? "Free" : formatCurrencyForPdf(deliveryFee, currency));
+  addLine("Platform Fee", formatCurrencyForPdf(platformFee, currency));
+  addLine("GST (5%)", formatCurrencyForPdf(gst, currency));
+
+  y += 2;
+  doc.setDrawColor(229, 231, 235);
+  doc.line(left, y, right, y);
+  y += 6;
 
   addLine("Total Paid", formatCurrencyForPdf(totalAmount, currency), { bold: true, valueColor: [13, 148, 136] });
 
@@ -524,6 +539,20 @@ function RightSidebar({ orders = [], currency }) {
     buildReceiptPdf(latestOrder, currency);
   };
 
+  let itemTotal = 0;
+  let deliveryFee = 0;
+  let platformFee = 0;
+  let gst = 0;
+  let itemCount = 0;
+
+  if (latestOrder) {
+    itemTotal = (latestOrder.items || []).reduce((sum, item) => sum + getOrderItemAmount(item), 0);
+    itemCount = (latestOrder.items || []).reduce((sum, item) => sum + getOrderItemQty(item), 0);
+    deliveryFee = itemTotal > 500 ? 0 : 49;
+    platformFee = latestOrder.items?.length > 0 ? 20 : 0;
+    gst = Math.round(itemTotal * 0.05);
+  }
+
   return (
     <aside className="space-y-5">
       <article className="rounded-3xl border border-gray-200 bg-white p-5 shadow-sm">
@@ -560,10 +589,22 @@ function RightSidebar({ orders = [], currency }) {
               </div>
             ) : null}
 
-            <div className="rounded-2xl bg-gray-50 p-4">
+            <div className="rounded-2xl bg-gray-50 p-4 space-y-2">
               <div className="flex items-center justify-between text-[0.88rem] text-gray-600">
-                <span>Items</span>
-                <span>{(latestOrder.items || []).reduce((sum, item) => sum + getOrderItemQty(item), 0)}</span>
+                <span>Item Total ({itemCount} items)</span>
+                <span>{formatCurrency(itemTotal, currency)}</span>
+              </div>
+              <div className="flex items-center justify-between text-[0.88rem] text-gray-600">
+                <span>Delivery Charges</span>
+                <span className={deliveryFee === 0 ? "text-green-600 font-semibold" : ""}>{deliveryFee === 0 ? "Free" : formatCurrency(deliveryFee, currency)}</span>
+              </div>
+              <div className="flex items-center justify-between text-[0.88rem] text-gray-600">
+                <span>Platform Fee</span>
+                <span>{formatCurrency(platformFee, currency)}</span>
+              </div>
+              <div className="flex items-center justify-between text-[0.88rem] text-gray-600">
+                <span>GST (5%)</span>
+                <span>{formatCurrency(gst, currency)}</span>
               </div>
               <div className="mt-2 border-t border-gray-200 pt-3 flex items-center justify-between">
                 <span className="text-[0.9rem] font-semibold text-gray-900">Total Paid</span>
