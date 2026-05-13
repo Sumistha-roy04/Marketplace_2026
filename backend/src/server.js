@@ -20,8 +20,7 @@ const allowedOrigins = [
   process.env.ORIGIN_2,
   process.env.ORIGIN_3,
   process.env.ORIGIN_4,
-  process.env.ORIGIN_5,
-  process.env.ORIGIN_6,
+  process.env.ORIGIN_5
 ].filter(Boolean);
 
 const corsOptions = {
