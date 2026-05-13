@@ -5,6 +5,7 @@ import Footer from "./components/Footer.jsx";
 import Header from "./components/Header.jsx";
 import { applyTheme, isDarkModeEnabled } from "./utility/theme.js";
 import { AuthProvider } from "./contexts/AuthContext.jsx";
+import { userAPI } from "./services/api.js";
 
 // Page imports
 import Home from "./Pages/Home/Home.jsx";
@@ -35,52 +36,48 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const refreshToken = localStorage.getItem("RefreshToken");
-    // No refresh token → user is logged out
-    if (!refreshToken) {
-      dispatch(stopAuthLoading());
-      return;
-    }
+    const token = localStorage.getItem("token");
+    // No token → user is logged out
+    if (!token) return;
+
     const reLogin = async () => {
       try {
-        const role = localStorage.getItem("role");
-        const refreshToken = localStorage.getItem("RefreshToken");
+        const role = localStorage.getItem("role") || "User"; // Fallback to User
+        const currentToken = localStorage.getItem("token");
 
-        if (!role || !refreshToken) {
+        if (!role || !currentToken) {
           throw new Error("Missing auth data");
         }
 
         // ✅ Centralized endpoint mapping
         const endpointMap = {
-          Admin: "admin/auth/refresh-tokens",
-          User: "users/auth/refresh-tokens",
-          Facilitator: "facilitator/auth/refresh-token",
-          Community: "communities/community/auth/refresh-token", // future ready
+          Admin: "admin",
+          User: "users",
+          Facilitator: "facilitator",
+          Community: "communities", // future ready
         };
 
-        const endpoint = endpointMap[role];
+        const endpointPrefix = endpointMap[role];
 
-        if (!endpoint) {
+        if (!endpointPrefix) {
           throw new Error("Invalid role");
         }
 
-        const res = await FetchData(endpoint, "post", { refreshToken });
+        // Using userAPI to ping backend and verify the token is active
+        const res = await userAPI.getProfile();
+        
+        // Naya data aane par user ko refresh karo
+        const user = res.data;
 
-        const { user, tokens } = res.data.data;
-
-        // ✅ Store tokens
-        localStorage.setItem("AccessToken", tokens.AccessToken);
-        localStorage.setItem("RefreshToken", tokens.RefreshToken);
-
-        // ✅ Update redux
-        dispatch(addUser(user));
+        // ✅ Store updated data inside localStorage (Replaces Redux dispatch)
+        localStorage.setItem("user", JSON.stringify(user));
+        
       } catch (error) {
         console.log("Re-login failed:", error?.message);
 
+        // Clear localStorage and kick to login if session is dead
         localStorage.clear();
-        dispatch(clearUser());
-      } finally {
-        dispatch(stopAuthLoading());
+        window.location.href = "/login";
       }
     };
 
