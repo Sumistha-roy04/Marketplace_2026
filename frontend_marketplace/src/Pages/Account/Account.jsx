@@ -1,4 +1,3 @@
-import { Package, FileText } from "lucide-react";
 import { Flame, Search, Star, MapPin, Clock, Package, FileText, History } from "lucide-react";
 // Account view
 import { useNavigate, useLocation } from "react-router-dom";

@@ -1,10 +1,10 @@
 // App view
 import { useEffect } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 import Footer from "./components/Footer.jsx";
 import Header from "./components/Header.jsx";
 import { applyTheme, isDarkModeEnabled } from "./utility/theme.js";
-import { AuthProvider } from "./contexts/AuthContext.jsx";
+
 import { userAPI } from "./services/api.js";
 
 // Page imports
@@ -86,49 +86,37 @@ function App() {
 
   // Render component UI
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <div className="flex flex-col min-h-screen">
-          <div className="flex-1 overflow-y-auto">
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/account" element={<Account />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/help" element={<HelpCenter />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/post-ad" element={<PostAd />} />
-              <Route path="/privacy" element={<PrivacyPolicy />} />
-              <Route path="/cookies" element={<Cookies />} />
-              <Route path="/register" element={<Register />} />
-              <Route path="/safety" element={<SafetyTips />} />
-              <Route path="/safety-tips" element={<SafetyTips />} />
-              <Route path="/order-status" element={<OrderStatus />} />
-              <Route path="/search" element={<Search />} />
-              <Route path="/blog" element={<Blog />} />
-              <Route path="/my-ads" element={<MyAds />} />
-              <Route path="/terms" element={<TermsConditions />} />
-              <Route
-                path="/terms-and-conditions"
-                element={<TermsConditions />}
-              />
-              <Route
-                path="/category/:categoryName"
-                element={<CategoryPage />}
-              />
-              <Route
-                path="/category/:categoryName/:subCategory"
-                element={<CategoryPage />}
-              />
-              <Route path="/best-deals" element={<BestDeals />} />
-              <Route path="/checkout" element={<Checkout />} />
-              <Route path="/product/:productId" element={<ProductDetail />} />
-            </Routes>
-          </div>
-          <Footer />
-        </div>
-      </BrowserRouter>
-    </AuthProvider>
+    <div className={`min-h-screen flex flex-col transition-colors duration-300 ${isDarkModeEnabled() ? "bg-slate-950 text-slate-100" : "bg-gray-50 text-gray-900"}`}>
+      <Header activePage="home" />
+      <div className="flex-1 overflow-y-auto">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/account" element={<Account />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/help" element={<HelpCenter />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/post-ad" element={<PostAd />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/cookies" element={<Cookies />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/safety" element={<SafetyTips />} />
+          <Route path="/safety-tips" element={<SafetyTips />} />
+          <Route path="/order-status" element={<OrderStatus />} />
+          <Route path="/search" element={<Search />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/my-ads" element={<MyAds />} />
+          <Route path="/terms" element={<TermsConditions />} />
+          <Route path="/terms-and-conditions" element={<TermsConditions />} />
+          <Route path="/category/:categoryName" element={<CategoryPage />} />
+          <Route path="/category/:categoryName/:subCategory" element={<CategoryPage />} />
+          <Route path="/best-deals" element={<BestDeals />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/product/:productId" element={<ProductDetail />} />
+        </Routes>
+      </div>
+      <Footer />
+    </div>
   );
 }
 
