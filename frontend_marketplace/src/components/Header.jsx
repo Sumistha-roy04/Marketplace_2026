@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { User, FileText, Package, LogOut, MessageSquare, ShoppingCart } from "lucide-react";
 import CategoriesModal from "./CategoriesModal.jsx";
@@ -89,7 +89,7 @@ function Header({
   return (
     <>
       {/* Top utility bar */}
-      <div className="flex justify-end px-6 py-2 bg-gray-100 text-[0.8rem] font-medium text-gray-500">
+      <div className="hidden sm:flex justify-end px-6 py-2 bg-gray-100 text-[0.8rem] font-medium text-gray-500">
         <div className="flex items-center gap-5">
 
           {/* Language selector */}
@@ -159,7 +159,7 @@ function Header({
       </div>
 
       {/* Main header row */}
-      <div className="flex items-center gap-6 border-b bg-white px-6 py-4">
+      <div className="flex flex-wrap items-center gap-4 md:gap-6 border-b bg-white px-4 md:px-6 py-4">
         <Link to="/">
           <h1 className="text-[1.7rem] font-extrabold tracking-[-0.03em] text-teal-500">
             Marketplace
@@ -174,7 +174,7 @@ function Header({
           ☰ CATEGORIES
         </button>
 
-        <form onSubmit={onSearchSubmit} className="flex-1">
+        <form onSubmit={onSearchSubmit} className="w-full order-last mt-3 md:mt-0 md:order-none md:flex-1">
           <input
             type="text"
             placeholder="Search..."
@@ -261,15 +261,15 @@ function Header({
       </div>
 
       {/* Nav bar */}
-      <div className="flex items-center justify-between border-b bg-white px-6 py-3">
-        <div className="flex gap-4 text-[0.98rem] font-medium">
+      <div className="flex items-center justify-between border-b bg-white px-4 md:px-6 py-3 overflow-x-auto whitespace-nowrap scrollbar-hide">
+        <div className="flex gap-4 text-[0.98rem] font-medium min-w-max mr-4">
           <Link to="/" className={linkClass("home")}>Home</Link>
           <Link to="/about" className={linkClass("about")}>About</Link>
           <Link to="/blog" className={linkClass("blog")}>Blog</Link>
           <Link to="/contact" className={linkClass("contact")}>Contact</Link>
         </div>
 
-        <div className="flex gap-4 text-[0.9rem] font-semibold">
+        <div className="flex items-center gap-4 text-[0.9rem] font-semibold min-w-max">
 
           {/* Post Ad now navigates directly — no prop needed */}
           <Link
