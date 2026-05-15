@@ -20,7 +20,9 @@ const allowedOrigins = [
   process.env.ORIGIN_2,
   process.env.ORIGIN_3,
   process.env.ORIGIN_4,
-  process.env.ORIGIN_5
+  process.env.ORIGIN_5,
+  "http://localhost:5173",
+  "https://marketplace-2026.netlify.app"
 ].filter(Boolean);
 
 const corsOptions = {
