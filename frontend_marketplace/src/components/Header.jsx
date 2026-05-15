@@ -89,7 +89,7 @@ function Header({
   return (
     <>
       {/* Top utility bar */}
-      <div className="hidden sm:flex justify-end px-6 py-2 bg-gray-100 text-[0.8rem] font-medium text-gray-500">
+      <div className="hidden md:flex justify-end px-6 py-2 bg-gray-100 text-[0.8rem] font-medium text-gray-500">
         <div className="flex items-center gap-5">
 
           {/* Language selector */}
@@ -159,20 +159,22 @@ function Header({
       </div>
 
       {/* Main header row */}
-      <div className="flex flex-wrap items-center gap-4 md:gap-6 border-b bg-white px-4 md:px-6 py-4">
-        <Link to="/">
-          <h1 className="text-[1.7rem] font-extrabold tracking-[-0.03em] text-teal-500">
-            Marketplace
-          </h1>
-        </Link>
+      <div className="flex flex-wrap items-center justify-between gap-y-4 gap-x-2 border-b bg-white px-4 md:px-6 py-4">
+        <div className="flex items-center gap-4">
+          <Link to="/">
+            <h1 className="text-[1.5rem] md:text-[1.7rem] font-extrabold tracking-[-0.03em] text-teal-500">
+              Marketplace
+            </h1>
+          </Link>
 
-        <button
-          type="button"
-          onClick={() => setShowCategories(true)}
-          className="rounded-full border bg-white px-5 py-2 text-[0.9rem] font-semibold tracking-[0.04em] shadow transition hover:shadow-md"
-        >
-          ☰ CATEGORIES
-        </button>
+          <button
+            type="button"
+            onClick={() => setShowCategories(true)}
+            className="hidden sm:block rounded-full border bg-white px-5 py-2 text-[0.9rem] font-semibold tracking-[0.04em] shadow transition hover:shadow-md"
+          >
+            ☰ CATEGORIES
+          </button>
+        </div>
 
         <form onSubmit={onSearchSubmit} className="w-full order-last mt-3 md:mt-0 md:order-none md:flex-1">
           <input
