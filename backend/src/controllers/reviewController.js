@@ -1,4 +1,4 @@
-import Review from '../models/review.js';
+import Review from '../models/Review.js';
 import Product from '../models/Product.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import mongoose from 'mongoose';
