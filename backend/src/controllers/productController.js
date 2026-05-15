@@ -68,13 +68,29 @@ const buildProductFilter = (query = {}) => {
 // Create new product listing
 const createProduct = asyncHandler(async (req, res) => {
   const {
-    title, description, price, category, stock, images, photos,
-    location, tags, features, specifications, specs, condition,
+    title, description, price, category, stock,
+    location, condition,
     featured, originalPrice, status,
   } = req.body;
 
-  const normalizedImages = normalizeImages(images || photos, title);
-  const normalizedSpecs = specifications || specs || {};
+  // Parse fields sent as stringified JSON in FormData
+  let parsedTags = [];
+  let parsedFeatures = [];
+  let parsedSpecs = {};
+  
+  try { parsedTags = req.body.tags ? JSON.parse(req.body.tags) : []; } 
+  catch(e) { parsedTags = Array.isArray(req.body.tags) ? req.body.tags : []; }
+  
+  try { parsedFeatures = req.body.features ? JSON.parse(req.body.features) : []; } 
+  catch(e) { parsedFeatures = Array.isArray(req.body.features) ? req.body.features : []; }
+  
+  try { parsedSpecs = req.body.specifications ? JSON.parse(req.body.specifications) : (req.body.specs ? JSON.parse(req.body.specs) : {}); } 
+  catch(e) { parsedSpecs = req.body.specifications || req.body.specs || {}; }
+
+  // Extract uploaded image URLs from Cloudinary
+  const uploadedPhotos = req.files ? req.files.map(file => file.path) : [];
+  
+  const normalizedImages = normalizeImages(uploadedPhotos.length > 0 ? uploadedPhotos : (req.body.photos || req.body.images), title);
 
   const product = new Product({
     title,
@@ -85,10 +101,10 @@ const createProduct = asyncHandler(async (req, res) => {
     stock: Number(stock ?? 1),
     images: normalizedImages.length > 0 ? normalizedImages : [{ url: LISTING_IMAGE_PLACEHOLDER, altText: title }],
     location,
-    tags: Array.isArray(tags) ? tags : [],
-    features: Array.isArray(features) ? features.filter(Boolean) : [],
-    specifications: normalizedSpecs,
-    condition: condition || normalizedSpecs.Condition || 'Good',
+    tags: Array.isArray(parsedTags) ? parsedTags : [],
+    features: Array.isArray(parsedFeatures) ? parsedFeatures.filter(Boolean) : [],
+    specifications: parsedSpecs,
+    condition: condition || parsedSpecs.Condition || 'Good',
     featured: Boolean(featured),
     status: status || 'active',
     seller: req.userId,

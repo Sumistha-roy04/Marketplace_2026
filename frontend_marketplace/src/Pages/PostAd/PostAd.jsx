@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "../../components/Header.jsx";
 import { useAuth } from "../../contexts/AuthContext.jsx";
@@ -184,6 +184,7 @@ export default function PostAd() {
   const [description, setDescription] = useState("");
   const [location, setLocation] = useState("");
   const [photos, setPhotos] = useState([]);
+  const [imageFiles, setImageFiles] = useState([]);
   const [features, setFeatures] = useState(["", "", "", "", "", ""]);
   const [specs, setSpecs] = useState({});
   const [loading, setLoading] = useState(false);
@@ -198,19 +199,10 @@ export default function PostAd() {
 
   const handlePhotoUpload = (e) => {
     const files = Array.from(e.target.files).slice(0, 10);
-    Promise.all(
-      files.map(
-        (file) =>
-          new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = () => reject(reader.error);
-            reader.readAsDataURL(file);
-          })
-      )
-    ).then((urls) => {
-      setPhotos(urls.filter(Boolean));
-    });
+    setImageFiles(files);
+    // Create lightweight preview URLs for the UI
+    const urls = files.map(file => URL.createObjectURL(file));
+    setPhotos(urls);
   };
 
   const handleFeatureChange = (i, val) => {
@@ -238,22 +230,27 @@ export default function PostAd() {
     setLoading(true);
     setError("");
     try {
-      await productAPI.createProduct({
-        category,
-        title: title.trim(),
-        price: Number(price),
-        originalPrice: Number(price),
-        description: description.trim(),
-        location: location.trim() || "Your City",
-        photos,
-        images: photos.map((url) => ({ url, altText: title.trim() })),
-        tags: features.filter(Boolean),
-        features: features.filter(Boolean),
-        specifications: specs,
-        condition: specs.spec4 || "Good",
-        featured: true,
-        stock: 1,
+      const formData = new FormData();
+      formData.append("category", category);
+      formData.append("title", title.trim());
+      formData.append("price", Number(price));
+      formData.append("originalPrice", Number(price));
+      formData.append("description", description.trim());
+      formData.append("location", location.trim() || "Your City");
+      formData.append("condition", specs.spec4 || "Good");
+      formData.append("featured", "true");
+      formData.append("stock", "1");
+      
+      const activeFeatures = features.filter(Boolean);
+      formData.append("tags", JSON.stringify(activeFeatures));
+      formData.append("features", JSON.stringify(activeFeatures));
+      formData.append("specifications", JSON.stringify(specs));
+      
+      imageFiles.forEach(file => {
+        formData.append("photos", file);
       });
+
+      await productAPI.createProduct(formData);
 
       alert("Ad posted successfully!");
       navigate("/my-ads");

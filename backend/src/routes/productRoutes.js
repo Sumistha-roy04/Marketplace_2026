@@ -8,6 +8,7 @@ import {
   getProductsBySeller,
 } from '../controllers/productController.js';
 import { authMiddleware, optionalAuth } from '../middleware/auth.js';
+import { upload } from '../config/cloudinary.js';
 
 const router = express.Router();
 
@@ -17,7 +18,7 @@ router.get('/seller/:sellerId', getProductsBySeller);
 router.get('/:id', optionalAuth, getProductById);
 
 // Protected routes
-router.post('/', authMiddleware, createProduct);
+router.post('/', authMiddleware, upload.array('photos', 10), createProduct);
 router.put('/:id', authMiddleware, updateProduct);
 router.delete('/:id', authMiddleware, deleteProduct);
 

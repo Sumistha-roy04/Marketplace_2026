@@ -61,7 +61,14 @@ export const productAPI = {
     return apiClient.get(`/products?${params.toString()}`);
   },
   getProductById: (productId) => apiClient.get(`/products/${productId}`),
-  createProduct: (productData) => apiClient.post('/products', productData),
+  createProduct: (productData) => {
+    if (productData instanceof FormData) {
+      return apiClient.post('/products', productData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+    }
+    return apiClient.post('/products', productData);
+  },
   updateProduct: (productId, productData) => apiClient.put(`/products/${productId}`, productData),
   deleteProduct: (productId) => apiClient.delete(`/products/${productId}`),
   getProductsBySeller: (sellerId) => apiClient.get(`/products/seller/${sellerId}`),
