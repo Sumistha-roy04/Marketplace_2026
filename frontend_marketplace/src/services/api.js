@@ -3,6 +3,9 @@ import axios from 'axios';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://marketplace-3he5.onrender.com/api';
 
+// Root of the backend (without /api), used for the /health check
+export const SERVER_BASE_URL = API_BASE_URL.replace(/\/api\/?$/, '');
+
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
   headers: { 'Content-Type': 'application/json' },

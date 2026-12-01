@@ -1,5 +1,5 @@
-﻿// AuthContext centralizes shared React state so pages stay simple to reason about.
-import { createContext, useContext, useState } from 'react'; // ← add useContext here
+// AuthContext centralizes shared React state so pages stay simple to reason about.
+import { createContext, useState } from 'react';
 import { userAPI } from '../services/api.js';
 
 const AuthContext = createContext();
@@ -106,6 +106,3 @@ export const AuthProvider = ({ children }) => {
 };
 
 export { AuthContext };
-
-
-export const useAuth = () => useContext(AuthContext);

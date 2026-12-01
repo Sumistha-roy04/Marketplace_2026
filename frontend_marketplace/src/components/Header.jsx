@@ -4,7 +4,7 @@ import { User, FileText, Package, LogOut, MessageSquare, ShoppingCart } from "lu
 import CategoriesModal from "./CategoriesModal.jsx";
 import CartModal from "./CartModal.jsx";
 import ChatModal from "./ChatModal.jsx";
-import { useAuth } from "../contexts/AuthContext.jsx";
+import { useAuth } from "../contexts/useAuth.jsx";
 import {
   getCartItems,
   getWishlistItems,
