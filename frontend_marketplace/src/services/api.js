@@ -1,7 +1,7 @@
 // api view
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://marketplace-3he5.onrender.com/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://marketplace-backend-oc9v.onrender.com/api';
 
 // Root of the backend (without /api), used for the /health check
 export const SERVER_BASE_URL = API_BASE_URL.replace(/\/api\/?$/, '');
