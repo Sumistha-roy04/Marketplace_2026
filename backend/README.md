@@ -7,7 +7,7 @@ This is the Node.js/Express backend for the Marketplace application with MongoDB
 ```
 backend/
 ├── src/
-│   ├── config/           # Database configuration
+│   ├── config/           # Cloudinary upload helper
 │   ├── controllers/      # Request handlers
 │   ├── middleware/       # Custom middleware
 │   ├── models/          # MongoDB schemas
@@ -36,9 +36,9 @@ cp .env.example .env
 
 Edit `.env` with your configuration:
 - `MONGODB_URI`: MongoDB connection string
-- `PORT`: Server port (default: 5000)
+- `PORT`: Server port (default: 2000)
 - `JWT_SECRET`: Secret key for JWT tokens
-- `CORS_ORIGIN`: Frontend URL for CORS
+- `ORIGIN_1`..`ORIGIN_5`: extra frontend URLs allowed by CORS
 
 ### 3. MongoDB Setup
 Make sure MongoDB is running locally or use MongoDB Atlas:
@@ -67,7 +67,7 @@ npm run dev
 npm start
 ```
 
-Server will run on `http://localhost:5000`
+Server will run on `http://localhost:2000`
 
 ## API Endpoints
 
@@ -136,7 +136,7 @@ MONGODB_USER=
 MONGODB_PASSWORD=
 
 # Server
-PORT=5000
+PORT=2000
 NODE_ENV=development
 
 # Authentication
@@ -144,7 +144,7 @@ JWT_SECRET=your_jwt_secret_key_here
 JWT_EXPIRE=7d
 
 # CORS
-CORS_ORIGIN=http://localhost:5173
+ORIGIN_1=http://localhost:5173
 ```
 
 ## Testing the API
@@ -152,12 +152,12 @@ CORS_ORIGIN=http://localhost:5173
 ### Using cURL:
 ```bash
 # Register
-curl -X POST http://localhost:5000/api/users/register \
+curl -X POST http://localhost:2000/api/users/register \
   -H "Content-Type: application/json" \
   -d '{"name":"John","email":"john@example.com","password":"password123"}'
 
 # Get products
-curl http://localhost:5000/api/products
+curl http://localhost:2000/api/products
 ```
 
 ### Using Postman:
@@ -191,7 +191,7 @@ Import the API endpoints and test them using the Postman collection (can be crea
 - For MongoDB Atlas, verify IP whitelist
 
 ### CORS Error
-- Update `CORS_ORIGIN` in `.env` with your frontend URL
+- Add your frontend URL as `ORIGIN_1` in `.env`
 - Default is `http://localhost:5173`
 
 ### JWT Errors
@@ -209,7 +209,7 @@ Import the API endpoints and test them using the Postman collection (can be crea
 
 ```javascript
 // Frontend API call example
-const response = await axios.get('http://localhost:5000/api/products');
+const response = await axios.get('http://localhost:2000/api/products');
 ```
 
 ## Support & Maintenance

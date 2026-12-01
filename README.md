@@ -1,0 +1,149 @@
+# Marketplace
+
+A full-stack buy-and-sell marketplace, similar in spirit to OLX. People can browse listings by category, post ads with photos, review products, and check out with prices worked out on the server.
+
+**Live demo:** [marketplace-2026.netlify.app](https://marketplace-2026.netlify.app)
+(The API runs on Render's free plan and sleeps when idle, so the first request can take up to a minute. A banner on the site tells you while it wakes up.)
+
+[![CI](https://github.com/Sumistha-roy04/Marketplace_2026/actions/workflows/ci.yml/badge.svg)](https://github.com/Sumistha-roy04/Marketplace_2026/actions/workflows/ci.yml)
+![React](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB)
+![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?logo=tailwindcss&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+
+## Features
+
+**Buying**
+- Browse by category and sub-category, with filters for price, condition and sort order
+- Full-text search and saved searches
+- Product pages with photos, specifications, ratings and reviews
+- Cart, wishlist and recently viewed items
+- Checkout where the server recalculates prices, delivery fee, platform fee and 5% GST, so a tampered cart can't change the total
+- Order history and order tracking, with a downloadable PDF invoice
+
+**Selling**
+- Post an ad with up to 10 photos, uploaded to Cloudinary (JPG, PNG or WEBP, 5 MB each)
+- Edit or delete your own listings. The API checks that you are the seller.
+
+**Accounts and security**
+- Register and log in with JWT auth. Passwords are hashed with bcrypt.
+- Saved delivery addresses with a default address
+- Admin role for listing all users and orders and updating order status
+- Login and register are rate limited
+
+**UI**
+- Responsive layout, dark mode and an INR / USD / EUR currency switch
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Browser] -->|React SPA| N[Netlify]
+    U -->|REST + JWT| R[Express API on Render]
+    R --> M[(MongoDB Atlas)]
+    R -->|photo uploads| C[Cloudinary]
+```
+
+```
+Marketplace_2026/
+├── frontend_marketplace/     React 19 + Vite + Tailwind CSS
+│   └── src/
+│       ├── Pages/            one folder per route (Home, ProductDetail, Checkout, ...)
+│       ├── components/       Header, ProductCard, CartModal, ReviewComponent, ...
+│       ├── contexts/         AuthContext + useAuth hook
+│       ├── services/api.js   axios client, attaches the JWT, handles 401s
+│       └── utility/          cart/wishlist store, currency, theme
+└── backend/                  Node.js + Express + Mongoose
+    ├── src/
+    │   ├── app.js            Express app: CORS, rate limits, routes, error handler
+    │   ├── server.js         connects to MongoDB, then starts listening
+    │   ├── routes/           users, products, orders, reviews
+    │   ├── controllers/
+    │   ├── models/           User, Product, Order, Review
+    │   ├── middleware/       authMiddleware, optionalAuth, requireAdmin
+    │   └── config/           Cloudinary upload helper
+    └── test/                 API tests (node:test + supertest)
+```
+
+## API
+
+All routes are under `/api`. 🔒 means a JWT is required, and 🛡️ means the user must be an admin.
+
+| Method | Route | Description |
+| --- | --- | --- |
+| POST | `/users/register` | Create an account and get a token |
+| POST | `/users/login` | Log in and get a token |
+| GET / PUT | `/users/profile` 🔒 | Read or update your profile |
+| GET / POST | `/users/addresses` 🔒 | List or add saved addresses |
+| PUT / DELETE | `/users/addresses/:id` 🔒 | Update or remove an address |
+| PATCH | `/users/addresses/:id/default` 🔒 | Set the default address |
+| GET | `/users` 🛡️ | List all users |
+| GET | `/products` | List products (`category`, `search`, `minPrice`, `maxPrice`) |
+| GET | `/products/:id` | Product details |
+| GET | `/products/seller/:sellerId` | A seller's listings |
+| POST | `/products` 🔒 | Create a listing (multipart, field `photos`) |
+| PUT / DELETE | `/products/:id` 🔒 | Edit or delete your own listing |
+| POST | `/orders/preview` 🔒 | Get server-side totals without saving |
+| POST | `/orders` 🔒 | Place an order |
+| GET | `/orders` 🔒 | Your orders |
+| GET | `/orders/:id` 🔒 | One of your orders |
+| GET | `/orders/admin/all` 🛡️ | All orders |
+| PUT | `/orders/:id` 🛡️ | Update order status and tracking number |
+| GET | `/reviews/product/:productId` | A product's reviews |
+| POST | `/reviews` 🔒 | Add a review |
+| PUT / DELETE | `/reviews/:id` 🔒 | Edit or delete your own review |
+
+## Running locally
+
+You need Node.js 20+ and a MongoDB database, either local or a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster.
+
+```bash
+git clone https://github.com/Sumistha-roy04/Marketplace_2026.git
+cd Marketplace_2026
+
+# Backend: runs on http://localhost:2000
+cd backend
+cp .env.example .env      # then fill in MONGODB_URI, JWT_SECRET and Cloudinary keys
+npm install
+npm run dev
+
+# Frontend: runs on http://localhost:5173 (in a second terminal)
+cd frontend_marketplace
+echo "VITE_API_URL=http://localhost:2000/api" > .env.local
+npm install
+npm run dev
+```
+
+To make a user an admin, set `role: "admin"` on their document in the `users` collection.
+
+## Tests and CI
+
+```bash
+cd backend && npm test                                  # 20 API tests
+cd frontend_marketplace && npm run lint && npm run build
+```
+
+The backend tests cover auth, admin-only routes, order totals and input validation. They mock the database, so they run in about a second with no MongoDB needed. GitHub Actions runs the tests, `npm audit`, lint and the production build on every push and pull request.
+
+## Deployment
+
+| Part | Host | Settings |
+| --- | --- | --- |
+| Frontend | Netlify | Base directory `frontend_marketplace`, build `npm run build`, publish `dist`, env `VITE_API_URL`. `public/_redirects` sends every route to `index.html`. |
+| Backend | Render | Root directory `backend`, start `npm start`, env vars from `.env.example`, health check `/health` |
+
+## Team
+
+Built as a team project at KIIT. Thanks to everyone who contributed:
+
+- [Sumistha Roy](https://github.com/Sumistha-roy04)
+- [DASH-317](https://github.com/DASH-317)
+- [Tanisha Ghosh](https://github.com/tanishaghosh7)
+- [Kshitij Saxena](https://github.com/kssaxena)
+
+## License
+
+[MIT](LICENSE)
