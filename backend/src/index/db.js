@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-// Connect to MongoDB with fallback to local instance
+// Connect to MongoDB using MONGODB_URI
 const connectDB = async () => {
   const mongoUri = process.env.MONGODB_URI;
 
@@ -9,10 +9,8 @@ const connectDB = async () => {
     process.exit(1);
   }
 
-  await mongoose.connect(mongoUri, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-  });
+  // Fail fast (10s) instead of hanging if the URI or network access is wrong
+  await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 10000 });
 
   console.log('[Database] Connected successfully');
   return mongoose.connection;

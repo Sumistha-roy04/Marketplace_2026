@@ -50,6 +50,12 @@ const userSchema = new mongoose.Schema(
         default: false,
       },
     }],
+    // Only set to 'admin' directly in the database; never from a request body
+    role: {
+      type: String,
+      enum: ['user', 'admin'],
+      default: 'user',
+    },
     isActive: {
       type: Boolean,
       default: true,
