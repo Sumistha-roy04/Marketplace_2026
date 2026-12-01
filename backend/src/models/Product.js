@@ -108,4 +108,10 @@ const productSchema = new mongoose.Schema(
   ,{ timestamps: true }
 );
 
+// Needed for ?search= (the API uses a $text query, which fails without a text index)
+productSchema.index({ title: 'text', description: 'text', tags: 'text' });
+
+// Speeds up the default listing query: active products, newest first
+productSchema.index({ status: 1, createdAt: -1 });
+
 export default mongoose.model('Product', productSchema);
