@@ -76,7 +76,7 @@ function CategoryPage() {
     }
 
     return ads;
-  }, [decodedCategory, decodedSubCategory, sortBy, minPrice, maxPrice, condition]);
+  }, [products, decodedCategory, decodedSubCategory, sortBy, minPrice, maxPrice, condition]);
 
   const clearFilters = () => {
     setSortBy("newest");

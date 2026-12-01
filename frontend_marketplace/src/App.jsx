@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
 import Footer from "./components/Footer.jsx";
 import Header from "./components/Header.jsx";
+import ServerStatusBanner from "./components/ServerStatusBanner.jsx";
 import { applyTheme, isDarkModeEnabled } from "./utility/theme.js";
 
 import { userAPI } from "./services/api.js";
@@ -35,58 +36,27 @@ function App() {
     applyTheme(isDarkModeEnabled());
   }, []);
 
+  // If a token is saved, refresh the stored user profile on load.
+  // A 401 is already handled by the api.js interceptor (clears the token and
+  // goes to /login). Any other error, like the server still waking up, keeps
+  // the user logged in instead of throwing them out.
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    // No token → user is logged out
-    if (!token) return;
+    if (!localStorage.getItem("token")) return;
 
-    const reLogin = async () => {
-      try {
-        const role = localStorage.getItem("role") || "User"; // Fallback to User
-        const currentToken = localStorage.getItem("token");
-
-        if (!role || !currentToken) {
-          throw new Error("Missing auth data");
-        }
-
-        // ✅ Centralized endpoint mapping
-        const endpointMap = {
-          Admin: "admin",
-          User: "users",
-          Facilitator: "facilitator",
-          Community: "communities", // future ready
-        };
-
-        const endpointPrefix = endpointMap[role];
-
-        if (!endpointPrefix) {
-          throw new Error("Invalid role");
-        }
-
-        // Using userAPI to ping backend and verify the token is active
-        const res = await userAPI.getProfile();
-        
-        // Naya data aane par user ko refresh karo
-        const user = res.data.user;
-
-        // ✅ Store updated data inside localStorage (Replaces Redux dispatch)
-        localStorage.setItem("user", JSON.stringify(user));
-        
-      } catch (error) {
-        console.log("Re-login failed:", error?.message);
-
-        // Clear localStorage and kick to login if session is dead
-        localStorage.clear();
-        window.location.href = "/login";
-      }
-    };
-
-    reLogin();
+    userAPI
+      .getProfile()
+      .then((res) => {
+        if (res.data?.user) localStorage.setItem("user", JSON.stringify(res.data.user));
+      })
+      .catch((error) => {
+        console.warn("Could not refresh profile:", error?.message);
+      });
   }, []);
 
   // Render component UI
   return (
     <div className={`min-h-screen flex flex-col transition-colors duration-300 ${isDarkModeEnabled() ? "bg-slate-950 text-slate-100" : "bg-gray-50 text-gray-900"}`}>
+      <ServerStatusBanner />
       <div className="flex-1 overflow-y-auto">
         <Routes>
           <Route path="/" element={<Home />} />

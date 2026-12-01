@@ -1,4 +1,4 @@
-﻿// useAuth centralizes shared React state so pages stay simple to reason about.
+// useAuth centralizes shared React state so pages stay simple to reason about.
 import { useContext } from 'react';
 import { AuthContext } from './AuthContext.jsx';
 
