@@ -6,7 +6,7 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 const createOrder = asyncHandler(async (req, res) => {
   const { items = [], totalAmount, shippingAddress, paymentMethod, preview } = req.body;
 
-  if (!items.length) {
+  if (!Array.isArray(items) || !items.length) {
     const error = new Error('Cannot create order with empty cart');
     error.status = 400;
     throw error;
@@ -19,6 +19,18 @@ const createOrder = asyncHandler(async (req, res) => {
   for (const item of items) {
     const qty = Number(item.quantity ?? item.qty ?? 1);
     let price = Number(item.price ?? 0);
+
+    // Reject negative, fractional or absurd quantities and prices
+    if (!Number.isInteger(qty) || qty < 1 || qty > 100) {
+      const error = new Error('Each item quantity must be a whole number between 1 and 100');
+      error.status = 400;
+      throw error;
+    }
+    if (!Number.isFinite(price) || price < 0) {
+      const error = new Error('Item price must be a positive number');
+      error.status = 400;
+      throw error;
+    }
     let validProductId = null;
 
     // Override with server price if product exists
@@ -120,8 +132,8 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
 
   const order = await Order.findByIdAndUpdate(
     req.params.id,
-    { orderStatus, trackingNumber, updatedAt: Date.now() },
-    { new: true }
+    { orderStatus, trackingNumber },
+    { new: true, runValidators: true }
   );
 
   if (!order) {
