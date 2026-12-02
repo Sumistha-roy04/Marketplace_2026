@@ -97,3 +97,11 @@ describe('managing users', () => {
     assert.equal(res.status, 403);
   });
 });
+
+test('browsers are allowed to send PATCH requests (CORS preflight)', async () => {
+  const res = await request(app)
+    .options('/api/admin/products/x')
+    .set('Origin', 'http://localhost:5173')
+    .set('Access-Control-Request-Method', 'PATCH');
+  assert.match(res.headers['access-control-allow-methods'] || '', /PATCH/);
+});
