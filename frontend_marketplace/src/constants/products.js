@@ -360,7 +360,7 @@ export const productsData = [
     time: "9 hours ago",
     image: "https://picsum.photos/seed/pot33/300/200",
     category: "Electronics",
-    description: "Instant Pot Duo 7-in-1 electric pressure cooker, 6-quart capacity. Functions as pressure cooker, slow cooker, rice cooker, steamer, sautÃ© pan, food warmer, and yogurt maker. Lightly used, all parts present and clean.",
+    description: "Instant Pot Duo 7-in-1 electric pressure cooker, 6-quart capacity. Functions as pressure cooker, slow cooker, rice cooker, steamer, sauté pan, food warmer, and yogurt maker. Lightly used, all parts present and clean.",
     featured: true,
   },
   {

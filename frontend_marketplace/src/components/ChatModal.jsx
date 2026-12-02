@@ -77,7 +77,7 @@ function ChatModal({ isOpen, onClose, messages, setMessages, input, setInput }) 
             onClick={sendMessage}
             className="rounded-lg bg-teal-600 px-4 text-white hover:bg-teal-700"
           >
-            âž¤
+            ➤
           </button>
         </div>
 

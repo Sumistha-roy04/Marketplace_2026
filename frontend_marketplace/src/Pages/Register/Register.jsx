@@ -248,7 +248,7 @@ export default function Register() {
             to="/"
             className="text-xs text-teal-600 hover:underline"
           >
-            â† Back to Home
+            ← Back to Home
           </Link>
         </div>
 

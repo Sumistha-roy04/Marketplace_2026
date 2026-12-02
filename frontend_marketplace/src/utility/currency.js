@@ -15,16 +15,17 @@ const TO_USD_RATE = {
   EUR: 1 / 0.92,
 };
 
-// Parse amount and detect currency from string format
+// Parse amount and detect currency from string format.
+// Prices from the API are plain numbers in rupees; only the old sample data uses "$".
 function parseAmount(value) {
-  if (typeof value === 'number') return { amount: value, currency: 'USD' };
+  if (typeof value === 'number') return { amount: value, currency: 'INR' };
 
   const raw = String(value ?? '').trim();
   const amount = Number(raw.replace(/[^0-9.]/g, '')) || 0;
 
-  if (raw.includes('₹')) return { amount, currency: 'INR' };
-  if (raw.includes('â‚¬')) return { amount, currency: 'EUR' };
-  return { amount, currency: 'USD' };
+  if (raw.includes('$')) return { amount, currency: 'USD' };
+  if (raw.includes('€')) return { amount, currency: 'EUR' };
+  return { amount, currency: 'INR' };
 }
 
 // Convert between currencies using USD as pivot

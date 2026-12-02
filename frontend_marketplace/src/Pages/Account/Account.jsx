@@ -404,7 +404,7 @@ export default function Account() {
 
               {wishlist.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-gray-400">
-                  <span className="text-5xl mb-4">ðŸ¤</span>
+                  <span className="text-5xl mb-4">🤍</span>
                   <p className="font-medium">No favorites yet</p>
                   <p className="text-sm mt-1">Add items to your wishlist from any product</p>
                 </div>

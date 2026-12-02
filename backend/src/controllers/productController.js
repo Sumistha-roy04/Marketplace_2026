@@ -1,7 +1,7 @@
 import Product from '../models/Product.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
-const LISTING_IMAGE_PLACEHOLDER = 'https://via.placeholder.com/800x600?text=Marketplace+Listing';
+const LISTING_IMAGE_PLACEHOLDER = 'https://placehold.co/800x600?text=No+photo';
 
 // Format time difference since creation
 const formatListingTime = (createdAt) => {
@@ -46,23 +46,6 @@ const normalizeProduct = (product) => {
     condition: plain?.condition || 'Good',
     time: plain?.time || formatListingTime(plain?.createdAt),
   };
-};
-
-// Build MongoDB filter from query params
-const buildProductFilter = (query = {}) => {
-  const { category, search, minPrice, maxPrice, status = 'active' } = query;
-  const filter = { status };
-
-  if (category) filter.category = category;
-
-  if (minPrice || maxPrice) {
-    filter.price = {};
-    if (minPrice) filter.price.$gte = parseFloat(minPrice);
-    if (maxPrice) filter.price.$lte = parseFloat(maxPrice);
-  }
-
-  if (search) filter.$text = { $search: search };
-  return filter;
 };
 
 // Create new product listing
@@ -118,13 +101,84 @@ const createProduct = asyncHandler(async (req, res) => {
   });
 });
 
-// Fetch products with filtering and pagination
+const SORTS = {
+  newest: { createdAt: -1, _id: -1 },
+  oldest: { createdAt: 1, _id: 1 },
+  price_asc: { price: 1, _id: 1 },
+  price_desc: { price: -1, _id: -1 },
+};
+const DEFAULT_LIMIT = 12;
+const MAX_LIMIT = 48;
+
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const toNumber = (value) => {
+  if (value === undefined || value === '') return undefined;
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 ? n : undefined;
+};
+
+// Build a MongoDB filter from query params. Only active listings are public.
+export const buildProductFilter = (query = {}) => {
+  const { category, search, condition, location, featured } = query;
+  const filter = { status: 'active' };
+
+  if (category && category.toLowerCase() !== 'all' && category.toLowerCase() !== 'all ads') {
+    filter.category = new RegExp(`^${escapeRegex(String(category))}$`, 'i');
+  }
+  if (condition) filter.condition = new RegExp(`^${escapeRegex(String(condition))}$`, 'i');
+  if (location) filter.location = new RegExp(escapeRegex(String(location)), 'i');
+  if (featured === 'true') filter.featured = true;
+
+  const minPrice = toNumber(query.minPrice);
+  const maxPrice = toNumber(query.maxPrice);
+  if (minPrice !== undefined || maxPrice !== undefined) {
+    filter.price = {};
+    if (minPrice !== undefined) filter.price.$gte = minPrice;
+    if (maxPrice !== undefined) filter.price.$lte = maxPrice;
+  }
+
+  // Partial, case-insensitive match so "iph" finds "iPhone"
+  const term = String(search || '').trim().slice(0, 100);
+  if (term) {
+    const re = new RegExp(escapeRegex(term), 'i');
+    filter.$or = [{ title: re }, { description: re }, { tags: re }, { location: re }, { category: re }];
+  }
+  return filter;
+};
+
+// Parse page/limit/sort with safe bounds
+export const parseListOptions = (query = {}) => {
+  const page = Math.max(1, Number.parseInt(query.page, 10) || 1);
+  const limit = Math.min(MAX_LIMIT, Math.max(1, Number.parseInt(query.limit, 10) || DEFAULT_LIMIT));
+  const sort = SORTS[query.sort] || SORTS.newest;
+  return { page, limit, sort, skip: (page - 1) * limit };
+};
+
+// List products with filters, sorting and pagination.
+// Response: { products, page, limit, total, totalPages, hasMore }
 const getAllProducts = asyncHandler(async (req, res) => {
   const filter = buildProductFilter(req.query);
-  const products = await Product.find(filter)
-    .populate('seller', 'name email phone')
-    .sort({ createdAt: -1 });
-  res.status(200).json({ success: true, products: products.map(normalizeProduct) });
+  const { page, limit, sort, skip } = parseListOptions(req.query);
+
+  const [products, total] = await Promise.all([
+    Product.find(filter)
+      .populate('seller', 'name')
+      .sort(sort)
+      .skip(skip)
+      .limit(limit),
+    Product.countDocuments(filter),
+  ]);
+
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  res.status(200).json({
+    success: true,
+    products: products.map(normalizeProduct),
+    page,
+    limit,
+    total,
+    totalPages,
+    hasMore: page < totalPages,
+  });
 });
 
 // Fetch single product by ID

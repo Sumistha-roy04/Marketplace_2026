@@ -1,16 +1,14 @@
 import { Search } from "lucide-react";
 // CategoryPage view
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { productAPI } from "../../services/api";
 import ProductCard from "../../components/ProductCard";
 import Header from "../../components/Header";
-import { CATEGORY_PAGE_SORT_OPTIONS } from "../../constants/filters.js";
-
-function parsePrice(str) {
-  // Normalize mixed currency strings into sortable numeric values.
-  return Number(String(str).replace(/[^0-9.]/g, "")) || 0;
-}
+import InfiniteScroll from "../../components/InfiniteScroll.jsx";
+import ProductGridSkeleton from "../../components/ProductGridSkeleton.jsx";
+import { useProductFeed } from "../../hooks/useProductFeed.js";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue.js";
+import { CATEGORY_PAGE_SORT_OPTIONS, CONDITION_OPTIONS } from "../../constants/filters.js";
 
 function CategoryPage() {
   const { categoryName, subCategory } = useParams();
@@ -25,58 +23,20 @@ function CategoryPage() {
   const decodedCategory = decodeURIComponent(categoryName || "");
   const decodedSubCategory = subCategory ? decodeURIComponent(subCategory) : null;
 
-  const [products, setProducts] = useState([]);
+  const debouncedMin = useDebouncedValue(minPrice);
+  const debouncedMax = useDebouncedValue(maxPrice);
 
-  useEffect(() => {
-    let isMounted = true;
-    productAPI.getAllProducts()
-      .then((res) => {
-        if (isMounted) setProducts(res.data?.products || []);
-      })
-      .catch((err) => {
-        console.warn("Failed to fetch products:", err);
-        if (isMounted) setProducts([]); // Fallback to empty if API fails
-      });
-    return () => { isMounted = false; };
-  }, []);
+  // Filtering, sorting and paging all happen on the server
+  const filters = useMemo(() => {
+    const f = { sort: sortBy };
+    if (decodedCategory.toLowerCase() !== "all ads") f.category = decodedCategory;
+    if (debouncedMin !== "") f.minPrice = debouncedMin;
+    if (debouncedMax !== "") f.maxPrice = debouncedMax;
+    if (condition) f.condition = condition;
+    return f;
+  }, [decodedCategory, sortBy, debouncedMin, debouncedMax, condition]);
 
-  const filteredAds = useMemo(() => {
-    // Apply filters in stages to keep each branch easy to reason about.
-    let ads = products;
-
-    if (decodedCategory.toLowerCase() !== "all ads") {
-      ads = ads.filter(
-        (ad) => ad.category?.toLowerCase() === decodedCategory.toLowerCase()
-      );
-    }
-
-    if (decodedSubCategory) {
-      const subcatFiltered = ads.filter(
-        (ad) => ad.subCategory?.toLowerCase() === decodedSubCategory.toLowerCase()
-      );
-      // Only tighten by subcategory when matching data exists.
-      if (subcatFiltered.length > 0) ads = subcatFiltered;
-    }
-
-    if (minPrice !== "") ads = ads.filter((ad) => parsePrice(ad.price) >= Number(minPrice));
-    if (maxPrice !== "") ads = ads.filter((ad) => parsePrice(ad.price) <= Number(maxPrice));
-
-    if (condition !== "") {
-      ads = ads.filter(
-        (ad) => ad.condition?.toLowerCase() === condition.toLowerCase()
-      );
-    }
-
-    if (sortBy === "price_asc") {
-      ads = [...ads].sort((a, b) => parsePrice(a.price) - parsePrice(b.price));
-    } else if (sortBy === "price_desc") {
-      ads = [...ads].sort((a, b) => parsePrice(b.price) - parsePrice(a.price));
-    } else {
-      ads = [...ads].reverse();
-    }
-
-    return ads;
-  }, [products, decodedCategory, decodedSubCategory, sortBy, minPrice, maxPrice, condition]);
+  const { products, total, hasMore, loading, error, loadMore, retry } = useProductFeed(filters);
 
   const clearFilters = () => {
     setSortBy("newest");
@@ -114,7 +74,7 @@ function CategoryPage() {
               {decodedCategory} &rsaquo; {decodedSubCategory}
             </p>
           )}
-          <p className="text-sm text-gray-400 mt-1">{filteredAds.length} ads found</p>
+          <p className="text-sm text-gray-400 mt-1">{loading && products.length === 0 ? "Loading…" : `${total} ads found`}</p>
         </div>
 
         <div className="flex flex-col md:flex-row gap-6">
@@ -161,7 +121,7 @@ function CategoryPage() {
                 <hr className="border-gray-100" />
 
                 <div>
-                  <p className="text-xs font-medium text-gray-500 mb-2">Price range</p>
+                  <p className="text-xs font-medium text-gray-500 mb-2">Price range (₹)</p>
                   <div className="flex items-center gap-2">
                     <input
                       type="number"
@@ -186,7 +146,7 @@ function CategoryPage() {
                 <div>
                   <p className="text-xs font-medium text-gray-500 mb-2">Condition</p>
                   <div className="flex flex-wrap gap-2">
-                    {["New", "Used", "Refurbished"].map((c) => (
+                    {CONDITION_OPTIONS.map((c) => (
                       <button
                         key={c}
                         onClick={() => setCondition(condition === c ? "" : c)}
@@ -204,31 +164,34 @@ function CategoryPage() {
 
               </div>
 
-              <div className="px-4 pb-4 pt-1">
-                <button className="w-full bg-teal-700 text-teal-50 rounded-xl py-2.5 text-sm font-medium hover:bg-teal-800 transition">
-                  Apply filters
-                </button>
-              </div>
-
             </div>
           </aside>
 
           <div className="flex-1">
-            {filteredAds.length === 0 ? (
+            {error && products.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-24 text-gray-500">
+                <p className="text-lg font-medium">Couldn't load ads</p>
+                <button onClick={retry} className="mt-3 text-sm font-medium text-teal-700 hover:underline">
+                  Try again
+                </button>
+              </div>
+            ) : loading && products.length === 0 ? (
+              <ProductGridSkeleton count={8} />
+            ) : products.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-24 text-gray-400">
                 <Search size={48} className="mx-auto text-gray-300 mb-4" />
                 <p className="text-lg font-medium">No ads found</p>
                 <p className="text-sm mt-1">Try adjusting your filters</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                {filteredAds.map((ad) => (
-                  <ProductCard
-                    key={ad.id}
-                    product={ad}
-                  />
-                ))}
-              </div>
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                  {products.map((ad) => (
+                    <ProductCard key={ad.id} product={ad} />
+                  ))}
+                </div>
+                <InfiniteScroll hasMore={hasMore} loading={loading} onLoadMore={loadMore} />
+              </>
             )}
           </div>
 
