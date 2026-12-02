@@ -16,7 +16,10 @@ connectDB()
     if (process.env.SEED_DEMO_DATA === 'true') {
       const before = process.env.SEED_DELETE_BEFORE ? new Date(process.env.SEED_DELETE_BEFORE) : null;
       if (before && Number.isNaN(before.getTime())) throw new Error('SEED_DELETE_BEFORE is not a valid date');
-      await seedDemoData({ deleteBefore: before });
+      // A seeding problem should never take the API down
+      await seedDemoData({ deleteBefore: before }).catch((err) =>
+        console.error('[Seed] Failed:', err.message)
+      );
     }
 
     app.on('error', (err) => {

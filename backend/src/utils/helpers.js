@@ -13,7 +13,7 @@ export const sendError = (res, message = 'Error', statusCode = 500, error = null
 };
 
 // Email validation regex
-const EMAIL_REGEX = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
 export const validateEmail = (email) => EMAIL_REGEX.test(email);
 
 // Phone validation - minimum 10 digits
