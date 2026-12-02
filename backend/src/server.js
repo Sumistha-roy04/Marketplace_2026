@@ -1,6 +1,8 @@
 // Load .env before anything else reads process.env
 import 'dotenv/config';
-import app from './app.js';
+import http from 'node:http';
+import app, { allowedOrigins } from './app.js';
+import { initSocket } from './realtime/socket.js';
 import connectDB from './index/db.js';
 import { seedDemoData } from './seed/seed.js';
 import User from './models/User.js';
@@ -36,7 +38,11 @@ connectDB()
       console.error('[Server] Critical runtime error:', err);
     });
 
-    app.listen(PORT, () => {
+    // One HTTP server for both the REST API and Socket.IO (live chat)
+    const server = http.createServer(app);
+    initSocket(server, allowedOrigins);
+
+    server.listen(PORT, () => {
       console.log(`[Server] App is running at the port: ${PORT}`);
       console.log(`[Server] Environment: ${NODE_ENV}`);
     });
