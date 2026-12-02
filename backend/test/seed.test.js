@@ -5,7 +5,7 @@ import User from '../src/models/User.js';
 import Product from '../src/models/Product.js';
 import Review from '../src/models/Review.js';
 import { demoProducts } from '../src/seed/demoProducts.js';
-import { seedDemoData } from '../src/seed/seed.js';
+import { seedDemoData, DEMO_SELLER_EMAIL } from '../src/seed/seed.js';
 
 afterEach(() => mock.restoreAll());
 
@@ -16,6 +16,18 @@ test('every demo product passes the Product schema validation', () => {
     const err = new Product({ ...data, seller: SELLER_ID }).validateSync();
     assert.equal(err, undefined, `${data.title}: ${err?.message}`);
   }
+});
+
+test('the demo seller passes the User schema validation', () => {
+  const err = new User({ name: 'Marketplace Demo', email: DEMO_SELLER_EMAIL, password: 'x'.repeat(64) }).validateSync();
+  assert.equal(err, undefined, err?.message);
+});
+
+test('emails with long top-level domains are accepted', () => {
+  for (const email of ['a@b.co', 'sumi@kiit.ac.in', 'dev@startup.tech', 'me@mail.info']) {
+    assert.equal(new User({ name: 'A', email, password: 'secret1' }).validateSync(), undefined, email);
+  }
+  assert.ok(new User({ name: 'A', email: 'not-an-email', password: 'secret1' }).validateSync());
 });
 
 test('demo products have unique titles and an image each', () => {

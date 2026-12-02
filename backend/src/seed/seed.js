@@ -4,7 +4,7 @@ import Product from '../models/Product.js';
 import Review from '../models/Review.js';
 import { demoProducts } from './demoProducts.js';
 
-export const DEMO_SELLER_EMAIL = 'demo.seller@marketplace.demo';
+export const DEMO_SELLER_EMAIL = 'demo.seller@example.com';
 
 // Create (or reuse) the demo seller and insert any demo products that are missing.
 // Options:
