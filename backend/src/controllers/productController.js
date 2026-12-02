@@ -138,8 +138,9 @@ export const buildProductFilter = (query = {}) => {
     if (maxPrice !== undefined) filter.price.$lte = maxPrice;
   }
 
-  // Partial, case-insensitive match so "iph" finds "iPhone".
-  // `keywords` (comma separated, from smart search) matches listings containing ANY of the words.
+  // Typed search: partial, case-insensitive match so "iph" finds "iPhone".
+  // `keywords` (comma separated, from smart search) matches listings containing ANY of the
+  // words as whole words, so "bike" doesn't pull in "biker jacket" or "cycle" in "battery cycles".
   const term = String(search || '').trim().slice(0, 100);
   const keywords = String(query.keywords || '')
     .split(',')
@@ -148,7 +149,8 @@ export const buildProductFilter = (query = {}) => {
     .slice(0, 5);
   const words = keywords.length ? keywords : term ? [term] : [];
   if (words.length) {
-    const re = new RegExp(words.map(escapeRegex).join('|'), 'i');
+    const alternatives = words.map(escapeRegex).join('|');
+    const re = keywords.length ? new RegExp(`\\b(?:${alternatives})\\b`, 'i') : new RegExp(alternatives, 'i');
     filter.$or = [{ title: re }, { description: re }, { tags: re }, { location: re }, { category: re }];
   }
   return filter;

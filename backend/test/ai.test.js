@@ -116,8 +116,19 @@ describe('keywords filter', () => {
     assert.ok(!re.test('Sofa set'));
   });
 
+  test('matches whole words only', () => {
+    const re = buildProductFilter({ keywords: 'bike,cycle' }).$or[0].title;
+    assert.ok(!re.test('Leather biker jacket'));
+    assert.ok(!re.test('62 battery cycles'));
+    assert.ok(re.test('Road bike, aluminium frame'));
+  });
+
+  test('typed search still matches part of a word', () => {
+    assert.ok(buildProductFilter({ search: 'iph' }).$or[0].title.test('iPhone 11 Pro'));
+  });
+
   test('escapes regex characters and caps the list', () => {
     const f = buildProductFilter({ keywords: '.*(,a,b,c,d,e,f' });
-    assert.equal(f.$or[0].title.source, '\\.\\*\\(|a|b|c|d');
+    assert.equal(f.$or[0].title.source, '\\b(?:\\.\\*\\(|a|b|c|d)\\b');
   });
 });
