@@ -335,7 +335,7 @@ The live demo runs on [Render](https://render.com).
 
 ## 👥 Team
 
-Built as a team project at KIIT:
+Built as a team project:
 
 - [Sumistha Roy](https://github.com/Sumistha-roy04)
 - [DASH-317](https://github.com/DASH-317)
