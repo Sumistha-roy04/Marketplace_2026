@@ -4,7 +4,7 @@ import Header from "../../components/Header.jsx";
 export default function PrivacyPolicy() {
   // Render component UI
   return (
-    <div className="bg-gray-50 min-h-screen">
+    <div className="bg-slate-50 min-h-screen">
       <Header activePage="privacy" />
 
       <div className="py-14 px-4">
@@ -12,23 +12,23 @@ export default function PrivacyPolicy() {
 
         <div className="mb-10">
           <h1 className="text-3xl font-bold mb-2">Privacy Policy</h1>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-slate-500">
             Last updated: July 2024
           </p>
         </div>
 
-        <p className="text-sm text-gray-700 mb-10">
+        <p className="text-sm text-slate-700 mb-10">
           At <strong>Marketly</strong>, we respect your privacy and are committed
           to protecting your personal data. This Privacy Policy explains how we
           collect, use, and safeguard your information when you use our
           platform.
         </p>
 
-        <div className="space-y-10 text-sm text-gray-700 leading-relaxed">
+        <div className="space-y-10 text-sm text-slate-700 leading-relaxed">
 
           <section>
             <h2 className="flex items-center gap-2 text-lg font-semibold mb-3">
-              <span className="text-teal-600">1.</span>
+              <span className="text-brand-600">1.</span>
               Information We Collect
             </h2>
 
@@ -42,33 +42,33 @@ export default function PrivacyPolicy() {
 
           <section>
             <h2 className="flex items-center gap-2 text-lg font-semibold mb-3">
-              <span className="text-teal-600">②</span>
+              <span className="text-brand-600">②</span>
               How We Use Information
             </h2>
 
             <div className="grid md:grid-cols-2 gap-4">
-              <div className="bg-[#e9faf7] p-4 rounded-lg">
+              <div className="bg-brand-50 p-4 rounded-lg">
                 <h4 className="font-medium mb-1">Service Operation</h4>
                 <p>
                   To operate, maintain, and improve our marketplace services.
                 </p>
               </div>
 
-              <div className="bg-[#e9faf7] p-4 rounded-lg">
+              <div className="bg-brand-50 p-4 rounded-lg">
                 <h4 className="font-medium mb-1">Communication</h4>
                 <p>
                   To send updates, notifications, and respond to inquiries.
                 </p>
               </div>
 
-              <div className="bg-[#e9faf7] p-4 rounded-lg">
+              <div className="bg-brand-50 p-4 rounded-lg">
                 <h4 className="font-medium mb-1">Fraud Prevention</h4>
                 <p>
                   To detect suspicious activities and prevent misuse.
                 </p>
               </div>
 
-              <div className="bg-[#e9faf7] p-4 rounded-lg">
+              <div className="bg-brand-50 p-4 rounded-lg">
                 <h4 className="font-medium mb-1">Personalization</h4>
                 <p>
                   To personalize recommendations and user experience.
@@ -79,7 +79,7 @@ export default function PrivacyPolicy() {
 
           <section>
             <h2 className="flex items-center gap-2 text-lg font-semibold mb-3">
-              <span className="text-teal-600">③</span>
+              <span className="text-brand-600">③</span>
               Data Sharing & Disclosure
             </h2>
 
@@ -96,7 +96,7 @@ export default function PrivacyPolicy() {
 
           <section>
             <h2 className="flex items-center gap-2 text-lg font-semibold mb-3">
-              <span className="text-teal-600">④</span>
+              <span className="text-brand-600">④</span>
               Your Privacy Rights
             </h2>
 
@@ -125,11 +125,11 @@ export default function PrivacyPolicy() {
 
           <section>
             <h2 className="flex items-center gap-2 text-lg font-semibold mb-3">
-              <span className="text-teal-600">⑤</span>
+              <span className="text-brand-600">⑤</span>
               Data Security Measures
             </h2>
 
-            <div className="bg-gray-900 text-white p-5 rounded-lg">
+            <div className="bg-slate-900 text-white p-5 rounded-lg">
               We implement industry-standard security measures to protect your
               personal data against unauthorized access, loss, or misuse.
             </div>
@@ -137,7 +137,7 @@ export default function PrivacyPolicy() {
 
           <section>
             <h2 className="flex items-center gap-2 text-lg font-semibold mb-3">
-              <span className="text-teal-600">⑥</span>
+              <span className="text-brand-600">⑥</span>
               Information Transfers
             </h2>
 
@@ -149,7 +149,7 @@ export default function PrivacyPolicy() {
 
           <section>
             <h2 className="flex items-center gap-2 text-lg font-semibold mb-3">
-              <span className="text-teal-600">⑦</span>
+              <span className="text-brand-600">⑦</span>
               Policy Updates
             </h2>
 
@@ -161,7 +161,7 @@ export default function PrivacyPolicy() {
 
         </div>
 
-        <div className="mt-14 text-xs text-gray-400 text-center">
+        <div className="mt-14 text-xs text-slate-400 text-center">
           © 2024 Marketly. All rights reserved.
         </div>
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { User, FileText, Package, LogOut, MessageSquare, ShoppingCart, ShieldCheck } from "lucide-react";
+import { User, FileText, Package, LogOut, MessageSquare, ShoppingCart, ShieldCheck, Search, LayoutGrid, Plus, Store, Tag } from "lucide-react";
 import CategoriesModal from "./CategoriesModal.jsx";
 import CartModal from "./CartModal.jsx";
 import { useUnreadMessages } from "../hooks/useUnreadMessages.js";
@@ -77,14 +77,14 @@ function Header({
 
   const linkClass = (page) =>
     page === activePage
-      ? "text-teal-600 font-semibold"
-      : "text-black hover:text-teal-600";
+      ? "rounded-lg bg-brand-50 px-3 py-1.5 text-brand-700 font-semibold"
+      : "rounded-lg px-3 py-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition";
 
   // Render component UI
   return (
     <>
       {/* Top utility bar */}
-      <div className="hidden md:flex justify-end px-6 py-2 bg-gray-100 text-[0.8rem] font-medium text-gray-500">
+      <div className="hidden md:flex justify-end px-6 py-2 bg-slate-900 text-[0.78rem] font-medium text-slate-300">
         <div className="flex items-center gap-5">
 
           {/* Language selector */}
@@ -95,12 +95,12 @@ function Header({
                 setShowCurrencyMenu(false);
                 setShowLanguageMenu((v) => !v);
               }}
-              className="flex items-center gap-1 transition hover:text-teal-600"
+              className="flex items-center gap-1 transition hover:text-white"
             >
               {language} <span className="text-[0.65rem]">▾</span>
             </button>
             {showLanguageMenu && (
-              <div className="absolute right-0 top-full z-20 mt-2 w-36 rounded-2xl border border-gray-200 bg-white p-2 shadow-lg">
+              <div className="absolute right-0 top-full z-20 mt-2 w-36 rounded-2xl border border-slate-200 bg-white p-2 shadow-lg">
                 {["English", "Hindi", "Spanish"].map((item) => (
                   <button
                     key={item}
@@ -109,7 +109,7 @@ function Header({
                       setLanguage(item);
                       setShowLanguageMenu(false);
                     }}
-                    className="block w-full rounded-xl px-3 py-2 text-left text-[0.85rem] text-gray-700 transition hover:bg-teal-50 hover:text-teal-700"
+                    className="block w-full rounded-xl px-3 py-2 text-left text-[0.85rem] text-slate-700 transition hover:bg-brand-50 hover:text-brand-700"
                   >
                     {item}
                   </button>
@@ -126,12 +126,12 @@ function Header({
                 setShowLanguageMenu(false);
                 setShowCurrencyMenu((v) => !v);
               }}
-              className="flex items-center gap-1 transition hover:text-teal-600"
+              className="flex items-center gap-1 transition hover:text-white"
             >
               {currency} <span className="text-[0.65rem]">▾</span>
             </button>
             {showCurrencyMenu && (
-              <div className="absolute right-0 top-full z-20 mt-2 w-28 rounded-2xl border border-gray-200 bg-white p-2 shadow-lg">
+              <div className="absolute right-0 top-full z-20 mt-2 w-28 rounded-2xl border border-slate-200 bg-white p-2 shadow-lg">
                 {["INR", "USD", "EUR"].map((item) => (
                   <button
                     key={item}
@@ -140,7 +140,7 @@ function Header({
                       setSelectedCurrency(item);
                       setShowCurrencyMenu(false);
                     }}
-                    className="block w-full rounded-xl px-3 py-2 text-left text-[0.85rem] text-gray-700 transition hover:bg-teal-50 hover:text-teal-700"
+                    className="block w-full rounded-xl px-3 py-2 text-left text-[0.85rem] text-slate-700 transition hover:bg-brand-50 hover:text-brand-700"
                   >
                     {item}
                   </button>
@@ -149,55 +149,57 @@ function Header({
             )}
           </div>
 
-          <Link to="/order-status">Order Status</Link>
+          <Link to="/order-status" className="transition hover:text-white">Order Status</Link>
         </div>
       </div>
 
       {/* Main header row */}
-      <div className="flex flex-wrap items-center justify-between gap-y-4 gap-x-2 border-b bg-white px-4 md:px-6 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-y-4 gap-x-2 border-b border-slate-200 bg-white px-4 md:px-6 py-3.5">
         <div className="flex items-center gap-4">
-          <Link to="/">
-            <h1 className="text-[1.5rem] md:text-[1.7rem] font-extrabold tracking-[-0.03em] text-teal-500">
-              Marketplace
+          <Link to="/" className="flex items-center gap-2">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-sm shadow-brand-600/30">
+              <Store size={19} strokeWidth={2.4} />
+            </span>
+            <h1 className="text-[1.2rem] sm:text-[1.35rem] md:text-[1.5rem] font-extrabold tracking-[-0.03em] text-slate-900">
+              Market<span className="text-brand-600">place</span>
             </h1>
           </Link>
 
           <button
             type="button"
             onClick={() => setShowCategories(true)}
-            className="hidden sm:block rounded-full border bg-white px-5 py-2 text-[0.9rem] font-semibold tracking-[0.04em] shadow transition hover:shadow-md"
+            className="hidden sm:flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-[0.88rem] font-semibold text-slate-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
           >
-            ☰ CATEGORIES
+            <LayoutGrid size={16} /> Categories
           </button>
         </div>
 
-        <form onSubmit={onSearchSubmit} className="w-full order-last mt-3 md:mt-0 md:order-none md:flex-1">
+        <form onSubmit={onSearchSubmit} className="relative w-full order-last mt-1 md:mt-0 md:order-none md:flex-1 md:max-w-2xl md:mx-4">
+          <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
-            type="text"
-            placeholder="Search..."
+            type="search"
+            aria-label="Search listings"
+            placeholder="Search phones, cars, furniture…"
             value={searchQuery}
             onChange={(e) => onSearchQueryChange?.(e.target.value)}
-            className="w-full rounded-full border bg-gray-50 px-6 py-3 text-[0.95rem] outline-none focus:ring-2 focus:ring-teal-400"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-11 pr-4 text-[0.93rem] outline-none transition placeholder:text-slate-400 focus:border-brand-400 focus:bg-white focus:ring-4 focus:ring-brand-100"
           />
         </form>
 
-        <div className="flex items-center gap-5 text-lg">
+        <div className="flex items-center gap-3 sm:gap-5 text-lg">
           {!user ? (
             <>
-              <Link to="/login" aria-label="Login" className="text-gray-700 hover:text-teal-600 transition">
-                <User size={24} />
-              </Link>
               <Link
                 to="/login"
-                className="rounded-full border border-teal-600 px-4 py-1.5 text-[0.82rem] font-semibold text-teal-600 transition-colors hover:bg-teal-600 hover:text-white"
+                className="hidden sm:inline-block rounded-lg px-3 py-1.5 text-[0.85rem] font-semibold text-slate-700 transition-colors hover:bg-slate-100"
               >
-                Login
+                Log in
               </Link>
               <Link
                 to="/register"
-                className="rounded-full border border-teal-600 px-4 py-1.5 text-[0.82rem] font-semibold text-teal-600 transition-colors hover:bg-teal-600 hover:text-white"
+                className="rounded-lg bg-slate-900 px-4 py-1.5 text-[0.85rem] font-semibold text-white transition-colors hover:bg-slate-700"
               >
-                Register
+                Sign up
               </Link>
             </>
           ) : (
@@ -205,38 +207,38 @@ function Header({
               <button
                 type="button"
                 onClick={() => setShowAccountMenu(!showAccountMenu)}
-                className="flex items-center justify-center w-10 h-10 rounded-full bg-teal-600 text-white font-bold text-lg transition hover:bg-teal-700"
+                className="flex items-center justify-center w-10 h-10 rounded-full bg-brand-600 text-white font-bold text-lg transition hover:bg-brand-700"
                 title={user.name}
               >
                 {getInitial()}
               </button>
 
               {showAccountMenu && (
-                <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-gray-200 bg-white shadow-xl">
-                  <div className="px-4 py-5 border-b bg-gradient-to-r from-teal-50 to-teal-100">
+                <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-slate-200 bg-white shadow-xl">
+                  <div className="px-4 py-5 border-b bg-gradient-to-r from-brand-50 to-brand-100">
                     <div className="flex items-center gap-3">
-                      <div className="flex-shrink-0 w-12 h-12 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-lg">
+                      <div className="flex-shrink-0 w-12 h-12 rounded-full bg-brand-600 text-white flex items-center justify-center font-bold text-lg">
                         {getInitial()}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-gray-900 truncate">{user.name}</p>
-                        <p className="text-xs text-gray-600 truncate">{user.email}</p>
+                        <p className="text-sm font-semibold text-slate-900 truncate">{user.name}</p>
+                        <p className="text-xs text-slate-600 truncate">{user.email}</p>
                       </div>
                     </div>
                   </div>
                   <div className="px-2 py-2">
-                    <Link to="/account" onClick={() => setShowAccountMenu(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 rounded-lg transition">
+                    <Link to="/account" onClick={() => setShowAccountMenu(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 rounded-lg transition">
                       <User size={18} /><span>My Account</span>
                     </Link>
-                    <Link to="/my-ads" onClick={() => setShowAccountMenu(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 rounded-lg transition">
+                    <Link to="/my-ads" onClick={() => setShowAccountMenu(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 rounded-lg transition">
                       <FileText size={18} /><span>Seller dashboard</span>
                     </Link>
                     {user.role === "admin" && (
-                      <Link to="/admin" onClick={() => setShowAccountMenu(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 rounded-lg transition">
+                      <Link to="/admin" onClick={() => setShowAccountMenu(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 rounded-lg transition">
                         <ShieldCheck size={18} /><span>Admin panel</span>
                       </Link>
                     )}
-                    <Link to="/order-status" onClick={() => setShowAccountMenu(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 rounded-lg transition">
+                    <Link to="/order-status" onClick={() => setShowAccountMenu(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 rounded-lg transition">
                       <Package size={18} /><span>Orders</span>
                     </Link>
                     <div className="my-2 border-t" />
@@ -257,7 +259,7 @@ function Header({
             type="button"
             onClick={() => navigate(user ? "/messages" : "/login")}
             aria-label={unreadMessages ? `Messages, ${unreadMessages} unread` : "Messages"}
-            className="relative text-gray-700 hover:text-teal-600 transition"
+            className="relative text-slate-700 hover:text-brand-600 transition"
           >
             <MessageSquare size={22} />
             {unreadMessages > 0 && (
@@ -266,43 +268,43 @@ function Header({
               </span>
             )}
           </button>
-          <button type="button" onClick={() => setShowCart(true)} aria-label="Open cart" className="text-gray-700 hover:text-teal-600 transition">
+          <button type="button" onClick={() => setShowCart(true)} aria-label="Open cart" className="text-slate-700 hover:text-brand-600 transition">
             <ShoppingCart size={22} />
           </button>
         </div>
       </div>
 
       {/* Nav bar */}
-      <div className="flex items-center justify-between border-b bg-white px-4 md:px-6 py-3 overflow-x-auto whitespace-nowrap scrollbar-hide">
-        <div className="flex gap-4 text-[0.98rem] font-medium min-w-max mr-4">
+      <div className="flex items-center justify-between border-b border-slate-200 bg-white px-4 md:px-6 py-2 overflow-x-auto whitespace-nowrap scrollbar-hide">
+        <div className="flex gap-1 text-[0.92rem] font-medium min-w-max mr-4">
           <Link to="/" className={linkClass("home")}>Home</Link>
           <Link to="/about" className={linkClass("about")}>About</Link>
           <Link to="/blog" className={linkClass("blog")}>Blog</Link>
           <Link to="/contact" className={linkClass("contact")}>Contact</Link>
         </div>
 
-        <div className="flex items-center gap-4 text-[0.9rem] font-semibold min-w-max">
+        <div className="flex items-center gap-3 text-[0.88rem] font-semibold min-w-max">
 
           {/* Post Ad now navigates directly — no prop needed */}
           <Link
             to="/post-ad"
-            className="rounded-full bg-teal-600 px-6 py-2 text-white transition hover:scale-[1.02]"
+            className="flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-white shadow-sm shadow-brand-600/30 transition hover:bg-brand-700"
           >
-            + Post Ad
+            <Plus size={16} strokeWidth={2.6} /> Post Ad
           </Link>
 
-          <Link to="/best-deals" className="rounded-full bg-teal-500 px-4 py-2 text-white transition hover:bg-teal-600">
-            Best Deals
+          <Link to="/best-deals" className="flex items-center gap-1.5 rounded-lg bg-amber-50 px-4 py-2 text-amber-700 ring-1 ring-amber-200 transition hover:bg-amber-100">
+            <Tag size={15} /> Best Deals
           </Link>
 
           {showDarkModeToggle && (
             <button
               type="button"
               onClick={onToggleDarkMode}
-              className="flex items-center gap-2 rounded-full border border-gray-300 bg-white px-3 py-1.5 text-[0.8rem] font-medium text-gray-700 transition hover:border-teal-500 hover:text-teal-600"
+              className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[0.8rem] font-medium text-slate-700 transition hover:border-brand-500 hover:text-brand-600"
             >
               <span>Dark Mode</span>
-              <span className={`relative h-4 w-8 rounded-full transition ${darkMode ? "bg-teal-500" : "bg-gray-300"}`}>
+              <span className={`relative h-4 w-8 rounded-full transition ${darkMode ? "bg-brand-500" : "bg-slate-300"}`}>
                 <span className={`absolute top-0.5 h-3 w-3 rounded-full bg-white transition-all ${darkMode ? "left-4.5" : "left-0.5"}`} />
               </span>
             </button>

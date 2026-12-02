@@ -115,7 +115,7 @@ function ReviewComponent({ productId, onReviewAdded }) {
             className={`${sizeClass} ${
               i <= rating
                 ? "fill-yellow-400 text-yellow-400"
-                : "text-gray-300"
+                : "text-slate-300"
             }`}
           />
         ))}
@@ -131,7 +131,7 @@ function ReviewComponent({ productId, onReviewAdded }) {
   return (
     <div
       className={`mt-6 pt-6 border-t ${
-        darkMode ? "border-slate-700" : "border-gray-200"
+        darkMode ? "border-slate-700" : "border-slate-200"
       }`}
     >
       {/* HEADER */}
@@ -139,7 +139,7 @@ function ReviewComponent({ productId, onReviewAdded }) {
         <div>
           <h3
             className={`text-xl font-semibold mb-2 ${
-              darkMode ? "text-slate-100" : "text-gray-900"
+              darkMode ? "text-slate-100" : "text-slate-900"
             }`}
           >
             Reviews ({reviews.length})
@@ -149,7 +149,7 @@ function ReviewComponent({ productId, onReviewAdded }) {
               {renderStars(Math.round(averageRating), "lg")}
               <span
                 className={`text-sm font-medium ${
-                  darkMode ? "text-slate-300" : "text-gray-600"
+                  darkMode ? "text-slate-300" : "text-slate-600"
                 }`}
               >
                 {averageRating} out of 5
@@ -168,7 +168,7 @@ function ReviewComponent({ productId, onReviewAdded }) {
             setEditingId(null);
             setFormData({ rating: 5, title: "", comment: "" });
           }}
-          className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700 transition"
+          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 transition"
         >
           {showForm ? "Cancel" : "Write Review"}
         </button>
@@ -186,13 +186,13 @@ function ReviewComponent({ productId, onReviewAdded }) {
         <form
           onSubmit={handleSubmit}
           className={`mb-6 rounded-lg p-4 ${
-            darkMode ? "bg-slate-800" : "bg-gray-100"
+            darkMode ? "bg-slate-800" : "bg-slate-100"
           }`}
         >
           <div className="mb-4">
             <label
               className={`block text-sm font-medium mb-2 ${
-                darkMode ? "text-slate-200" : "text-gray-700"
+                darkMode ? "text-slate-200" : "text-slate-700"
               }`}
             >
               Rating
@@ -211,7 +211,7 @@ function ReviewComponent({ productId, onReviewAdded }) {
                     className={`w-8 h-8 cursor-pointer transition ${
                       i <= formData.rating
                         ? "fill-yellow-400 text-yellow-400"
-                        : "text-gray-300"
+                        : "text-slate-300"
                     }`}
                   />
                 </button>
@@ -222,7 +222,7 @@ function ReviewComponent({ productId, onReviewAdded }) {
           <div className="mb-4">
             <label
               className={`block text-sm font-medium mb-2 ${
-                darkMode ? "text-slate-200" : "text-gray-700"
+                darkMode ? "text-slate-200" : "text-slate-700"
               }`}
             >
               Title
@@ -237,8 +237,8 @@ function ReviewComponent({ productId, onReviewAdded }) {
               className={`w-full rounded-lg px-3 py-2 text-sm border ${
                 darkMode
                   ? "bg-slate-700 border-slate-600 text-slate-100"
-                  : "bg-white border-gray-300 text-gray-900"
-              } focus:outline-none focus:ring-2 focus:ring-teal-500`}
+                  : "bg-white border-slate-300 text-slate-900"
+              } focus:outline-none focus:ring-2 focus:ring-brand-500`}
               required
             />
           </div>
@@ -246,7 +246,7 @@ function ReviewComponent({ productId, onReviewAdded }) {
           <div className="mb-4">
             <label
               className={`block text-sm font-medium mb-2 ${
-                darkMode ? "text-slate-200" : "text-gray-700"
+                darkMode ? "text-slate-200" : "text-slate-700"
               }`}
             >
               Comment
@@ -260,8 +260,8 @@ function ReviewComponent({ productId, onReviewAdded }) {
               className={`w-full rounded-lg px-3 py-2 text-sm border ${
                 darkMode
                   ? "bg-slate-700 border-slate-600 text-slate-100"
-                  : "bg-white border-gray-300 text-gray-900"
-              } focus:outline-none focus:ring-2 focus:ring-teal-500`}
+                  : "bg-white border-slate-300 text-slate-900"
+              } focus:outline-none focus:ring-2 focus:ring-brand-500`}
               rows="3"
               required
             />
@@ -270,7 +270,7 @@ function ReviewComponent({ productId, onReviewAdded }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-teal-600 px-4 py-2 font-semibold text-white hover:bg-teal-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full rounded-lg bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? "Submitting..." : editingId ? "Update Review" : "Submit Review"}
           </button>
@@ -281,7 +281,7 @@ function ReviewComponent({ productId, onReviewAdded }) {
       {loading && !showForm && (
         <div
           className={`text-center py-4 text-sm ${
-            darkMode ? "text-slate-400" : "text-gray-500"
+            darkMode ? "text-slate-400" : "text-slate-500"
           }`}
         >
           Loading reviews...
@@ -293,7 +293,7 @@ function ReviewComponent({ productId, onReviewAdded }) {
         {reviews.length === 0 && !showForm && !loading ? (
           <p
             className={`text-center py-4 text-sm ${
-              darkMode ? "text-slate-400" : "text-gray-500"
+              darkMode ? "text-slate-400" : "text-slate-500"
             }`}
           >
             No reviews yet. Be the first to review!
@@ -303,7 +303,7 @@ function ReviewComponent({ productId, onReviewAdded }) {
             <div
               key={review._id}
               className={`rounded-lg p-4 ${
-                darkMode ? "bg-slate-800" : "bg-gray-50"
+                darkMode ? "bg-slate-800" : "bg-slate-50"
               }`}
             >
               <div className="flex items-start justify-between mb-2">
@@ -312,7 +312,7 @@ function ReviewComponent({ productId, onReviewAdded }) {
                     {renderStars(review.rating)}
                     <span
                       className={`text-sm font-medium ${
-                        darkMode ? "text-slate-200" : "text-gray-700"
+                        darkMode ? "text-slate-200" : "text-slate-700"
                       }`}
                     >
                       {review.rating}.0
@@ -320,14 +320,14 @@ function ReviewComponent({ productId, onReviewAdded }) {
                   </div>
                   <h4
                     className={`font-semibold ${
-                      darkMode ? "text-slate-100" : "text-gray-900"
+                      darkMode ? "text-slate-100" : "text-slate-900"
                     }`}
                   >
                     {review.title}
                   </h4>
                   <p
                     className={`text-xs ${
-                      darkMode ? "text-slate-400" : "text-gray-500"
+                      darkMode ? "text-slate-400" : "text-slate-500"
                     }`}
                   >
                     by {review.user?.name || "Anonymous"} •{" "}
@@ -343,18 +343,18 @@ function ReviewComponent({ productId, onReviewAdded }) {
                       className={`p-1 rounded transition ${
                         darkMode
                           ? "hover:bg-slate-700"
-                          : "hover:bg-gray-200"
+                          : "hover:bg-slate-200"
                       }`}
                       title="Edit review"
                     >
-                      <Edit2 className="w-4 h-4 text-teal-600" />
+                      <Edit2 className="w-4 h-4 text-brand-600" />
                     </button>
                     <button
                       onClick={() => handleDelete(review._id)}
                       className={`p-1 rounded transition ${
                         darkMode
                           ? "hover:bg-slate-700"
-                          : "hover:bg-gray-200"
+                          : "hover:bg-slate-200"
                       }`}
                       title="Delete review"
                     >
@@ -366,7 +366,7 @@ function ReviewComponent({ productId, onReviewAdded }) {
 
               <p
                 className={`text-sm leading-relaxed ${
-                  darkMode ? "text-slate-300" : "text-gray-700"
+                  darkMode ? "text-slate-300" : "text-slate-700"
                 }`}
               >
                 {review.comment}

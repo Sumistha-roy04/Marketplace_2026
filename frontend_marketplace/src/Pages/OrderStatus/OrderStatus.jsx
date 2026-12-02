@@ -197,46 +197,46 @@ function OverviewPanel({ orders, wishlistItems }) {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-[2rem] font-bold tracking-[-0.03em] text-gray-900">Overview</h1>
-        <p className="mt-1 text-sm text-gray-500">A concise summary of your order history.</p>
+        <h1 className="text-[2rem] font-bold tracking-[-0.03em] text-slate-900">Overview</h1>
+        <p className="mt-1 text-sm text-slate-500">A concise summary of your order history.</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         {[
-          { label: "Orders", value: orders.length, color: "text-teal-600" },
+          { label: "Orders", value: orders.length, color: "text-brand-600" },
           { label: "Wishlist Items", value: wishlistItems.length, color: "text-purple-600" },
           { label: "Tracking Updates", value: orders.filter((order) => Boolean(order.trackingNumber)).length, color: "text-blue-600" },
         ].map((stat) => (
-          <article key={stat.label} className="rounded-[20px] border border-gray-200 bg-white p-5 shadow-sm">
-            <p className="text-[0.78rem] font-bold uppercase tracking-[0.2em] text-gray-400">{stat.label}</p>
+          <article key={stat.label} className="rounded-[20px] border border-slate-200 bg-white p-5 shadow-sm">
+            <p className="text-[0.78rem] font-bold uppercase tracking-[0.2em] text-slate-400">{stat.label}</p>
             <p className={`mt-2 text-4xl font-bold ${stat.color}`}>{stat.value}</p>
           </article>
         ))}
       </div>
 
-      <article className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
-        <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Latest Order Summary</p>
+      <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-slate-400">Latest Order Summary</p>
         {latestOrder ? (
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
-              <p className="text-xs uppercase tracking-[0.2em] text-gray-400">Order</p>
-              <p className="mt-1 font-semibold text-gray-900">{latestOrder.orderNumber || latestOrder._id}</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Order</p>
+              <p className="mt-1 font-semibold text-slate-900">{latestOrder.orderNumber || latestOrder._id}</p>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-[0.2em] text-gray-400">Status</p>
-              <p className="mt-1 font-semibold capitalize text-gray-900">{latestOrder.orderStatus || "pending"}</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Status</p>
+              <p className="mt-1 font-semibold capitalize text-slate-900">{latestOrder.orderStatus || "pending"}</p>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-[0.2em] text-gray-400">Total Paid</p>
-              <p className="mt-1 font-semibold text-gray-900">{formatCurrency(latestOrder.totalAmount || 0, getSelectedCurrency())}</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Total Paid</p>
+              <p className="mt-1 font-semibold text-slate-900">{formatCurrency(latestOrder.totalAmount || 0, getSelectedCurrency())}</p>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-[0.2em] text-gray-400">Items</p>
-              <p className="mt-1 font-semibold text-gray-900">{(latestOrder.items || []).length}</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Items</p>
+              <p className="mt-1 font-semibold text-slate-900">{(latestOrder.items || []).length}</p>
             </div>
           </div>
         ) : (
-          <p className="mt-4 text-sm text-gray-500">No orders available yet.</p>
+          <p className="mt-4 text-sm text-slate-500">No orders available yet.</p>
         )}
       </article>
     </section>
@@ -259,14 +259,14 @@ function RecentOrdersPanel({ currency, orders = [] }) {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-[2rem] font-bold tracking-[-0.03em] text-gray-900">Recent Orders</h1>
-        <p className="mt-1 text-sm text-gray-500">Your confirmed orders appear here.</p>
+        <h1 className="text-[2rem] font-bold tracking-[-0.03em] text-slate-900">Recent Orders</h1>
+        <p className="mt-1 text-sm text-slate-500">Your confirmed orders appear here.</p>
       </div>
 
-      <article className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
-        <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Order History</p>
+      <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-slate-400">Order History</p>
         {orders.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-gray-200 p-8 text-center text-gray-500">
+          <div className="mt-6 rounded-2xl border border-dashed border-slate-200 p-8 text-center text-slate-500">
             No orders found.
           </div>
         ) : (
@@ -275,18 +275,18 @@ function RecentOrdersPanel({ currency, orders = [] }) {
               <button
                 key={order._id}
                 onClick={() => window.dispatchEvent(new CustomEvent("openOrderDetail", { detail: { orderId: order._id } }))}
-                className="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-4 text-left transition hover:border-teal-200 hover:bg-teal-50"
+                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-left transition hover:border-brand-200 hover:bg-brand-50"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-[0.72rem] font-bold uppercase tracking-[0.2em] text-teal-600">{order.orderNumber}</p>
-                    <p className="mt-1 text-sm font-semibold text-gray-900">{(order.items || []).length} item{(order.items || []).length !== 1 ? "s" : ""}</p>
-                    <p className="mt-1 text-xs text-gray-500">{order.createdAt ? new Date(order.createdAt).toLocaleDateString() : "-"}</p>
+                    <p className="text-[0.72rem] font-bold uppercase tracking-[0.2em] text-brand-600">{order.orderNumber}</p>
+                    <p className="mt-1 text-sm font-semibold text-slate-900">{(order.items || []).length} item{(order.items || []).length !== 1 ? "s" : ""}</p>
+                    <p className="mt-1 text-xs text-slate-500">{order.createdAt ? new Date(order.createdAt).toLocaleDateString() : "-"}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-semibold text-gray-900">{formatCurrency(order.totalAmount || 0, currency)}</p>
-                    <p className="text-xs text-gray-500 capitalize">{order.orderStatus}</p>
-                    {order.trackingNumber ? <p className="mt-1 text-xs font-medium text-teal-700">Tracking available</p> : null}
+                    <p className="text-sm font-semibold text-slate-900">{formatCurrency(order.totalAmount || 0, currency)}</p>
+                    <p className="text-xs text-slate-500 capitalize">{order.orderStatus}</p>
+                    {order.trackingNumber ? <p className="mt-1 text-xs font-medium text-brand-700">Tracking available</p> : null}
                   </div>
                 </div>
               </button>
@@ -295,32 +295,32 @@ function RecentOrdersPanel({ currency, orders = [] }) {
         )}
       </article>
 
-      <article className="rounded-3xl border border-gray-200 bg-white shadow-sm">
-        <div className="border-b border-gray-100 px-6 py-4">
-          <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Order Items ({flattenedOrders.length})</p>
+      <article className="rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div className="border-b border-slate-100 px-6 py-4">
+          <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-slate-400">Order Items ({flattenedOrders.length})</p>
         </div>
-        <div className="divide-y divide-gray-100 px-6">
+        <div className="divide-y divide-slate-100 px-6">
           {flattenedOrders.length === 0 ? (
             <div className="py-7 text-center">
-              <p className="text-[0.95rem] font-medium text-gray-700">No order items available.</p>
-              <p className="mt-1 text-sm text-gray-500">Item details will appear once an order is placed.</p>
+              <p className="text-[0.95rem] font-medium text-slate-700">No order items available.</p>
+              <p className="mt-1 text-sm text-slate-500">Item details will appear once an order is placed.</p>
             </div>
           ) : (
             flattenedOrders.map((item, idx) => (
               <div key={`${item._orderId}_${idx}`} className="flex items-start justify-between gap-4 py-5">
                 <div className="flex gap-4">
-                  <div className="h-16 w-16 overflow-hidden rounded-2xl bg-linear-to-br from-teal-200 to-teal-500">
+                  <div className="h-16 w-16 overflow-hidden rounded-2xl bg-linear-to-br from-brand-200 to-brand-500">
                     {item.image && <img src={item.image || item.images?.[0]?.url} alt={getOrderItemName(item, idx)} className="h-full w-full object-cover" />}
                   </div>
                   <div>
-                    <p className="text-[0.72rem] font-bold uppercase tracking-[0.22em] text-teal-600">{item._orderNumber}</p>
-                    <h3 className="mt-1 text-[1.02rem] font-semibold text-gray-900">{getOrderItemName(item, idx)}</h3>
-                    <p className="mt-1 text-[0.76rem] text-gray-400">Qty: {getOrderItemQty(item)}</p>
+                    <p className="text-[0.72rem] font-bold uppercase tracking-[0.22em] text-brand-600">{item._orderNumber}</p>
+                    <h3 className="mt-1 text-[1.02rem] font-semibold text-slate-900">{getOrderItemName(item, idx)}</h3>
+                    <p className="mt-1 text-[0.76rem] text-slate-400">Qty: {getOrderItemQty(item)}</p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-[1.2rem] font-bold tracking-[-0.02em] text-gray-900">{formatCurrency(getOrderItemAmount(item), currency)}</p>
-                  <button onClick={() => window.dispatchEvent(new CustomEvent("openOrderDetail", { detail: { orderId: item._orderId } }))} className="mt-1 text-[0.76rem] font-semibold text-teal-600 hover:text-teal-700">
+                  <p className="text-[1.2rem] font-bold tracking-[-0.02em] text-slate-900">{formatCurrency(getOrderItemAmount(item), currency)}</p>
+                  <button onClick={() => window.dispatchEvent(new CustomEvent("openOrderDetail", { detail: { orderId: item._orderId } }))} className="mt-1 text-[0.76rem] font-semibold text-brand-600 hover:text-brand-700">
                     View details
                   </button>
                 </div>
@@ -337,20 +337,20 @@ function SavedItemsPanel({ wishlistItems, currency }) {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-[2rem] font-bold tracking-[-0.03em] text-gray-900">Wishlist</h1>
-        <p className="mt-1 text-sm text-gray-500">{wishlistItems.length} item{wishlistItems.length !== 1 ? "s" : ""} saved for later.</p>
+        <h1 className="text-[2rem] font-bold tracking-[-0.03em] text-slate-900">Wishlist</h1>
+        <p className="mt-1 text-sm text-slate-500">{wishlistItems.length} item{wishlistItems.length !== 1 ? "s" : ""} saved for later.</p>
       </div>
-      <article className="rounded-3xl border border-gray-200 bg-white shadow-sm">
-        <div className="border-b border-gray-100 px-6 py-4">
-          <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Saved Items ({wishlistItems.length})</p>
+      <article className="rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div className="border-b border-slate-100 px-6 py-4">
+          <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-slate-400">Saved Items ({wishlistItems.length})</p>
         </div>
-        <div className="divide-y divide-gray-100 px-6">
+        <div className="divide-y divide-slate-100 px-6">
           {wishlistItems.length === 0 ? (
             <div className="py-10 text-center">
-              <Package size={48} className="mx-auto text-gray-300" />
-              <p className="mt-3 text-[0.95rem] font-medium text-gray-700">No saved items yet.</p>
-              <p className="mt-1 text-sm text-gray-500">Browse listings and add products you want to revisit later.</p>
-              <Link to="/" className="mt-4 inline-block rounded-xl bg-teal-600 px-5 py-2.5 text-[0.85rem] font-semibold text-white transition hover:bg-teal-700">
+              <Package size={48} className="mx-auto text-slate-300" />
+              <p className="mt-3 text-[0.95rem] font-medium text-slate-700">No saved items yet.</p>
+              <p className="mt-1 text-sm text-slate-500">Browse listings and add products you want to revisit later.</p>
+              <Link to="/" className="mt-4 inline-block rounded-xl bg-brand-600 px-5 py-2.5 text-[0.85rem] font-semibold text-white transition hover:bg-brand-700">
                 Browse Listings
               </Link>
             </div>
@@ -358,15 +358,15 @@ function SavedItemsPanel({ wishlistItems, currency }) {
             wishlistItems.map((item) => (
               <div key={item.id} className="flex items-center justify-between gap-4 py-4">
                 <div className="flex items-center gap-3">
-                  <div className="h-14 w-14 overflow-hidden rounded-xl bg-gray-200">
+                  <div className="h-14 w-14 overflow-hidden rounded-xl bg-slate-200">
                     {item.image && <img src={item.image || item.images?.[0]?.url} alt={item.title} className="h-full w-full object-cover" />}
                   </div>
                   <div>
-                    <p className="text-[0.92rem] font-medium text-gray-900">{item.title}</p>
-                    <p className="text-xs text-gray-500">{formatCurrency(item.price, currency)}</p>
+                    <p className="text-[0.92rem] font-medium text-slate-900">{item.title}</p>
+                    <p className="text-xs text-slate-500">{formatCurrency(item.price, currency)}</p>
                   </div>
                 </div>
-                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-600">Saved</span>
+                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-600">Saved</span>
               </div>
             ))
           )}
@@ -453,17 +453,17 @@ function SettingsPanel() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-[2rem] font-bold tracking-[-0.03em] text-gray-900">Settings</h1>
-        <p className="mt-1 text-sm text-gray-500">Manage how you receive order updates and account alerts.</p>
+        <h1 className="text-[2rem] font-bold tracking-[-0.03em] text-slate-900">Settings</h1>
+        <p className="mt-1 text-sm text-slate-500">Manage how you receive order updates and account alerts.</p>
       </div>
 
-      <article className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
-        <div className="flex items-start justify-between gap-4 border-b border-gray-100 pb-4">
+      <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
           <div>
-            <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Notification Preferences</p>
-            <p className="mt-1 text-sm text-gray-500">These preferences are stored on this device.</p>
+            <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-slate-400">Notification Preferences</p>
+            <p className="mt-1 text-sm text-slate-500">These preferences are stored on this device.</p>
           </div>
-          <span className="rounded-full bg-teal-50 px-3 py-1 text-[0.72rem] font-semibold text-teal-700">
+          <span className="rounded-full bg-brand-50 px-3 py-1 text-[0.72rem] font-semibold text-brand-700">
             {saved ? "Saved" : "Unsaved changes"}
           </span>
         </div>
@@ -491,14 +491,14 @@ function SettingsPanel() {
               desc: "Send a copy of the receipt after an order is placed.",
             },
           ].map(({ key, label, desc }) => (
-            <div key={key} className="flex items-center justify-between rounded-2xl border border-gray-100 bg-gray-50 px-4 py-4">
+            <div key={key} className="flex items-center justify-between rounded-2xl border border-slate-100 bg-slate-50 px-4 py-4">
               <div>
-                <p className="text-[0.9rem] font-semibold text-gray-900">{label}</p>
-                <p className="mt-1 text-[0.78rem] text-gray-500">{desc}</p>
+                <p className="text-[0.9rem] font-semibold text-slate-900">{label}</p>
+                <p className="mt-1 text-[0.78rem] text-slate-500">{desc}</p>
               </div>
               <button
                 onClick={() => toggleSetting(key)}
-                className={`relative h-6 w-11 rounded-full transition-colors duration-200 ${settings[key] ? "bg-teal-500" : "bg-gray-300"}`}
+                className={`relative h-6 w-11 rounded-full transition-colors duration-200 ${settings[key] ? "bg-brand-500" : "bg-slate-300"}`}
                 aria-label={label}
                 type="button"
               >
@@ -514,14 +514,14 @@ function SettingsPanel() {
           <button
             type="button"
             onClick={saveSettings}
-            className="rounded-xl bg-teal-600 px-5 py-2.5 text-[0.88rem] font-semibold text-white transition hover:bg-teal-700"
+            className="rounded-xl bg-brand-600 px-5 py-2.5 text-[0.88rem] font-semibold text-white transition hover:bg-brand-700"
           >
             Save Preferences
           </button>
           <button
             type="button"
             onClick={resetSettings}
-            className="rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-[0.88rem] font-semibold text-gray-600 transition hover:bg-gray-50"
+            className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-[0.88rem] font-semibold text-slate-600 transition hover:bg-slate-50"
           >
             Reset Defaults
           </button>
@@ -555,24 +555,24 @@ function RightSidebar({ orders = [], currency }) {
 
   return (
     <aside className="space-y-5">
-      <article className="rounded-3xl border border-gray-200 bg-white p-5 shadow-sm">
-        <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-gray-400">Receipt Summary</p>
+      <article className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p className="text-[0.72rem] font-bold uppercase tracking-[0.24em] text-slate-400">Receipt Summary</p>
         {latestOrder ? (
           <div className="mt-4 space-y-4">
             <div>
-              <p className="text-[0.72rem] uppercase tracking-[0.2em] text-gray-400">Order Number</p>
-              <p className="mt-1 text-[0.96rem] font-semibold text-gray-900">{latestOrder.orderNumber || latestOrder._id}</p>
+              <p className="text-[0.72rem] uppercase tracking-[0.2em] text-slate-400">Order Number</p>
+              <p className="mt-1 text-[0.96rem] font-semibold text-slate-900">{latestOrder.orderNumber || latestOrder._id}</p>
             </div>
 
             <div>
-              <p className="text-[0.72rem] uppercase tracking-[0.2em] text-gray-400">Order Status</p>
-              <p className="mt-1 text-[0.96rem] font-semibold capitalize text-gray-900">{latestOrder.orderStatus || "pending"}</p>
+              <p className="text-[0.72rem] uppercase tracking-[0.2em] text-slate-400">Order Status</p>
+              <p className="mt-1 text-[0.96rem] font-semibold capitalize text-slate-900">{latestOrder.orderStatus || "pending"}</p>
             </div>
 
             {latestOrder.trackingNumber ? (
               <div>
-                <p className="text-[0.72rem] uppercase tracking-[0.2em] text-gray-400">Tracking</p>
-                <button onClick={() => window.dispatchEvent(new CustomEvent("openOrderDetail", { detail: { orderId: latestOrder._id } }))} className="mt-1 text-left text-[0.96rem] font-semibold text-teal-700">
+                <p className="text-[0.72rem] uppercase tracking-[0.2em] text-slate-400">Tracking</p>
+                <button onClick={() => window.dispatchEvent(new CustomEvent("openOrderDetail", { detail: { orderId: latestOrder._id } }))} className="mt-1 text-left text-[0.96rem] font-semibold text-brand-700">
                   {latestOrder.trackingNumber}
                 </button>
               </div>
@@ -580,8 +580,8 @@ function RightSidebar({ orders = [], currency }) {
 
             {getOrderAddressLines(latestOrder).length > 0 ? (
               <div>
-                <p className="text-[0.72rem] uppercase tracking-[0.2em] text-gray-400">Shipping Address</p>
-                <div className="mt-1 space-y-1 text-[0.88rem] text-gray-700">
+                <p className="text-[0.72rem] uppercase tracking-[0.2em] text-slate-400">Shipping Address</p>
+                <div className="mt-1 space-y-1 text-[0.88rem] text-slate-700">
                   {getOrderAddressLines(latestOrder).map((line) => (
                     <p key={line}>{line}</p>
                   ))}
@@ -589,35 +589,35 @@ function RightSidebar({ orders = [], currency }) {
               </div>
             ) : null}
 
-            <div className="rounded-2xl bg-gray-50 p-4 space-y-2">
-              <div className="flex items-center justify-between text-[0.88rem] text-gray-600">
+            <div className="rounded-2xl bg-slate-50 p-4 space-y-2">
+              <div className="flex items-center justify-between text-[0.88rem] text-slate-600">
                 <span>Item Total ({itemCount} items)</span>
                 <span>{formatCurrency(itemTotal, currency)}</span>
               </div>
-              <div className="flex items-center justify-between text-[0.88rem] text-gray-600">
+              <div className="flex items-center justify-between text-[0.88rem] text-slate-600">
                 <span>Delivery Charges</span>
                 <span className={deliveryFee === 0 ? "text-green-600 font-semibold" : ""}>{deliveryFee === 0 ? "Free" : formatCurrency(deliveryFee, currency)}</span>
               </div>
-              <div className="flex items-center justify-between text-[0.88rem] text-gray-600">
+              <div className="flex items-center justify-between text-[0.88rem] text-slate-600">
                 <span>Platform Fee</span>
                 <span>{formatCurrency(platformFee, currency)}</span>
               </div>
-              <div className="flex items-center justify-between text-[0.88rem] text-gray-600">
+              <div className="flex items-center justify-between text-[0.88rem] text-slate-600">
                 <span>GST (5%)</span>
                 <span>{formatCurrency(gst, currency)}</span>
               </div>
-              <div className="mt-2 border-t border-gray-200 pt-3 flex items-center justify-between">
-                <span className="text-[0.9rem] font-semibold text-gray-900">Total Paid</span>
-                <span className="text-[1.15rem] font-bold text-gray-900">{formatCurrency(latestOrder.totalAmount || 0, currency)}</span>
+              <div className="mt-2 border-t border-slate-200 pt-3 flex items-center justify-between">
+                <span className="text-[0.9rem] font-semibold text-slate-900">Total Paid</span>
+                <span className="text-[1.15rem] font-bold text-slate-900">{formatCurrency(latestOrder.totalAmount || 0, currency)}</span>
               </div>
             </div>
 
-            <button onClick={handleDownloadReceipt} className="w-full rounded-xl bg-teal-600 px-4 py-3 text-[0.85rem] font-semibold text-white transition hover:bg-teal-700">
+            <button onClick={handleDownloadReceipt} className="w-full rounded-xl bg-brand-600 px-4 py-3 text-[0.85rem] font-semibold text-white transition hover:bg-brand-700">
               Download Receipt PDF
             </button>
           </div>
         ) : (
-          <div className="mt-4 rounded-2xl border border-dashed border-gray-200 p-6 text-center text-sm text-gray-500">
+          <div className="mt-4 rounded-2xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">
             No order data available yet.
           </div>
         )}
@@ -675,17 +675,17 @@ export default function OrderStatus() {
     <div className="min-h-screen bg-white">
       <Header activePage="order-status" />
       <main className="mx-auto grid max-w-7xl gap-6 px-4 py-8 xl:grid-cols-[240px_1fr_320px]">
-        <aside className="h-fit rounded-3xl border border-gray-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center gap-3 border-b border-gray-100 pb-4">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-teal-100 text-sm font-bold text-teal-700">
+        <aside className="h-fit rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">
               AC
             </div>
             <div>
-              <p className="text-[0.92rem] font-semibold text-gray-900">Account</p>
-              <p className="text-[0.78rem] text-gray-500">Member</p>
+              <p className="text-[0.92rem] font-semibold text-slate-900">Account</p>
+              <p className="text-[0.78rem] text-slate-500">Member</p>
             </div>
           </div>
-          <p className="mt-5 text-[0.73rem] font-bold uppercase tracking-[0.24em] text-teal-600">Dashboard</p>
+          <p className="mt-5 text-[0.73rem] font-bold uppercase tracking-[0.24em] text-brand-600">Dashboard</p>
           <nav className="mt-3 space-y-1 text-[0.9rem]">
             {NAV_TABS.map((tab) => {
               const isActive = activeTab === tab.id;
@@ -695,8 +695,8 @@ export default function OrderStatus() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`w-full rounded-xl px-3 py-2 text-left transition cursor-pointer ${
                     isActive
-                      ? "bg-teal-50 font-semibold text-teal-700 ring-1 ring-teal-200"
-                      : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                      ? "bg-brand-50 font-semibold text-brand-700 ring-1 ring-brand-200"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   }`}
                 >
                   {tab.label}
@@ -704,12 +704,12 @@ export default function OrderStatus() {
               );
             })}
           </nav>
-          <div className="mt-8 rounded-2xl bg-gray-50 p-4">
-            <p className="text-[0.85rem] font-semibold text-gray-800">Need assistance?</p>
-            <p className="mt-1 text-[0.78rem] text-gray-500">Open support options for help with your account or order.</p>
+          <div className="mt-8 rounded-2xl bg-slate-50 p-4">
+            <p className="text-[0.85rem] font-semibold text-slate-800">Need assistance?</p>
+            <p className="mt-1 text-[0.78rem] text-slate-500">Open support options for help with your account or order.</p>
             <button
               onClick={() => setShowSupportPanel(true)}
-              className="mt-3 block w-full rounded-xl bg-teal-600 px-3 py-2 text-center text-[0.82rem] font-semibold text-white transition hover:bg-teal-700"
+              className="mt-3 block w-full rounded-xl bg-brand-600 px-3 py-2 text-center text-[0.82rem] font-semibold text-white transition hover:bg-brand-700"
             >
               Contact Support
             </button>
@@ -737,30 +737,30 @@ export default function OrderStatus() {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
         <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-          <div className="flex items-start justify-between gap-4 border-b border-gray-100 pb-4">
+          <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
             <div>
-              <h3 className="text-lg font-semibold text-gray-900">Support Options</h3>
-              <p className="mt-1 text-sm text-gray-500">Choose the most convenient way to reach us.</p>
+              <h3 className="text-lg font-semibold text-slate-900">Support Options</h3>
+              <p className="mt-1 text-sm text-slate-500">Choose the most convenient way to reach us.</p>
             </div>
-            <button onClick={onClose} className="text-gray-500 hover:text-gray-900">Close</button>
+            <button onClick={onClose} className="text-slate-500 hover:text-slate-900">Close</button>
           </div>
 
           <div className="mt-5 space-y-3">
             <a
               href="mailto:support@marketplace.local"
-              className="block rounded-xl border border-gray-200 px-4 py-3 text-sm font-medium text-gray-900 transition hover:border-teal-200 hover:bg-teal-50"
+              className="block rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-900 transition hover:border-brand-200 hover:bg-brand-50"
             >
               Email support@marketplace.local
             </a>
             <a
               href="tel:+910000000000"
-              className="block rounded-xl border border-gray-200 px-4 py-3 text-sm font-medium text-gray-900 transition hover:border-teal-200 hover:bg-teal-50"
+              className="block rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-900 transition hover:border-brand-200 hover:bg-brand-50"
             >
               Call +91 00000 00000
             </a>
             <Link
               to="/contact"
-              className="block rounded-xl bg-teal-600 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-teal-700"
+              className="block rounded-xl bg-brand-600 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-brand-700"
             >
               Open Contact Page
             </Link>
@@ -818,62 +818,62 @@ function OrderDetailModal() {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setOpen(false)}>
       <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-start justify-between gap-4 border-b border-gray-100 pb-4">
+        <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
           <div>
-            <h3 className="text-lg font-semibold text-gray-900">Order Details</h3>
-            <p className="mt-1 text-sm text-gray-500">Verified order record</p>
+            <h3 className="text-lg font-semibold text-slate-900">Order Details</h3>
+            <p className="mt-1 text-sm text-slate-500">Verified order record</p>
           </div>
-          <button onClick={() => setOpen(false)} className="text-gray-500 hover:text-gray-900">
+          <button onClick={() => setOpen(false)} className="text-slate-500 hover:text-slate-900">
             Close
           </button>
         </div>
 
         {!order ? (
-          <p className="mt-6 text-sm text-gray-500">Loading order details...</p>
+          <p className="mt-6 text-sm text-slate-500">Loading order details...</p>
         ) : (
           <div className="mt-6 space-y-6">
             <section className="grid gap-4 sm:grid-cols-2">
               <div>
-                <p className="text-xs uppercase tracking-[0.2em] text-gray-400">Order Number</p>
-                <p className="mt-1 font-semibold text-gray-900">{order.orderNumber || order._id}</p>
+                <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Order Number</p>
+                <p className="mt-1 font-semibold text-slate-900">{order.orderNumber || order._id}</p>
               </div>
               <div>
-                <p className="text-xs uppercase tracking-[0.2em] text-gray-400">Status</p>
-                <p className="mt-1 font-semibold capitalize text-gray-900">{order.orderStatus || "pending"}</p>
+                <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Status</p>
+                <p className="mt-1 font-semibold capitalize text-slate-900">{order.orderStatus || "pending"}</p>
               </div>
               <div>
-                <p className="text-xs uppercase tracking-[0.2em] text-gray-400">Total Paid</p>
-                <p className="mt-1 font-semibold text-gray-900">{formatCurrency(order.totalAmount || 0, getSelectedCurrency())}</p>
+                <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Total Paid</p>
+                <p className="mt-1 font-semibold text-slate-900">{formatCurrency(order.totalAmount || 0, getSelectedCurrency())}</p>
               </div>
               <div>
-                <p className="text-xs uppercase tracking-[0.2em] text-gray-400">Tracking</p>
-                <p className="mt-1 font-semibold text-gray-900">{order.trackingNumber || "Not available"}</p>
+                <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Tracking</p>
+                <p className="mt-1 font-semibold text-slate-900">{order.trackingNumber || "Not available"}</p>
               </div>
             </section>
 
             <section>
-              <p className="text-xs uppercase tracking-[0.2em] text-gray-400">Shipping Address</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Shipping Address</p>
               {getOrderAddressLines(order).length > 0 ? (
-                <div className="mt-2 space-y-1 text-sm text-gray-700">
+                <div className="mt-2 space-y-1 text-sm text-slate-700">
                   {getOrderAddressLines(order).map((line) => (
                     <p key={line}>{line}</p>
                   ))}
                 </div>
               ) : (
-                <p className="mt-2 text-sm text-gray-500">Not provided</p>
+                <p className="mt-2 text-sm text-slate-500">Not provided</p>
               )}
             </section>
 
             <section>
-              <p className="text-xs uppercase tracking-[0.2em] text-gray-400">Items</p>
-              <div className="mt-3 divide-y divide-gray-100 rounded-2xl border border-gray-200">
+              <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Items</p>
+              <div className="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-200">
                 {(order.items || []).map((item, index) => (
                   <div key={index} className="flex items-start justify-between gap-4 p-4">
                     <div>
-                      <p className="font-medium text-gray-900">{getOrderItemName(item, index)}</p>
-                      <p className="mt-1 text-xs text-gray-500">Qty: {getOrderItemQty(item)}</p>
+                      <p className="font-medium text-slate-900">{getOrderItemName(item, index)}</p>
+                      <p className="mt-1 text-xs text-slate-500">Qty: {getOrderItemQty(item)}</p>
                     </div>
-                    <p className="font-semibold text-gray-900">{formatCurrency(getOrderItemAmount(item), getSelectedCurrency())}</p>
+                    <p className="font-semibold text-slate-900">{formatCurrency(getOrderItemAmount(item), getSelectedCurrency())}</p>
                   </div>
                 ))}
               </div>

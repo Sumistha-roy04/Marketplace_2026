@@ -23,12 +23,12 @@ export default function InfiniteScroll({ hasMore, loading, onLoadMore }) {
   return (
     <div ref={sentinelRef} className="flex justify-center py-8">
       {loading ? (
-        <span className="text-sm text-gray-500" role="status">Loading more…</span>
+        <span className="text-sm text-slate-500" role="status">Loading more…</span>
       ) : (
         <button
           type="button"
           onClick={onLoadMore}
-          className="rounded-full border border-teal-600 px-5 py-2 text-sm font-medium text-teal-700 hover:bg-teal-50"
+          className="rounded-full border border-brand-600 px-5 py-2 text-sm font-medium text-brand-700 hover:bg-brand-50"
         >
           Load more
         </button>
