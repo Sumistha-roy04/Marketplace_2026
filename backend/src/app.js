@@ -8,6 +8,7 @@ import reviewRoutes from './routes/reviewRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import chatRoutes from './routes/chatRoutes.js';
 import paymentRoutes from './routes/paymentRoutes.js';
+import aiRoutes from './routes/aiRoutes.js';
 import { razorpayWebhook } from './controllers/paymentController.js';
 
 const app = express();
@@ -38,6 +39,9 @@ const corsOptions = {
 app.use(cors(corsOptions));
 // Razorpay webhooks are signed over the raw body, so this route must read it before express.json
 app.post('/api/payments/razorpay/webhook', express.raw({ type: 'application/json', limit: '1mb' }), razorpayWebhook);
+
+// AI routes parse their own (larger) JSON body for photos
+app.use('/api/ai', aiRoutes);
 
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ limit: '1mb', extended: true }));
