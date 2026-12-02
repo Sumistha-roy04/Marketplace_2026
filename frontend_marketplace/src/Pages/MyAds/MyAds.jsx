@@ -143,7 +143,7 @@ export default function MyAds() {
                       ? "bg-yellow-100 text-yellow-800"
                       : "bg-gray-100 text-gray-800"
                   }`}>
-                    {ad.featured ? "â­ Featured" : "Active"}
+                    {ad.featured ? "⭐ Featured" : "Active"}
                   </div>
                 </div>
 

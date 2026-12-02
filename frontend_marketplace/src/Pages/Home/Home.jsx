@@ -1,11 +1,13 @@
 // Home view
 import { useState, useEffect, useMemo } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import ProductCard from "../../components/ProductCard.jsx";
 import Header from "../../components/Header.jsx";
 import CategoriesBar from "../../components/CategoriesBar.jsx";
 import { productsData } from "../../constants/products.js";
-import { productAPI } from "../../services/api.js";
+import { useProductFeed } from "../../hooks/useProductFeed.js";
+import InfiniteScroll from "../../components/InfiniteScroll.jsx";
+import ProductGridSkeleton from "../../components/ProductGridSkeleton.jsx";
 import { isDarkModeEnabled, setDarkMode } from "../../utility/theme.js";
 
 const HERO_IMAGES = [
@@ -16,41 +18,18 @@ const HERO_IMAGES = [
 
 function Home() {
   const navigate = useNavigate();
-  const location = useLocation();
-  const [products, setProducts] = useState(productsData);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All Ads");
 
+  // The server filters by category and returns 12 listings at a time
+  const filters = useMemo(
+    () => (selectedCategory === "All Ads" ? {} : { category: selectedCategory }),
+    [selectedCategory]
+  );
+  const { products, total, hasMore, loading, error, loadMore } = useProductFeed(filters);
+
   const [currentSlide, setCurrentSlide] = useState(0);
   const [darkMode, setDarkModeState] = useState(() => isDarkModeEnabled());
-
-  // Fetch products on mount and whenever we return to home page
-  useEffect(() => {
-    let isMounted = true;
-
-    const loadProducts = async () => {
-      try {
-        const response = await productAPI.getAllProducts();
-        if (!isMounted) return;
-
-        if (response.data.products && response.data.products.length > 0) {
-          setProducts(response.data.products);
-        } else {
-          setProducts(productsData);
-        }
-      } catch (err) {
-        if (!isMounted) return;
-        console.warn("Failed to fetch from backend, using mock data:", err.message);
-        setProducts(productsData);
-      }
-    };
-
-    loadProducts();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [location.pathname]);
 
   // Setup component side effects
   useEffect(() => {
@@ -72,15 +51,15 @@ function Home() {
     return () => window.removeEventListener("themechange", onThemeChange);
   }, []);
 
+  // If the API is unreachable, show the bundled sample listings instead of an empty page
+  const usingFallback = Boolean(error) && products.length === 0;
   const visibleProducts = useMemo(() => {
-    if (selectedCategory === "All Ads") {
-      return products;
-    }
-
-    return products.filter(
+    if (!usingFallback) return products;
+    if (selectedCategory === "All Ads") return productsData;
+    return productsData.filter(
       (item) => item.category?.toLowerCase() === selectedCategory.toLowerCase()
     );
-  }, [products, selectedCategory]);
+  }, [products, usingFallback, selectedCategory]);
 
   // Process form submission
   const handleSearchSubmit = (event) => {
@@ -123,17 +102,26 @@ function Home() {
         />
       </div>
 
-      <div className="max-w-6xl mx-auto p-6">
-        {visibleProducts.length === 0 && <p>No products available</p>}
+      <div className="max-w-6xl mx-auto w-full p-6">
+        {!usingFallback && !loading && total > 0 && (
+          <p className="mb-4 text-sm text-gray-500">{total} listings</p>
+        )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {visibleProducts.map((item, index) => (
-            <ProductCard
-              key={item.id ?? index}
-              product={item}
-            />
-          ))}
-        </div>
+        {loading && products.length === 0 ? (
+          <ProductGridSkeleton />
+        ) : visibleProducts.length === 0 ? (
+          <p className="py-16 text-center text-gray-500">No products available</p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {visibleProducts.map((item, index) => (
+              <ProductCard key={item.id ?? index} product={item} />
+            ))}
+          </div>
+        )}
+
+        {!usingFallback && products.length > 0 && (
+          <InfiniteScroll hasMore={hasMore} loading={loading} onLoadMore={loadMore} />
+        )}
       </div>
     </div>
   );

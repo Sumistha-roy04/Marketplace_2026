@@ -14,3 +14,5 @@ export const CATEGORY_PAGE_SORT_OPTIONS = [
   { label: "Price: Low to High", value: "price_asc" },
   { label: "Price: High to Low", value: "price_desc" },
 ];
+
+export const CONDITION_OPTIONS = ["New", "Like New", "Good", "Fair"];

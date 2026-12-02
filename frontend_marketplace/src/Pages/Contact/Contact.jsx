@@ -18,7 +18,7 @@ export default function Contact() {
   const faqs = [
     {
       q: "How to post an ad?",
-      a: "Click the “Post Adâ€ button in the top navigation bar, upload clear photos, set your price, and add a description.",
+      a: "Click the “Post Ad” button in the top navigation bar, upload clear photos, set your price, and add a description.",
     },
     {
       q: "Is my data safe?",

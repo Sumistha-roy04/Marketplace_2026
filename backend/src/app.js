@@ -76,7 +76,9 @@ app.use((err, req, res, next) => {
     message = 'Invalid resource identifier';
   }
 
-  if (NODE_ENV === 'production') {
+  if (NODE_ENV === 'test') {
+    // keep test output readable
+  } else if (NODE_ENV === 'production') {
     console.error(`[${statusCode}] ${message}`);
   } else {
     console.error(`[Error] ${statusCode}:`, err);

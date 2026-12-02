@@ -1,10 +1,12 @@
 // BestDeals view
-import { useState } from "react";
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "../../components/Header.jsx";
 import { Flame, Search, Star, MapPin, Clock } from "lucide-react";
-import { productAPI } from "../../services/api.js";
+import { useProductFeed } from "../../hooks/useProductFeed.js";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue.js";
+import InfiniteScroll from "../../components/InfiniteScroll.jsx";
+import ProductGridSkeleton from "../../components/ProductGridSkeleton.jsx";
 import {
   formatCurrency,
   getSelectedCurrency,
@@ -12,47 +14,25 @@ import {
 } from "../../utility/currency.js";
 import { PRODUCT_CATEGORIES, BEST_DEALS_SORT_OPTIONS } from "../../constants/filters.js";
 
-// Extract numeric price value by stripping currency symbols for sortable comparisons.
-function parsePrice(p) {
-  if (!p) return 0;
-  return parseFloat(String(p).replace(/[^0-9.]/g, "")) || 0;
-}
-
 export default function BestDeals() {
   const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState("All");
   const [sortBy, setSortBy] = useState("default");
   const [searchQuery, setSearchQuery] = useState("");
   const [currency, setCurrency] = useState(() => getSelectedCurrency());
-  const [products, setProducts] = useState([]);
+  const debouncedSearch = useDebouncedValue(searchQuery.trim());
 
-  useEffect(() => {
-    let isMounted = true;
-    productAPI.getAllProducts()
-      .then((res) => {
-        if (isMounted) setProducts(res.data?.products || []);
-      })
-      .catch((err) => {
-        console.warn("Failed to fetch products:", err);
-        if (isMounted) setProducts([]); // Fallback to empty if API fails
-      });
-    return () => { isMounted = false; };
-  }, []);
+  // Deals are featured listings; the server handles category, search, sort and paging
+  const filters = useMemo(() => {
+    const f = { featured: "true", sort: sortBy === "default" ? "newest" : sortBy };
+    if (activeCategory !== "All") f.category = activeCategory;
+    if (debouncedSearch) f.search = debouncedSearch;
+    return f;
+  }, [activeCategory, sortBy, debouncedSearch]);
 
-  // Curate deals from the featured-flagged products in the product database.
-  const featuredProducts = products.filter((p) => p.featured);
+  const { products: filtered, total, hasMore, loading, loadMore } = useProductFeed(filters);
 
   useEffect(() => subscribeCurrencyChange(setCurrency), []);
-
-  // Apply multi-stage filtering: by category → search → sort. Separate top deal for hero layout.
-  const filtered = featuredProducts
-    .filter((p) => activeCategory === "All" || p.category === activeCategory)
-    .filter((p) => p.title.toLowerCase().includes(searchQuery.toLowerCase()))
-    .sort((a, b) => {
-      if (sortBy === "price_asc") return parsePrice(a.price) - parsePrice(b.price);
-      if (sortBy === "price_desc") return parsePrice(b.price) - parsePrice(a.price);
-      return 0;
-    });
 
   const topPick = filtered[0];
   const rest = filtered.slice(1);
@@ -75,7 +55,7 @@ export default function BestDeals() {
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <div className="rounded-2xl bg-white/15 px-5 py-3 text-center">
-              <p className="text-2xl font-bold">{featuredProducts.length}</p>
+              <p className="text-2xl font-bold">{loading && filtered.length === 0 ? "…" : total}</p>
               <p className="text-[0.75rem] text-teal-100">Active Deals</p>
             </div>
             <div className="rounded-2xl bg-white/15 px-5 py-3 text-center">
@@ -119,7 +99,9 @@ export default function BestDeals() {
           </select>
         </div>
 
-        {filtered.length === 0 ? (
+        {loading && filtered.length === 0 ? (
+          <ProductGridSkeleton count={8} />
+        ) : filtered.length === 0 ? (
           <div className="py-20 text-center">
             <Search size={48} className="mx-auto text-gray-300" />
             <p className="mt-4 text-lg font-semibold text-gray-700">No deals found</p>
@@ -135,8 +117,8 @@ export default function BestDeals() {
                 <div className="grid md:grid-cols-2">
                   <div className="relative h-64 md:h-auto overflow-hidden">
                     <img src={topPick.image || topPick.images?.[0]?.url} alt={topPick.title} className="h-full w-full object-cover" />
-                    <span className="absolute left-4 top-4 rounded-full bg-teal-600 px-3 py-1 text-[0.75rem] font-bold text-white shadow">
-                      â­ Top Pick
+                    <span className="absolute left-4 top-4 flex items-center gap-1 rounded-full bg-teal-600 px-3 py-1 text-[0.75rem] font-bold text-white shadow">
+                      <Star size={12} className="fill-white" /> Top Pick
                     </span>
                   </div>
                   <div className="flex flex-col justify-center p-8">
@@ -146,7 +128,7 @@ export default function BestDeals() {
                     <div className="mt-5 flex items-center justify-between">
                       <p className="text-[2rem] font-extrabold tracking-[-0.03em] text-teal-600">{formatCurrency(topPick.price, currency)}</p>
                       <div className="text-right text-[0.8rem] text-gray-400">
-                        <p>ðŸ“ {topPick.location}</p>
+                        <p className="flex items-center justify-end gap-1"><MapPin size={12} /> {topPick.location}</p>
                         <p className="mt-1 flex items-center justify-end gap-1"><Clock size={12} /> {topPick.time}</p>
                       </div>
                     </div>
@@ -159,7 +141,7 @@ export default function BestDeals() {
             )}
 
             <p className="mb-4 text-[0.85rem] text-gray-400 font-medium">
-              Showing <span className="text-teal-600 font-bold">{filtered.length}</span> deals
+              Showing <span className="text-teal-600 font-bold">{total}</span> deals
               {activeCategory !== "All" && <> in <span className="text-gray-700 font-semibold">{activeCategory}</span></>}
             </p>
 
@@ -183,11 +165,12 @@ export default function BestDeals() {
                   <div className="p-4">
                     <p className="text-[0.7rem] font-bold uppercase tracking-[0.18em] text-teal-500">{product.category}</p>
                     <p className="mt-2 text-[1.3rem] font-extrabold tracking-[-0.02em] text-teal-600">{formatCurrency(product.price, currency)}</p>
-                    <p className="mt-1 text-[0.78rem] text-gray-400">ðŸ“ {product.location}</p>
+                    <p className="mt-1 flex items-center gap-1 text-[0.78rem] text-gray-400"><MapPin size={12} /> {product.location}</p>
                   </div>
                 </div>
               ))}
             </div>
+            <InfiniteScroll hasMore={hasMore} loading={loading} onLoadMore={loadMore} />
           </>
         )}
       </div>
