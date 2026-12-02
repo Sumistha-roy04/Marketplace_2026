@@ -54,7 +54,6 @@ jobs:
       # Throwaway values for a disposable test database, not real secrets
       MONGODB_URI: mongodb://localhost:27017/marketplace_e2e
       JWT_SECRET: e2e-only-secret
-      NODE_ENV: production
       PORT: 2000
       ORIGIN_1: http://localhost:4173
       AUTH_RATE_LIMIT: 500
@@ -75,7 +74,8 @@ jobs:
         working-directory: backend
         run: |
           npm ci
-          nohup npm start > ../api.log 2>&1 &
+          # NODE_ENV only for the server; setting it job-wide would make npm ci skip build tools
+          NODE_ENV=production nohup npm start > ../api.log 2>&1 &
 
       - name: Build and serve the website
         working-directory: frontend_marketplace
