@@ -73,7 +73,7 @@ function Blog() {
 
   // Render component UI
   return (
-    <div className="bg-[#f6f7fb] min-h-screen text-gray-900">
+    <div className="bg-slate-50 min-h-screen text-slate-900">
       <Header activePage="blog" />
 
       <div className="max-w-7xl mx-auto space-y-6 px-4 py-6">
@@ -87,7 +87,7 @@ function Blog() {
             <div className="absolute inset-0 bg-linear-to-r from-black/80 via-black/35 to-transparent" />
             <div className="relative z-10 h-full flex items-end p-8">
               <div className="max-w-xl text-white">
-                <div className="flex flex-wrap items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-teal-200">
+                <div className="flex flex-wrap items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-brand-200">
                   <span>{featuredPosts[0].tag}</span>
                   <span>•</span>
                   <span>{featuredPosts[0].readTime}</span>
@@ -95,7 +95,7 @@ function Blog() {
                 <h1 className="mt-4 text-3xl md:text-4xl font-black leading-tight max-w-lg">
                   {featuredPosts[0].title}
                 </h1>
-                <p className="mt-4 max-w-xl text-sm md:text-base text-gray-200 leading-6">
+                <p className="mt-4 max-w-xl text-sm md:text-base text-slate-200 leading-6">
                   {featuredPosts[0].excerpt}
                 </p>
                 <div className="mt-6 flex items-center gap-3">
@@ -104,7 +104,7 @@ function Blog() {
                   </div>
                   <div>
                     <p className="font-semibold">{featuredPosts[0].author}</p>
-                    <p className="text-sm text-gray-300">{featuredPosts[0].role}</p>
+                    <p className="text-sm text-slate-300">{featuredPosts[0].role}</p>
                   </div>
                 </div>
               </div>
@@ -113,39 +113,39 @@ function Blog() {
 
           <aside className="rounded-[28px] bg-white shadow-xl p-6 md:p-8 flex flex-col justify-between gap-6">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.25em] text-teal-600">Search Blog</p>
+              <p className="text-xs font-bold uppercase tracking-[0.25em] text-brand-600">Search Blog</p>
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder="Search articles..."
-                className="mt-4 w-full rounded-2xl border bg-gray-50 px-4 py-3 text-sm text-gray-700 outline-none focus:ring-2 focus:ring-teal-400"
+                className="mt-4 w-full rounded-2xl border bg-slate-50 px-4 py-3 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-brand-400"
               />
             </div>
 
-            <div className="rounded-3xl bg-teal-50 p-6">
-              <p className="text-sm font-semibold text-teal-700">The Weekly Glow</p>
+            <div className="rounded-3xl bg-brand-50 p-6">
+              <p className="text-sm font-semibold text-brand-700">The Weekly Glow</p>
               <h2 className="mt-2 text-2xl font-black leading-tight">
                 Curated ideas for marketplace sellers.
               </h2>
-              <p className="mt-3 text-sm text-gray-600 leading-6">
+              <p className="mt-3 text-sm text-slate-600 leading-6">
                 Get weekly updates on curation, design, and product listing strategies.
               </p>
-              <div className="mt-5 rounded-full bg-white px-4 py-3 text-sm text-gray-400 shadow-sm">
+              <div className="mt-5 rounded-full bg-white px-4 py-3 text-sm text-slate-400 shadow-sm">
                 Email Address
               </div>
-              <button className="mt-4 w-full rounded-full bg-teal-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-teal-700">
+              <button className="mt-4 w-full rounded-full bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-700">
                 Subscribe
               </button>
             </div>
 
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.25em] text-gray-400">Trending Now</p>
+              <p className="text-xs font-bold uppercase tracking-[0.25em] text-slate-400">Trending Now</p>
               <div className="mt-4 space-y-3">
                 {trendingTopics.map((topic, index) => (
-                  <div key={topic} className="flex items-start gap-4 rounded-2xl bg-gray-50 px-4 py-3">
-                    <span className="text-sm font-black text-gray-300">0{index + 1}</span>
-                    <span className="text-sm font-medium text-gray-700">{topic}</span>
+                  <div key={topic} className="flex items-start gap-4 rounded-2xl bg-slate-50 px-4 py-3">
+                    <span className="text-sm font-black text-slate-300">0{index + 1}</span>
+                    <span className="text-sm font-medium text-slate-700">{topic}</span>
                   </div>
                 ))}
               </div>
@@ -157,8 +157,8 @@ function Blog() {
           <div>
             <div className="mb-5 flex items-center justify-between">
               <h2 className="text-2xl font-black">Recent Insights</h2>
-              <div className="flex gap-2 text-sm font-semibold text-gray-500">
-                <span className="rounded-full bg-teal-50 px-4 py-2 shadow-sm text-teal-700">All</span>
+              <div className="flex gap-2 text-sm font-semibold text-slate-500">
+                <span className="rounded-full bg-brand-50 px-4 py-2 shadow-sm text-brand-700">All</span>
                 <span className="rounded-full px-4 py-2">Tips</span>
                 <span className="rounded-full px-4 py-2">News</span>
               </div>
@@ -176,17 +176,17 @@ function Blog() {
                       alt={post.title}
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                    <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-700">
+                    <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-slate-700">
                       {post.tag}
                     </span>
                   </div>
                   <div className="p-5">
-                    <p className="text-[12px] uppercase tracking-[0.22em] text-gray-400">Jul 19, 2026 • 4 min read</p>
-                    <h3 className="mt-3 text-lg font-black leading-snug text-gray-900">{post.title}</h3>
-                    <p className="mt-3 text-sm leading-6 text-gray-600">{post.excerpt}</p>
+                    <p className="text-[12px] uppercase tracking-[0.22em] text-slate-400">Jul 19, 2026 • 4 min read</p>
+                    <h3 className="mt-3 text-lg font-black leading-snug text-slate-900">{post.title}</h3>
+                    <p className="mt-3 text-sm leading-6 text-slate-600">{post.excerpt}</p>
                     <div className="mt-4 flex items-center gap-3">
-                      <div className="h-9 w-9 rounded-full bg-gray-200" />
-                      <p className="text-sm font-medium text-gray-500">{post.author}</p>
+                      <div className="h-9 w-9 rounded-full bg-slate-200" />
+                      <p className="text-sm font-medium text-slate-500">{post.author}</p>
                     </div>
                   </div>
                 </article>
@@ -195,8 +195,8 @@ function Blog() {
 
             {filteredPosts.length === 0 && (
               <div className="mt-6 rounded-[22px] bg-white p-6 text-center shadow-md">
-                <p className="text-sm font-semibold text-gray-700">No articles found.</p>
-                <p className="mt-1 text-sm text-gray-500">Try a different keyword or clear the search.</p>
+                <p className="text-sm font-semibold text-slate-700">No articles found.</p>
+                <p className="mt-1 text-sm text-slate-500">Try a different keyword or clear the search.</p>
               </div>
             )}
 
@@ -209,7 +209,7 @@ function Blog() {
 
           <aside className="space-y-5">
             <div className="rounded-[22px] bg-white p-5 shadow-md">
-              <p className="text-xs font-bold uppercase tracking-[0.25em] text-gray-400">Top Topics</p>
+              <p className="text-xs font-bold uppercase tracking-[0.25em] text-slate-400">Top Topics</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {[
                   "Technology",
@@ -217,7 +217,7 @@ function Blog() {
                   "Curation",
                   "Lifestyle",
                 ].map((topic) => (
-                  <span key={topic} className="rounded-full bg-gray-100 px-3 py-2 text-xs font-semibold text-gray-700">
+                  <span key={topic} className="rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-700">
                     {topic}
                   </span>
                 ))}
@@ -229,7 +229,7 @@ function Blog() {
         <div className="flex justify-end">
           <Link
             to="/"
-            className="rounded-full bg-teal-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-teal-700"
+            className="rounded-full bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-700"
           >
             Back to Home
           </Link>

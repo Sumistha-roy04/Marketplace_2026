@@ -8,7 +8,7 @@ export function StarRating({ rating, size = "md" }) {
   };
 
   if (!rating) {
-    return <span className={`${sizeClasses[size]} text-gray-300`}>Not rated</span>;
+    return <span className={`${sizeClasses[size]} text-slate-300`}>Not rated</span>;
   }
 
   const fullStars = Math.floor(rating);
@@ -24,11 +24,11 @@ export function StarRating({ rating, size = "md" }) {
           ) : hasHalf && star === fullStars + 1 ? (
             <span>⭐️</span>
           ) : (
-            <span className="text-gray-300">☆</span>
+            <span className="text-slate-300">☆</span>
           )}
         </span>
       ))}
-      <span className="ml-1 text-gray-600">({rating.toFixed(1)})</span>
+      <span className="ml-1 text-slate-600">({rating.toFixed(1)})</span>
     </div>
   );
 }
@@ -40,7 +40,7 @@ export function RatingInput({ onRate, currentRating }) {
         <button
           key={star}
           onClick={() => onRate(star)}
-          className={`text-lg transition ${star <= (currentRating || 0) ? "text-yellow-400" : "text-gray-300 hover:text-yellow-300"}`}
+          className={`text-lg transition ${star <= (currentRating || 0) ? "text-yellow-400" : "text-slate-300 hover:text-yellow-300"}`}
           title={`Rate ${star} stars`}
         >
           ⭐

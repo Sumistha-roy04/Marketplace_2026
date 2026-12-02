@@ -171,9 +171,9 @@ function CategoriesModal({ onClose }) {
         style={{ minHeight: 480, maxHeight: "80vh" }}
       >
         {/* LEFT SIDEBAR */}
-        <div className="w-56 flex-shrink-0 overflow-y-auto border-r border-gray-200 bg-gray-50">
-          <div className="border-b border-gray-200 px-4 py-3">
-            <span className="text-[0.7rem] font-bold uppercase tracking-[0.28em] text-gray-400">
+        <div className="w-56 flex-shrink-0 overflow-y-auto border-r border-slate-200 bg-slate-50">
+          <div className="border-b border-slate-200 px-4 py-3">
+            <span className="text-[0.7rem] font-bold uppercase tracking-[0.28em] text-slate-400">
               All Categories
             </span>
           </div>
@@ -186,17 +186,17 @@ function CategoriesModal({ onClose }) {
                 onClick={() => goToCategory(cat.name)}
                 className={`group flex w-full items-center gap-3 border-l-4 px-4 py-3 text-left transition-all
                   ${isActive
-                    ? "border-teal-600 bg-white text-teal-700"
-                    : "border-transparent text-gray-600 hover:bg-white hover:text-teal-600"
+                    ? "border-brand-600 bg-white text-brand-700"
+                    : "border-transparent text-slate-600 hover:bg-white hover:text-brand-600"
                   }`}
               >
-                <span className={`${isActive ? "text-teal-600" : "text-gray-400 group-hover:text-teal-500"} transition-colors`}>
+                <span className={`${isActive ? "text-brand-600" : "text-slate-400 group-hover:text-brand-500"} transition-colors`}>
                   {cat.icon}
                 </span>
                 <span className="text-[0.92rem] font-medium">{cat.name}</span>
                 <FaChevronRight
                   size={10}
-                  className={`ml-auto transition-all ${isActive ? "text-teal-500 opacity-100" : "opacity-0 group-hover:opacity-50"}`}
+                  className={`ml-auto transition-all ${isActive ? "text-brand-500 opacity-100" : "opacity-0 group-hover:opacity-50"}`}
                 />
               </button>
             );
@@ -206,16 +206,16 @@ function CategoriesModal({ onClose }) {
         {/* RIGHT PANEL */}
         <div className="flex-1 overflow-y-auto p-6">
           {/* Header — clicking the category title navigates to category page */}
-          <div className="mb-5 border-b border-gray-100 pb-3">
+          <div className="mb-5 border-b border-slate-100 pb-3">
             <button
               onClick={() => goToCategory(activeCategory.name)}
               className="flex items-center gap-2 group"
             >
-              <span className="text-teal-600">{activeCategory?.icon}</span>
-              <h2 className="text-[1.1rem] font-semibold tracking-[-0.02em] text-gray-900 group-hover:text-teal-600 transition-colors">
+              <span className="text-brand-600">{activeCategory?.icon}</span>
+              <h2 className="text-[1.1rem] font-semibold tracking-[-0.02em] text-slate-900 group-hover:text-brand-600 transition-colors">
                 {activeCategory?.name}
               </h2>
-              <span className="text-xs text-gray-400 group-hover:text-teal-500 transition-colors ml-1">
+              <span className="text-xs text-slate-400 group-hover:text-brand-500 transition-colors ml-1">
                 View all →
               </span>
             </button>
@@ -229,17 +229,17 @@ function CategoriesModal({ onClose }) {
             {groupKeys.map((groupName) => (
               <div key={groupName} className="mb-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-[0.88rem] font-semibold tracking-[-0.01em] text-gray-800">
+                  <span className="text-[0.88rem] font-semibold tracking-[-0.01em] text-slate-800">
                     {groupName}
                   </span>
                 </div>
-                <div className="border-b border-gray-200 mb-3" />
+                <div className="border-b border-slate-200 mb-3" />
                 <ul className="space-y-1">
                   {subcatGroups[groupName].map((item) => (
                     <li key={item}>
                       <button
                         onClick={() => goToSubcategory(activeCategory.name, item)}
-                        className="w-full text-left text-[0.86rem] text-gray-500 transition-all hover:translate-x-1 hover:text-teal-600"
+                        className="w-full text-left text-[0.86rem] text-slate-500 transition-all hover:translate-x-1 hover:text-brand-600"
                       >
                         {item}
                       </button>
@@ -254,7 +254,7 @@ function CategoriesModal({ onClose }) {
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute right-4 top-3 flex h-8 w-8 items-center justify-center rounded-full text-lg font-light text-gray-400 transition-all hover:bg-gray-100 hover:text-gray-700"
+          className="absolute right-4 top-3 flex h-8 w-8 items-center justify-center rounded-full text-lg font-light text-slate-400 transition-all hover:bg-slate-100 hover:text-slate-700"
         >
           ✕
         </button>

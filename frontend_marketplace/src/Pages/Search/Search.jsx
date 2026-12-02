@@ -43,7 +43,7 @@ export default function Search() {
   const { products, total, hasMore, loading, error, loadMore, retry } = useProductFeed(filters);
 
   return (
-    <div className="bg-gray-50 min-h-screen flex flex-col">
+    <div className="bg-slate-50 min-h-screen flex flex-col">
       <Header
         activePage="search"
         searchQuery={searchQuery}
@@ -58,22 +58,22 @@ export default function Search() {
         </aside>
 
         <div className="md:col-span-3">
-          <h2 className="mb-2 text-[1.45rem] font-semibold tracking-[-0.02em] text-gray-900">
+          <h2 className="mb-2 text-[1.45rem] font-semibold tracking-[-0.02em] text-slate-900">
             {queryFromUrl ? `Search results for "${queryFromUrl}"` : "All listings"}
           </h2>
-          <p className="mb-8 text-sm text-gray-500">
+          <p className="mb-8 text-sm text-slate-500">
             {loading && products.length === 0 ? "Searching…" : `${total} ${total === 1 ? "result" : "results"}`}
           </p>
 
           {error && products.length === 0 ? (
-            <p className="text-gray-500">
+            <p className="text-slate-500">
               Couldn't reach the server.{" "}
-              <button onClick={retry} className="font-medium text-teal-700 hover:underline">Try again</button>
+              <button onClick={retry} className="font-medium text-brand-700 hover:underline">Try again</button>
             </p>
           ) : loading && products.length === 0 ? (
             <ProductGridSkeleton count={6} />
           ) : products.length === 0 ? (
-            <p className="text-gray-500">No items found.</p>
+            <p className="text-slate-500">No items found.</p>
           ) : (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
