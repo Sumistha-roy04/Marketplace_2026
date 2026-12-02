@@ -112,6 +112,16 @@ export const adminAPI = {
   getOrders: (params) => apiClient.get('/admin/orders', { params: cleanParams(params) }),
 };
 
+// Buyer–seller chat (new messages also arrive live over Socket.IO)
+export const chatAPI = {
+  listConversations: () => apiClient.get('/chats'),
+  startConversation: (productId) => apiClient.post('/chats', { productId }),
+  getMessages: (conversationId, before) =>
+    apiClient.get(`/chats/${conversationId}/messages`, { params: before ? { before } : {} }),
+  sendMessage: (conversationId, text) => apiClient.post(`/chats/${conversationId}/messages`, { text }),
+  markRead: (conversationId) => apiClient.post(`/chats/${conversationId}/read`),
+};
+
 // Product review endpoints
 export const reviewAPI = {
   getProductReviews: (productId) => apiClient.get(`/reviews/product/${productId}`),

@@ -35,6 +35,7 @@ A full-stack buy-and-sell marketplace, similar in spirit to OLX. People can brow
 - Login and register are rate limited
 
 **UI**
+- Real-time buyer and seller chat over Socket.IO, with messages saved in MongoDB, unread badges and typing indicators
 - Responsive layout, dark mode and an INR / USD / EUR currency switch
 
 ## Architecture
@@ -43,6 +44,7 @@ A full-stack buy-and-sell marketplace, similar in spirit to OLX. People can brow
 flowchart LR
     U[Browser] -->|React SPA| N[Render static site]
     U -->|REST + JWT| R[Express API on Render]
+    U <-->|Socket.IO: live chat| R
     R --> M[(MongoDB Atlas)]
     R -->|photo uploads| C[Cloudinary]
 ```
@@ -59,10 +61,11 @@ Marketplace_2026/
 └── backend/                  Node.js + Express + Mongoose
     ├── src/
     │   ├── app.js            Express app: CORS, rate limits, routes, error handler
-    │   ├── server.js         connects to MongoDB, then starts listening
-    │   ├── routes/           users, products, orders, reviews
+    │   ├── server.js         connects to MongoDB, then starts HTTP + Socket.IO
+    │   ├── realtime/         Socket.IO auth and live message delivery
+    │   ├── routes/           users, products, orders, reviews, chats, admin
     │   ├── controllers/
-    │   ├── models/           User, Product, Order, Review
+    │   ├── models/           User, Product, Order, Review, Conversation, Message
     │   ├── middleware/       authMiddleware, optionalAuth, requireAdmin
     │   └── config/           Cloudinary upload helper
     └── test/                 API tests (node:test + supertest)
@@ -85,6 +88,9 @@ All routes are under `/api`. 🔒 means a JWT is required, and 🛡️ means the
 | GET / PUT | `/users/wishlist` 🔒 | Read or replace your saved wishlist (`productIds`) |
 | POST | `/users/wishlist/merge` 🔒 | Merge a browser wishlist into your saved one |
 | GET | `/users` 🛡️ | List all users |
+| GET / POST | `/chats` 🔒 | List your conversations, or start one about a listing (`productId`) |
+| GET / POST | `/chats/:id/messages` 🔒 | Read messages (30 at a time, `before` for older) or send one. New messages are pushed live over Socket.IO |
+| POST | `/chats/:id/read` 🔒 | Mark a conversation as read |
 | GET | `/admin/stats` 🛡️ | Counts of users, listings and orders by status, plus revenue |
 | GET / PATCH | `/admin/products`, `/admin/products/:id` 🛡️ | List any listing (`status`, `search`, `page`), change its status or feature it |
 | GET / PATCH | `/admin/users`, `/admin/users/:id` 🛡️ | List users (`search`, `page`), suspend or restore an account |
@@ -135,7 +141,7 @@ To make a user an admin, set `role: "admin"` on their document in the `users` co
 ## Tests and CI
 
 ```bash
-cd backend && npm test                                  # 54 tests
+cd backend && npm test                                  # 63 tests
 cd frontend_marketplace && npm run lint && npm run build
 ```
 
