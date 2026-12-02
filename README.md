@@ -10,6 +10,9 @@ A full-stack buy-and-sell marketplace, similar in spirit to OLX. People can brow
 ![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
+![Socket.IO](https://img.shields.io/badge/Socket.IO-010101?logo=socketdotio&logoColor=white)
+![Razorpay](https://img.shields.io/badge/Razorpay-0C2451?logo=razorpay&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-2EAD33?logo=playwright&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
@@ -156,6 +159,12 @@ cd frontend_marketplace && npm run lint && npm run build
 ```
 
 The backend tests cover auth, admin-only routes, order totals, input validation and the seed data. They mock the database, so they run in about a second with no MongoDB needed. GitHub Actions runs the tests, `npm audit`, lint and the production build on every push and pull request.
+
+End-to-end tests in `e2e/` use Playwright against the real app: the Express API with a MongoDB service container, seeded with the demo listings, plus the production build of the site. They cover browsing and infinite scroll on desktop and phone sizes, server-side filters and search, logging in, a cart that follows the account into a fresh browser, live chat between two browsers, and the seller dashboard. CI runs them after the unit tests pass. To run them locally, start the API on port 2000 and `npm run preview` on port 4173, then:
+
+```bash
+cd e2e && npm ci && npx playwright install chromium && npx playwright test
+```
 
 ## Deployment
 
