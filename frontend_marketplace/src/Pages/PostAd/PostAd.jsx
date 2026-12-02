@@ -238,7 +238,6 @@ export default function PostAd() {
       formData.append("description", description.trim());
       formData.append("location", location.trim() || "Your City");
       formData.append("condition", specs.spec4 || "Good");
-      formData.append("featured", "true");
       formData.append("stock", "1");
       
       const activeFeatures = features.filter(Boolean);

@@ -74,6 +74,12 @@ const productSchema = new mongoose.Schema(
       min: [0, 'Stock cannot be negative'],
       default: 0,
     },
+    // How many times someone other than the seller opened the listing
+    views: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
     rating: {
       type: Number,
       default: 0,
@@ -113,5 +119,6 @@ productSchema.index({ title: 'text', description: 'text', tags: 'text' });
 
 // Speeds up the default listing query: active products, newest first
 productSchema.index({ status: 1, createdAt: -1 });
+productSchema.index({ seller: 1, createdAt: -1 });
 
 export default mongoose.model('Product', productSchema);

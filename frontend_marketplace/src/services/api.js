@@ -87,6 +87,7 @@ export const productAPI = {
   updateProduct: (productId, productData) => apiClient.put(`/products/${productId}`, productData),
   deleteProduct: (productId) => apiClient.delete(`/products/${productId}`),
   getProductsBySeller: (sellerId) => apiClient.get(`/products/seller/${sellerId}`),
+  getSellerDashboard: () => apiClient.get('/products/dashboard'),
 };
 
 // Order creation and management endpoints

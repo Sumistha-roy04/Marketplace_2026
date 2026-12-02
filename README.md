@@ -26,7 +26,7 @@ A full-stack buy-and-sell marketplace, similar in spirit to OLX. People can brow
 
 **Selling**
 - Post an ad with up to 10 photos, uploaded to Cloudinary (JPG, PNG or WEBP, 5 MB each)
-- Edit or delete your own listings. The API checks that you are the seller.
+- Seller dashboard with listing views, active and sold counts, revenue and incoming orders. Edit a listing, mark it sold, relist or delete it. The API checks that you are the seller.
 
 **Accounts and security**
 - Register and log in with JWT auth. Passwords are hashed with bcrypt.
@@ -86,7 +86,8 @@ All routes are under `/api`. 🔒 means a JWT is required, and 🛡️ means the
 | POST | `/users/wishlist/merge` 🔒 | Merge a browser wishlist into your saved one |
 | GET | `/users` 🛡️ | List all users |
 | GET | `/products` | Paginated product list. Filters: `category`, `condition`, `location`, `featured`, `search`, `minPrice`, `maxPrice`. Paging: `page`, `limit` (max 48), `sort` (`newest`, `oldest`, `price_asc`, `price_desc`). Returns `total`, `totalPages` and `hasMore`. |
-| GET | `/products/:id` | Product details |
+| GET | `/products/dashboard` 🔒 | Seller dashboard: stats, your listings with view counts, and orders for your items |
+| GET | `/products/:id` | Product details (counts a view unless you are the seller) |
 | GET | `/products/seller/:sellerId` | A seller's listings |
 | POST | `/products` 🔒 | Create a listing (multipart, field `photos`) |
 | PUT / DELETE | `/products/:id` 🔒 | Edit or delete your own listing |
@@ -128,7 +129,7 @@ To make a user an admin, set `role: "admin"` on their document in the `users` co
 ## Tests and CI
 
 ```bash
-cd backend && npm test                                  # 41 tests
+cd backend && npm test                                  # 47 tests
 cd frontend_marketplace && npm run lint && npm run build
 ```
 
