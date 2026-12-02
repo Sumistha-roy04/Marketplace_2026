@@ -1,4 +1,5 @@
 import Product from '../models/Product.js';
+import Order from '../models/Order.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 const LISTING_IMAGE_PLACEHOLDER = 'https://placehold.co/800x600?text=No+photo';
@@ -52,8 +53,7 @@ const normalizeProduct = (product) => {
 const createProduct = asyncHandler(async (req, res) => {
   const {
     title, description, price, category, stock,
-    location, condition,
-    featured, originalPrice, status,
+    location, condition, originalPrice,
   } = req.body;
 
   // Parse fields sent as stringified JSON in FormData
@@ -88,8 +88,9 @@ const createProduct = asyncHandler(async (req, res) => {
     features: Array.isArray(parsedFeatures) ? parsedFeatures.filter(Boolean) : [],
     specifications: parsedSpecs,
     condition: condition || parsedSpecs.Condition || 'Good',
-    featured: Boolean(featured),
-    status: status || 'active',
+    // New ads always start active and not featured; an admin features listings
+    featured: false,
+    status: 'active',
     seller: req.userId,
   });
 
@@ -189,12 +190,22 @@ const getProductById = asyncHandler(async (req, res) => {
     error.status = 404;
     throw error;
   }
+  // Count a view unless the seller is looking at their own listing
+  const sellerId = String(product.seller?._id ?? product.seller);
+  if (sellerId !== req.userId) {
+    Product.updateOne({ _id: product._id }, { $inc: { views: 1 } }).catch(() => {});
+  }
+
   res.status(200).json({ success: true, product: normalizeProduct(product) });
 });
 
+// Statuses a seller may set on their own listing
+const SELLER_STATUSES = ['active', 'inactive', 'sold'];
+
 // Update product (seller authorization required)
 const updateProduct = asyncHandler(async (req, res) => {
-  const { title, description, price, stock, images, photos, status, tags, features, specifications, specs, condition, featured, location } = req.body;
+  // `featured` is left out on purpose: only an admin decides what is featured
+  const { title, description, price, stock, images, photos, status, tags, features, specifications, specs, condition, location } = req.body;
 
   const product = await Product.findById(req.params.id);
   if (!product) {
@@ -209,18 +220,25 @@ const updateProduct = asyncHandler(async (req, res) => {
     throw error;
   }
 
-  const updatedProduct = await Product.findByIdAndUpdate(
-    req.params.id,
-    {
-      title, description, price, stock,
-      images: normalizeImages(images || photos, title),
-      status, tags, features,
-      specifications: specifications || specs,
-      condition, featured, location,
-      updatedAt: Date.now(),
-    },
-    { new: true, runValidators: true }
-  );
+  if (status !== undefined && !SELLER_STATUSES.includes(status)) {
+    const error = new Error(`Status must be one of: ${SELLER_STATUSES.join(', ')}`);
+    error.status = 400;
+    throw error;
+  }
+
+  // Only change the fields that were sent, so marking an ad as sold
+  // doesn't wipe its photos or description
+  const changes = { title, description, price, stock, status, tags, features, condition, location };
+  const specsValue = specifications ?? specs;
+  if (specsValue !== undefined) changes.specifications = specsValue;
+  const imageValue = images ?? photos;
+  if (imageValue !== undefined) changes.images = normalizeImages(imageValue, title ?? product.title);
+  const update = Object.fromEntries(Object.entries(changes).filter(([, v]) => v !== undefined));
+
+  const updatedProduct = await Product.findByIdAndUpdate(req.params.id, update, {
+    new: true,
+    runValidators: true,
+  });
 
   res.status(200).json({
     success: true,
@@ -248,10 +266,65 @@ const deleteProduct = asyncHandler(async (req, res) => {
   res.status(200).json({ success: true, message: 'Product deleted successfully' });
 });
 
-// Fetch all products by specific seller
+// Fetch all products by specific seller (public, so no contact details)
 const getProductsBySeller = asyncHandler(async (req, res) => {
-  const products = await Product.find({ seller: req.params.sellerId }).populate('seller', 'name email phone');
+  const products = await Product.find({ seller: req.params.sellerId }).populate('seller', 'name');
   res.status(200).json({ success: true, products: products.map(normalizeProduct) });
 });
 
-export { createProduct, getAllProducts, getProductById, updateProduct, deleteProduct, getProductsBySeller };
+// Pure helper so the numbers can be tested without a database.
+// Revenue only counts this seller's items in orders that weren't cancelled.
+export const summarizeSellerDashboard = (listings, orders, sellerProductIds) => {
+  const mine = new Set(sellerProductIds.map(String));
+  const sellerOrders = orders.map((order) => {
+    const items = (order.items || []).filter((item) => mine.has(String(item.product?._id ?? item.product)));
+    const amount = items.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 0), 0);
+    return {
+      id: String(order._id),
+      orderNumber: order.orderNumber,
+      createdAt: order.createdAt,
+      orderStatus: order.orderStatus,
+      paymentStatus: order.paymentStatus,
+      buyer: order.user?.name || 'Buyer',
+      city: order.shippingAddress?.city || '',
+      items: items.map((item) => ({ title: item.title, quantity: item.quantity, price: item.price, image: item.image })),
+      amount,
+    };
+  });
+
+  const count = (status) => listings.filter((l) => l.status === status).length;
+  return {
+    stats: {
+      totalListings: listings.length,
+      active: count('active'),
+      sold: count('sold'),
+      inactive: count('inactive'),
+      totalViews: listings.reduce((sum, l) => sum + (l.views || 0), 0),
+      orders: sellerOrders.length,
+      revenue: sellerOrders.filter((o) => o.orderStatus !== 'cancelled').reduce((sum, o) => sum + o.amount, 0),
+    },
+    orders: sellerOrders,
+  };
+};
+
+// Everything the seller dashboard needs in one request
+const getSellerDashboard = asyncHandler(async (req, res) => {
+  const listings = await Product.find({ seller: req.userId }).sort({ createdAt: -1 });
+  const ids = listings.map((l) => l._id);
+  const orders = ids.length
+    ? await Order.find({ 'items.product': { $in: ids } })
+        .populate('user', 'name')
+        .sort({ createdAt: -1 })
+        .limit(100)
+    : [];
+
+  const { stats, orders: sellerOrders } = summarizeSellerDashboard(listings, orders, ids);
+  res.status(200).json({
+    success: true,
+    stats,
+    listings: listings.map((l) => ({ ...normalizeProduct(l), views: l.views || 0 })),
+    orders: sellerOrders,
+  });
+});
+
+export { getSellerDashboard, createProduct, getAllProducts, getProductById, updateProduct, deleteProduct, getProductsBySeller };

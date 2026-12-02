@@ -1,86 +1,201 @@
-import { Star } from "lucide-react";
-// MyAds view
-import { useEffect, useState } from "react";
+// Seller dashboard: stats, the seller's listings (edit, mark sold, delete) and incoming orders
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Eye, IndianRupee, Package, ShoppingBag, Tag, Pencil, Trash2, CheckCircle2, RotateCcw, X } from "lucide-react";
 import Header from "../../components/Header.jsx";
 import { productAPI } from "../../services/api.js";
-import { userAPI } from "../../services/api.js";
-import {
-  formatCurrency,
-  getSelectedCurrency,
-  subscribeCurrencyChange,
-} from "../../utility/currency.js";
-import { isDarkModeEnabled } from "../../utility/theme.js";
+import { formatCurrency, getSelectedCurrency, subscribeCurrencyChange } from "../../utility/currency.js";
+import { CONDITION_OPTIONS } from "../../constants/filters.js";
 
-export default function MyAds() {
-  const navigate = useNavigate();
-  const [myAds, setMyAds] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [currency, setCurrency] = useState(() => getSelectedCurrency());
-  const [darkMode, setDarkMode] = useState(() => isDarkModeEnabled());
+const STATUS_STYLES = {
+  active: "bg-emerald-50 text-emerald-700",
+  sold: "bg-gray-200 text-gray-700",
+  inactive: "bg-amber-50 text-amber-700",
+};
 
-  // Process form submission
-  const handleSearchSubmit = (event) => {
-    event.preventDefault();
-    const trimmedQuery = searchQuery.trim();
-    navigate(trimmedQuery ? `/search?q=${encodeURIComponent(trimmedQuery)}` : "/search");
-  };
+const ORDER_STATUS_STYLES = {
+  pending: "bg-amber-50 text-amber-700",
+  processing: "bg-blue-50 text-blue-700",
+  shipped: "bg-indigo-50 text-indigo-700",
+  delivered: "bg-emerald-50 text-emerald-700",
+  cancelled: "bg-red-50 text-red-700",
+};
 
-  // Fetch user and their products
-  useEffect(() => {
-    const fetchUserAndProducts = async () => {
-      try {
-        setLoading(true);
-        const userResponse = await userAPI.getProfile();
-        if (userResponse.data.user) {
-          const userData = userResponse.data.user;
+function StatCard({ icon, label, value }) {
+  return (
+    <div className="rounded-2xl border border-gray-200 bg-white p-4">
+      <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-gray-500">
+        {icon} {label}
+      </div>
+      <p className="mt-2 text-2xl font-bold text-gray-900">{value}</p>
+    </div>
+  );
+}
 
-          // Fetch user's products
-          if (userData.id || userData._id) {
-            const sellerId = userData.id || userData._id;
-            const productsResponse = await productAPI.getProductsBySeller(sellerId);
-            if (productsResponse.data.products && Array.isArray(productsResponse.data.products)) {
-              setMyAds(productsResponse.data.products);
-            }
-          }
-        }
-      } catch (error) {
-        console.error("Failed to fetch ads:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
+function EditListingModal({ listing, onClose, onSaved }) {
+  const [form, setForm] = useState({
+    title: listing.title || "",
+    price: listing.price ?? "",
+    condition: listing.condition || "Good",
+    location: listing.location || "",
+    description: listing.description || "",
+  });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
-    fetchUserAndProducts();
-  }, []);
+  const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
 
-  // Listen for theme changes
-  useEffect(() => {
-    const onThemeChange = (event) => {
-      setDarkMode(Boolean(event.detail?.darkMode));
-    };
-    window.addEventListener("themechange", onThemeChange);
-    return () => window.removeEventListener("themechange", onThemeChange);
-  }, []);
-
-  useEffect(() => subscribeCurrencyChange(setCurrency), []);
-
-  const deleteAd = async (id) => {
-    if (!confirm("Are you sure you want to delete this ad?")) return;
-
+  const save = async (e) => {
+    e.preventDefault();
+    const price = Number(form.price);
+    if (!form.title.trim() || !Number.isFinite(price) || price < 0) {
+      setError("Add a title and a price of 0 or more.");
+      return;
+    }
+    setSaving(true);
+    setError("");
     try {
-      await productAPI.deleteProduct(id);
-      setMyAds(myAds.filter((ad) => ad.id !== id));
-    } catch (error) {
-      console.error("Failed to delete ad:", error);
-      alert("Failed to delete ad. Please try again.");
+      const res = await productAPI.updateProduct(listing.id, {
+        title: form.title.trim(),
+        price,
+        condition: form.condition,
+        location: form.location.trim(),
+        description: form.description.trim(),
+      });
+      onSaved(res.data.product);
+    } catch (err) {
+      setError(err.response?.data?.message || "Couldn't save changes. Please try again.");
+      setSaving(false);
     }
   };
 
-  // Render component UI
+  const field = "mt-1 w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500";
+
   return (
-    <div className={`${darkMode ? "bg-slate-950 text-slate-100" : "bg-gray-50"}`}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+      <form onSubmit={save} className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+        <div className="flex items-center justify-between">
+          <h2 id="edit-title" className="text-lg font-semibold text-gray-900">Edit listing</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="rounded-full p-1 text-gray-400 hover:bg-gray-100">
+            <X size={18} />
+          </button>
+        </div>
+        <div className="mt-4 space-y-3">
+          <label className="block text-sm font-medium text-gray-700">
+            Title
+            <input className={field} value={form.title} onChange={set("title")} maxLength={100} required />
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block text-sm font-medium text-gray-700">
+              Price (₹)
+              <input className={field} type="number" min="0" value={form.price} onChange={set("price")} required />
+            </label>
+            <label className="block text-sm font-medium text-gray-700">
+              Condition
+              <select className={field} value={form.condition} onChange={set("condition")}>
+                {CONDITION_OPTIONS.map((c) => <option key={c}>{c}</option>)}
+              </select>
+            </label>
+          </div>
+          <label className="block text-sm font-medium text-gray-700">
+            Location
+            <input className={field} value={form.location} onChange={set("location")} />
+          </label>
+          <label className="block text-sm font-medium text-gray-700">
+            Description
+            <textarea className={`${field} h-28 resize-none`} value={form.description} onChange={set("description")} maxLength={2000} />
+          </label>
+          {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
+        </div>
+        <div className="mt-6 flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100">Cancel</button>
+          <button type="submit" disabled={saving} className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-60">
+            {saving ? "Saving…" : "Save changes"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+export default function MyAds() {
+  const navigate = useNavigate();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [currency, setCurrency] = useState(() => getSelectedCurrency());
+  const [tab, setTab] = useState("listings");
+  const [data, setData] = useState({ stats: null, listings: [], orders: [] });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [editing, setEditing] = useState(null);
+  const [busyId, setBusyId] = useState(null);
+
+  useEffect(() => subscribeCurrencyChange(setCurrency), []);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await productAPI.getSellerDashboard();
+      setData({ stats: res.data.stats, listings: res.data.listings || [], orders: res.data.orders || [] });
+    } catch (err) {
+      setError(err.response?.status === 401 ? "Log in to see your dashboard." : "Couldn't load your dashboard.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!localStorage.getItem("token")) {
+      navigate("/login");
+      return;
+    }
+    load();
+  }, [load, navigate]);
+
+  const handleSearchSubmit = (event) => {
+    event.preventDefault();
+    const q = searchQuery.trim();
+    navigate(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
+  };
+
+  const replaceListing = (updated) => {
+    setData((d) => ({
+      ...d,
+      listings: d.listings.map((l) => (l.id === updated.id ? { ...l, ...updated, views: l.views } : l)),
+    }));
+  };
+
+  const setStatus = async (listing, status) => {
+    setBusyId(listing.id);
+    try {
+      const res = await productAPI.updateProduct(listing.id, { status });
+      replaceListing(res.data.product);
+      load();
+    } catch {
+      setError("Couldn't update the listing. Please try again.");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const deleteListing = async (listing) => {
+    if (!window.confirm(`Delete "${listing.title}"? This can't be undone.`)) return;
+    setBusyId(listing.id);
+    try {
+      await productAPI.deleteProduct(listing.id);
+      load();
+    } catch {
+      setError("Couldn't delete the listing. Please try again.");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const { stats, listings, orders } = data;
+  const money = (v) => formatCurrency(v, currency);
+
+  return (
+    <div className="min-h-screen bg-gray-50">
       <Header
         activePage="my-ads"
         searchQuery={searchQuery}
@@ -89,105 +204,162 @@ export default function MyAds() {
         onPostAdClick={() => navigate("/post-ad")}
       />
 
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="flex justify-between items-center mb-8">
+      <div className="mx-auto max-w-7xl px-4 py-8">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className={`text-3xl font-bold ${darkMode ? "text-white" : "text-gray-900"}`}>
-              My Ads
-            </h1>
-            <p className={`text-sm mt-1 ${darkMode ? "text-slate-400" : "text-gray-500"}`}>
-              Manage your posted listings
-            </p>
+            <h1 className="text-3xl font-bold text-gray-900">Seller dashboard</h1>
+            <p className="mt-1 text-sm text-gray-500">Your listings, views and orders in one place</p>
           </div>
-          <button
-            onClick={() => navigate("/post-ad")}
-            className="bg-teal-600 text-white px-6 py-3 rounded-lg hover:bg-teal-700 transition font-semibold"
-          >
-            + Post New Ad
+          <button onClick={() => navigate("/post-ad")} className="rounded-lg bg-teal-600 px-5 py-2.5 font-semibold text-white transition hover:bg-teal-700">
+            + Post new ad
           </button>
         </div>
 
-        {loading ? (
-          <div className="flex justify-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-600"></div>
+        {error && (
+          <div className="mb-6 flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+            {error}
+            <button onClick={load} className="font-semibold hover:underline">Retry</button>
           </div>
-        ) : myAds.length === 0 ? (
-          <div className={`flex flex-col items-center justify-center py-20 rounded-xl ${
-            darkMode ? "bg-slate-900" : "bg-white"
-          } border ${darkMode ? "border-slate-700" : "border-gray-200"}`}>
-            <span className="text-5xl mb-4">📋</span>
-            <p className="font-semibold text-lg">No ads posted yet</p>
-            <p className={`text-sm mt-1 ${darkMode ? "text-slate-400" : "text-gray-500"}`}>
-              Start by clicking "Post New Ad"
-            </p>
+        )}
+
+        {stats && (
+          <div className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-5">
+            <StatCard icon={<Package size={14} />} label="Listings" value={stats.totalListings} />
+            <StatCard icon={<Tag size={14} />} label="Active" value={stats.active} />
+            <StatCard icon={<Eye size={14} />} label="Views" value={stats.totalViews} />
+            <StatCard icon={<ShoppingBag size={14} />} label="Orders" value={stats.orders} />
+            <StatCard icon={<IndianRupee size={14} />} label="Revenue" value={money(stats.revenue)} />
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {myAds.map((ad) => (
-              <div
-                key={ad.id}
-                className={`rounded-xl overflow-hidden hover:shadow-lg transition cursor-pointer border ${
-                  darkMode
-                    ? "bg-slate-900 border-slate-700 hover:border-teal-600"
-                    : "bg-white border-gray-200 hover:border-teal-600"
-                }`}
-              >
-                <div className="relative bg-gray-300 h-48 overflow-hidden">
-                  <img
-                    src={ad.image || ad.images?.[0]?.url || ad.photos?.[0] || "https://via.placeholder.com/400x300?text=No+Image"}
-                    alt={ad.title}
-                    className="w-full h-full object-cover hover:scale-105 transition duration-300"
-                  />
-                  <div className={`absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-semibold ${
-                    ad.featured
-                      ? "bg-yellow-100 text-yellow-800"
-                      : "bg-gray-100 text-gray-800"
-                  }`}>
-                    {ad.featured ? "⭐ Featured" : "Active"}
-                  </div>
-                </div>
+        )}
 
-                <div className="p-4">
-                  <p className={`font-semibold line-clamp-2 ${darkMode ? "text-white" : "text-gray-900"}`}>
-                    {ad.title}
-                  </p>
-                  <p className="text-teal-600 font-bold text-lg mt-2">
-                    {formatCurrency(ad.price, currency)}
-                  </p>
+        <div className="mb-4 flex gap-2 border-b border-gray-200" role="tablist">
+          {[
+            ["listings", `Listings (${listings.length})`],
+            ["orders", `Orders (${orders.length})`],
+          ].map(([key, label]) => (
+            <button
+              key={key}
+              role="tab"
+              aria-selected={tab === key}
+              onClick={() => setTab(key)}
+              className={`-mb-px border-b-2 px-4 py-2 text-sm font-semibold transition ${
+                tab === key ? "border-teal-600 text-teal-700" : "border-transparent text-gray-500 hover:text-gray-700"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
 
-                  <div className={`flex gap-2 mt-2 text-xs ${darkMode ? "text-slate-400" : "text-gray-500"}`}>
-                    <span>{ad.category}</span>
-                    <span>•</span>
-                    <span>{ad.time || "Just now"}</span>
-                  </div>
-
-                  {ad.condition && (
-                    <p className={`text-sm mt-2 ${darkMode ? "text-slate-300" : "text-gray-600"}`}>
-                      Condition: <span className="font-medium">{ad.condition}</span>
+        {loading && !stats ? (
+          <div className="space-y-3" aria-hidden="true">
+            {[0, 1, 2].map((i) => <div key={i} className="h-24 animate-pulse rounded-2xl bg-white" />)}
+          </div>
+        ) : tab === "listings" ? (
+          listings.length === 0 ? (
+            <div className="rounded-2xl border border-gray-200 bg-white py-16 text-center">
+              <p className="text-lg font-semibold text-gray-800">No ads posted yet</p>
+              <p className="mt-1 text-sm text-gray-500">Post your first ad and it will show up here.</p>
+            </div>
+          ) : (
+            <ul className="space-y-3">
+              {listings.map((l) => (
+                <li key={l.id} className="flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-4 sm:flex-row sm:items-center">
+                  <img src={l.image} alt="" className="h-20 w-full rounded-xl object-cover sm:w-28" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="truncate font-semibold text-gray-900">{l.title}</p>
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${STATUS_STYLES[l.status] || STATUS_STYLES.inactive}`}>
+                        {l.status}
+                      </span>
+                      {l.featured && <span className="rounded-full bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-700">Featured</span>}
+                    </div>
+                    <p className="mt-1 font-bold text-teal-600">{money(l.price)}</p>
+                    <p className="mt-1 flex flex-wrap items-center gap-3 text-xs text-gray-500">
+                      <span className="flex items-center gap-1"><Eye size={12} /> {l.views} views</span>
+                      <span>{l.category}</span>
+                      <span>Posted {l.time}</span>
                     </p>
-                  )}
-
-                  <div className="flex gap-2 mt-4">
-                    <button
-                      onClick={() => navigate(`/product/${ad.id}`)}
-                      className="flex-1 bg-teal-50 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400 px-3 py-2 rounded-lg hover:bg-teal-100 dark:hover:bg-teal-900/50 transition font-medium text-sm"
-                    >
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button onClick={() => navigate(`/product/${l.id}`)} className="rounded-lg bg-gray-100 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200">
                       View
                     </button>
-                    <button
-                      onClick={() => deleteAd(ad.id)}
-                      className="flex-1 bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-400 px-3 py-2 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/50 transition font-medium text-sm"
-                    >
-                      Delete
+                    <button onClick={() => setEditing(l)} className="flex items-center gap-1 rounded-lg bg-teal-50 px-3 py-2 text-sm font-medium text-teal-700 hover:bg-teal-100">
+                      <Pencil size={14} /> Edit
+                    </button>
+                    {l.status === "sold" ? (
+                      <button disabled={busyId === l.id} onClick={() => setStatus(l, "active")} className="flex items-center gap-1 rounded-lg bg-gray-100 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200 disabled:opacity-50">
+                        <RotateCcw size={14} /> Relist
+                      </button>
+                    ) : (
+                      <button disabled={busyId === l.id} onClick={() => setStatus(l, "sold")} className="flex items-center gap-1 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50">
+                        <CheckCircle2 size={14} /> Mark sold
+                      </button>
+                    )}
+                    <button disabled={busyId === l.id} onClick={() => deleteListing(l)} aria-label={`Delete ${l.title}`} className="rounded-lg bg-red-50 px-3 py-2 text-red-600 hover:bg-red-100 disabled:opacity-50">
+                      <Trash2 size={14} />
                     </button>
                   </div>
-                </div>
-              </div>
-            ))}
+                </li>
+              ))}
+            </ul>
+          )
+        ) : orders.length === 0 ? (
+          <div className="rounded-2xl border border-gray-200 bg-white py-16 text-center">
+            <p className="text-lg font-semibold text-gray-800">No orders yet</p>
+            <p className="mt-1 text-sm text-gray-500">When someone buys one of your items, it shows up here.</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+            <table className="w-full min-w-[640px] text-left text-sm">
+              <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                <tr>
+                  <th className="px-4 py-3">Order</th>
+                  <th className="px-4 py-3">Buyer</th>
+                  <th className="px-4 py-3">Items</th>
+                  <th className="px-4 py-3">Amount</th>
+                  <th className="px-4 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {orders.map((o) => (
+                  <tr key={o.id}>
+                    <td className="px-4 py-3">
+                      <p className="font-medium text-gray-900">{o.orderNumber}</p>
+                      <p className="text-xs text-gray-500">{new Date(o.createdAt).toLocaleDateString()}</p>
+                    </td>
+                    <td className="px-4 py-3 text-gray-700">
+                      {o.buyer}
+                      {o.city && <span className="block text-xs text-gray-500">{o.city}</span>}
+                    </td>
+                    <td className="px-4 py-3 text-gray-700">
+                      {o.items.map((i, idx) => <p key={idx}>{i.title} × {i.quantity}</p>)}
+                    </td>
+                    <td className="px-4 py-3 font-semibold text-gray-900">{money(o.amount)}</td>
+                    <td className="px-4 py-3">
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${ORDER_STATUS_STYLES[o.orderStatus] || ""}`}>
+                        {o.orderStatus}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </div>
+
+      {editing && (
+        <EditListingModal
+          listing={editing}
+          onClose={() => setEditing(null)}
+          onSaved={(updated) => {
+            replaceListing(updated);
+            setEditing(null);
+          }}
+        />
+      )}
     </div>
   );
 }
-
