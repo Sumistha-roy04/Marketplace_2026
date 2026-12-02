@@ -60,10 +60,10 @@ export default function About() {
               Simple, Fast & Local
             </h2>
             <ul className="space-y-3 text-gray-600 text-sm">
-              <li>âœ” List items in seconds</li>
-              <li>âœ” Discover nearby deals instantly</li>
-              <li>âœ” Chat and meet locally</li>
-              <li>âœ” No middlemen, no hassle</li>
+              <li>✔ List items in seconds</li>
+              <li>✔ Discover nearby deals instantly</li>
+              <li>✔ Chat and meet locally</li>
+              <li>✔ No middlemen, no hassle</li>
             </ul>
           </div>
 

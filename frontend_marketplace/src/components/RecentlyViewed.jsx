@@ -22,7 +22,7 @@ export default function RecentlyViewed() {
     <section className="bg-white py-12">
       <div className="max-w-6xl mx-auto px-4">
         <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-6">
-          ðŸ• Recently Viewed</h2>
+          🕐 Recently Viewed</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4">
           {recently.map((product) => (
             <Link

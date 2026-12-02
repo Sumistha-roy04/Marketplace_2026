@@ -12,7 +12,7 @@ export default function SavedSearchesWidget() {
   // Render component UI
   return (
     <div className="bg-teal-50 border border-teal-100 rounded-lg p-4">
-      <h3 className="text-sm font-semibold text-gray-900 mb-3">â­ Your Saved Searches</h3>
+      <h3 className="text-sm font-semibold text-gray-900 mb-3">⭐ Your Saved Searches</h3>
       <div className="space-y-2">
         {saved.map((item) => (
           <div key={item.query} className="flex items-center justify-between gap-2">

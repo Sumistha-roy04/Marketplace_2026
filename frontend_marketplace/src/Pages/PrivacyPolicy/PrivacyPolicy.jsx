@@ -137,7 +137,7 @@ export default function PrivacyPolicy() {
 
           <section>
             <h2 className="flex items-center gap-2 text-lg font-semibold mb-3">
-              <span className="text-teal-600">â‘¥</span>
+              <span className="text-teal-600">⑥</span>
               Information Transfers
             </h2>
 
@@ -149,7 +149,7 @@ export default function PrivacyPolicy() {
 
           <section>
             <h2 className="flex items-center gap-2 text-lg font-semibold mb-3">
-              <span className="text-teal-600">â‘¦</span>
+              <span className="text-teal-600">⑦</span>
               Policy Updates
             </h2>
 
