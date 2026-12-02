@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { User, FileText, Package, LogOut, MessageSquare, ShoppingCart } from "lucide-react";
+import { User, FileText, Package, LogOut, MessageSquare, ShoppingCart, ShieldCheck } from "lucide-react";
 import CategoriesModal from "./CategoriesModal.jsx";
 import CartModal from "./CartModal.jsx";
 import ChatModal from "./ChatModal.jsx";
@@ -234,8 +234,13 @@ function Header({
                       <User size={18} /><span>My Account</span>
                     </Link>
                     <Link to="/my-ads" onClick={() => setShowAccountMenu(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 rounded-lg transition">
-                      <FileText size={18} /><span>My Ads</span>
+                      <FileText size={18} /><span>Seller dashboard</span>
                     </Link>
+                    {user.role === "admin" && (
+                      <Link to="/admin" onClick={() => setShowAccountMenu(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 rounded-lg transition">
+                        <ShieldCheck size={18} /><span>Admin panel</span>
+                      </Link>
+                    )}
                     <Link to="/order-status" onClick={() => setShowAccountMenu(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-teal-50 hover:text-teal-600 rounded-lg transition">
                       <Package size={18} /><span>Orders</span>
                     </Link>

@@ -100,6 +100,18 @@ export const orderAPI = {
   getAllOrders: () => apiClient.get('/orders/admin/all'),
 };
 
+// Admin panel (the server checks the admin role)
+const cleanParams = (params = {}) => Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== ''));
+
+export const adminAPI = {
+  getStats: () => apiClient.get('/admin/stats'),
+  getProducts: (params) => apiClient.get('/admin/products', { params: cleanParams(params) }),
+  moderateProduct: (id, change) => apiClient.patch(`/admin/products/${id}`, change),
+  getUsers: (params) => apiClient.get('/admin/users', { params: cleanParams(params) }),
+  setUserActive: (id, isActive) => apiClient.patch(`/admin/users/${id}`, { isActive }),
+  getOrders: (params) => apiClient.get('/admin/orders', { params: cleanParams(params) }),
+};
+
 // Product review endpoints
 export const reviewAPI = {
   getProductReviews: (productId) => apiClient.get(`/reviews/product/${productId}`),
