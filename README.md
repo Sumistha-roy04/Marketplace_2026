@@ -17,8 +17,8 @@ A full-stack buy-and-sell marketplace, similar in spirit to OLX. People can brow
 ## Features
 
 **Buying**
-- Browse by category and sub-category, with filters for price, condition and sort order
-- Full-text search and saved searches
+- Browse by category with server-side filters for price, condition and sort order, 12 listings per page with infinite scroll
+- Server-side search across title, description, tags, location and category, plus saved searches
 - Product pages with photos, specifications, ratings and reviews
 - Cart, wishlist and recently viewed items
 - Checkout where the server recalculates prices, delivery fee, platform fee and 5% GST, so a tampered cart can't change the total
@@ -81,7 +81,7 @@ All routes are under `/api`. 🔒 means a JWT is required, and 🛡️ means the
 | PUT / DELETE | `/users/addresses/:id` 🔒 | Update or remove an address |
 | PATCH | `/users/addresses/:id/default` 🔒 | Set the default address |
 | GET | `/users` 🛡️ | List all users |
-| GET | `/products` | List products (`category`, `search`, `minPrice`, `maxPrice`) |
+| GET | `/products` | Paginated product list. Filters: `category`, `condition`, `location`, `featured`, `search`, `minPrice`, `maxPrice`. Paging: `page`, `limit` (max 48), `sort` (`newest`, `oldest`, `price_asc`, `price_desc`). Returns `total`, `totalPages` and `hasMore`. |
 | GET | `/products/:id` | Product details |
 | GET | `/products/seller/:sellerId` | A seller's listings |
 | POST | `/products` 🔒 | Create a listing (multipart, field `photos`) |
@@ -124,7 +124,7 @@ To make a user an admin, set `role: "admin"` on their document in the `users` co
 ## Tests and CI
 
 ```bash
-cd backend && npm test                                  # 24 tests
+cd backend && npm test                                  # 32 tests
 cd frontend_marketplace && npm run lint && npm run build
 ```
 

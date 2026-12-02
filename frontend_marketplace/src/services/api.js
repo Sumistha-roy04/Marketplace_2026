@@ -54,13 +54,12 @@ export const userAPI = {
 
 // Product listing and management endpoints
 export const productAPI = {
+  // filters: { category, search, minPrice, maxPrice, condition, location, featured, sort, page, limit }
   getAllProducts: (filters = {}) => {
     const params = new URLSearchParams();
-    if (filters.category) params.append('category', filters.category);
-    if (filters.search) params.append('search', filters.search);
-    if (filters.minPrice) params.append('minPrice', filters.minPrice);
-    if (filters.maxPrice) params.append('maxPrice', filters.maxPrice);
-    if (filters.status) params.append('status', filters.status);
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') params.append(key, value);
+    });
     return apiClient.get(`/products?${params.toString()}`);
   },
   getProductById: (productId) => apiClient.get(`/products/${productId}`),

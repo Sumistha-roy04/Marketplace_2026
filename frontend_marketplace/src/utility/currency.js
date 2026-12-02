@@ -23,7 +23,7 @@ function parseAmount(value) {
   const amount = Number(raw.replace(/[^0-9.]/g, '')) || 0;
 
   if (raw.includes('₹')) return { amount, currency: 'INR' };
-  if (raw.includes('â‚¬')) return { amount, currency: 'EUR' };
+  if (raw.includes('€')) return { amount, currency: 'EUR' };
   return { amount, currency: 'USD' };
 }
 
