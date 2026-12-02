@@ -117,16 +117,18 @@ npm install
 npm run dev
 ```
 
+To fill the database with 29 realistic demo listings (with matching photos), run `npm run seed` in `backend/`. Add `-- --reset` to delete all products and reviews first.
+
 To make a user an admin, set `role: "admin"` on their document in the `users` collection.
 
 ## Tests and CI
 
 ```bash
-cd backend && npm test                                  # 20 API tests
+cd backend && npm test                                  # 24 tests
 cd frontend_marketplace && npm run lint && npm run build
 ```
 
-The backend tests cover auth, admin-only routes, order totals and input validation. They mock the database, so they run in about a second with no MongoDB needed. GitHub Actions runs the tests, `npm audit`, lint and the production build on every push and pull request.
+The backend tests cover auth, admin-only routes, order totals, input validation and the seed data. They mock the database, so they run in about a second with no MongoDB needed. GitHub Actions runs the tests, `npm audit`, lint and the production build on every push and pull request.
 
 ## Deployment
 
