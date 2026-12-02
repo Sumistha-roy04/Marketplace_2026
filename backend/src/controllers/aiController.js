@@ -1,6 +1,6 @@
-// AI endpoints. Inputs are validated here; model calls live in services/aiService.js.
+// Smart search endpoints. Inputs are validated here; the parsing lives in services/.
 import { asyncHandler } from '../utils/asyncHandler.js';
-import { aiEnabled, parseSearchIntent, toAIError } from '../services/aiService.js';
+import { aiEnabled, parseSearchIntent } from '../services/aiService.js';
 
 const fail = (message, status = 400) => {
   const error = new Error(message);
@@ -11,7 +11,8 @@ const fail = (message, status = 400) => {
 export const MAX_QUERY_LENGTH = 200;
 
 export const getAIStatus = (req, res) => {
-  res.json({ success: true, enabled: aiEnabled() });
+  // Smart search is always available (rules without a key); `ai` says whether Claude is used
+  res.json({ success: true, enabled: true, ai: aiEnabled() });
 };
 
 // "cheap road bike under 10k in pune" -> { keywords, category, maxPrice, location, sort, summary }
@@ -20,10 +21,6 @@ export const searchIntent = asyncHandler(async (req, res) => {
   if (!query) fail('Search text is required');
   if (query.length > MAX_QUERY_LENGTH) fail(`Search text cannot exceed ${MAX_QUERY_LENGTH} characters`);
 
-  try {
-    const intent = await parseSearchIntent(query);
-    res.json({ success: true, intent });
-  } catch (err) {
-    throw toAIError(err);
-  }
+  const intent = await parseSearchIntent(query);
+  res.json({ success: true, intent });
 });

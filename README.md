@@ -20,7 +20,7 @@ A full-stack buy-and-sell marketplace, similar in spirit to OLX. People can brow
 ## Features
 
 **AI**
-- Smart search: type a sentence like "cheap bike under 2 lakh in Pune" and Claude turns it into filters (category, price range, location, condition, sort, plus keyword synonyms) using structured outputs. The filters show as chips you can remove, with a one-click fallback to an exact keyword search. Repeat searches are cached for an hour, it's rate limited per IP, and it switches itself off when no API key is set
+- Smart search: type a sentence like "cheap bike under 2 lakh in Pune" and it becomes filters (category, price range, location, condition, sort, plus keyword synonyms such as bike, bicycle and motorcycle). The filters show as chips you can remove, with a one-click fallback to an exact keyword search. It works for free out of the box with a built-in rule-based parser that understands Indian price words (k, lakh, crore) and city names. Add an `ANTHROPIC_API_KEY` and Claude takes over using structured outputs, falling back to the rules if the AI call fails. Results are cached for an hour and rate limited per IP
 
 **Buying**
 - Browse by category with server-side filters for price, condition and sort order, 12 listings per page with infinite scroll
@@ -103,7 +103,7 @@ All routes are under `/api`. 🔒 means a JWT is required, and 🛡️ means the
 | POST | `/payments/razorpay/verify` 🔒 | Check Razorpay's signature and mark the order paid |
 | POST | `/payments/razorpay/cancel` 🔒 | Cancel an unpaid order when the buyer closes the payment window |
 | POST | `/payments/razorpay/webhook` | Razorpay webhook (`payment.captured`, `payment.failed`), signature checked over the raw body |
-| GET | `/ai/status` | Whether AI features are switched on |
+| GET | `/ai/status` | Smart search is always on; `ai` says whether Claude is used |
 | POST | `/ai/search-intent` | Turn a plain-English search into catalogue filters (`keywords`, `category`, `minPrice`, `maxPrice`, `location`, `condition`, `sort`) |
 | GET | `/admin/stats` 🛡️ | Counts of users, listings and orders by status, plus revenue |
 | GET / PATCH | `/admin/products`, `/admin/products/:id` 🛡️ | List any listing (`status`, `search`, `page`), change its status or feature it |
@@ -152,7 +152,7 @@ Create a free Razorpay account, switch the dashboard to **Test mode**, and copy 
 
 ### AI features (optional)
 
-Create an API key at console.anthropic.com and set it as `ANTHROPIC_API_KEY` in `backend/.env` (or on your host). Smart search then turns on automatically. `AI_MODEL` picks a different Claude model and `AI_SEARCH_RATE_LIMIT` sets smart searches per IP per hour (default 60). Without a key, search works as a normal keyword search.
+Smart search works without any key using the built-in rule-based parser. To use Claude instead, create an API key at console.anthropic.com and set it as `ANTHROPIC_API_KEY` in `backend/.env` (or on your host). `AI_MODEL` picks a different Claude model and `AI_SEARCH_RATE_LIMIT` sets smart searches per IP per hour (default 60). If the AI call fails, the rule-based parser answers instead.
 
 To make your account an admin, register on the site and then run `npm run make-admin -- you@example.com` in `backend/`. On a host without a shell, set `ADMIN_EMAIL` and restart instead.
 
