@@ -31,7 +31,7 @@ A full-stack buy-and-sell marketplace, similar in spirit to OLX. People can brow
 **Accounts and security**
 - Register and log in with JWT auth. Passwords are hashed with bcrypt.
 - Saved delivery addresses with a default address
-- Admin role for listing all users and orders and updating order status
+- Admin panel: overview stats, hide or archive listings, choose featured deals, suspend users, and update order status and tracking. Suspended users can't log in.
 - Login and register are rate limited
 
 **UI**
@@ -85,6 +85,10 @@ All routes are under `/api`. 🔒 means a JWT is required, and 🛡️ means the
 | GET / PUT | `/users/wishlist` 🔒 | Read or replace your saved wishlist (`productIds`) |
 | POST | `/users/wishlist/merge` 🔒 | Merge a browser wishlist into your saved one |
 | GET | `/users` 🛡️ | List all users |
+| GET | `/admin/stats` 🛡️ | Counts of users, listings and orders by status, plus revenue |
+| GET / PATCH | `/admin/products`, `/admin/products/:id` 🛡️ | List any listing (`status`, `search`, `page`), change its status or feature it |
+| GET / PATCH | `/admin/users`, `/admin/users/:id` 🛡️ | List users (`search`, `page`), suspend or restore an account |
+| GET | `/admin/orders` 🛡️ | List orders (`status`, `page`) |
 | GET | `/products` | Paginated product list. Filters: `category`, `condition`, `location`, `featured`, `search`, `minPrice`, `maxPrice`. Paging: `page`, `limit` (max 48), `sort` (`newest`, `oldest`, `price_asc`, `price_desc`). Returns `total`, `totalPages` and `hasMore`. |
 | GET | `/products/dashboard` 🔒 | Seller dashboard: stats, your listings with view counts, and orders for your items |
 | GET | `/products/:id` | Product details (counts a view unless you are the seller) |
@@ -122,6 +126,8 @@ npm install
 npm run dev
 ```
 
+To make your account an admin, register on the site and then run `npm run make-admin -- you@example.com` in `backend/`. On a host without a shell, set `ADMIN_EMAIL` and restart instead.
+
 To fill the database with 29 realistic demo listings (with matching photos), run `npm run seed` in `backend/`. Add `-- --reset` to delete all products and reviews first.
 
 To make a user an admin, set `role: "admin"` on their document in the `users` collection.
@@ -129,7 +135,7 @@ To make a user an admin, set `role: "admin"` on their document in the `users` co
 ## Tests and CI
 
 ```bash
-cd backend && npm test                                  # 47 tests
+cd backend && npm test                                  # 54 tests
 cd frontend_marketplace && npm run lint && npm run build
 ```
 

@@ -129,10 +129,13 @@ const getOrderById = asyncHandler(async (req, res) => {
 // Update order status and tracking
 const updateOrderStatus = asyncHandler(async (req, res) => {
   const { orderStatus, trackingNumber } = req.body;
+  const update = {};
+  if (orderStatus !== undefined) update.orderStatus = orderStatus;
+  if (trackingNumber !== undefined) update.trackingNumber = String(trackingNumber).trim().slice(0, 60);
 
   const order = await Order.findByIdAndUpdate(
     req.params.id,
-    { orderStatus, trackingNumber },
+    update,
     { new: true, runValidators: true }
   );
 
