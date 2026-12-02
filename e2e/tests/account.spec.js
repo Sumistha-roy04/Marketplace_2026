@@ -24,8 +24,10 @@ test('the cart is saved to the account and shows up in a new browser', async ({ 
   await page.getByRole('button', { name: 'Login', exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
 
-  await page.locator('.product-card').first().getByRole('button', { name: 'View Product' }).click();
-  const title = (await page.locator('h1').first().textContent()).trim();
+  const card = page.locator('.product-card').first();
+  const title = (await card.locator('.product-card__title').textContent()).trim();
+  await card.getByRole('button', { name: 'View Product' }).click();
+  await expect(page.getByRole('heading', { name: title })).toBeVisible();
   await page.getByRole('button', { name: 'Add to Cart' }).first().click();
 
   // Wait until the debounced save reaches the server
