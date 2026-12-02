@@ -18,7 +18,8 @@ import {
   subscribeMarketplaceStore,
   getAddresses,
 } from "../../utility/marketplaceStore.js";
-import { orderAPI } from "../../services/api.js";
+import { orderAPI, paymentAPI } from "../../services/api.js";
+import { openRazorpayCheckout } from "../../utility/razorpay.js";
 
 /**
  * Checkout page
@@ -33,7 +34,21 @@ export default function Checkout() {
   const navigate = useNavigate();
 
   const [cart, setCart] = useState([]);
-  const [paymentMethod, setPaymentMethod] = useState("upi");
+  const [paymentMethod, setPaymentMethod] = useState("cod");
+  const [payments, setPayments] = useState({ enabled: false, testMode: false });
+  const [placing, setPlacing] = useState(false);
+  const [checkoutError, setCheckoutError] = useState("");
+
+  // Is online payment switched on? Default to it when it is.
+  useEffect(() => {
+    paymentAPI
+      .getConfig()
+      .then((res) => {
+        setPayments({ enabled: Boolean(res.data.enabled), testMode: Boolean(res.data.testMode) });
+        if (res.data.enabled) setPaymentMethod("razorpay");
+      })
+      .catch(() => {});
+  }, []);
   const [serverTotals, setServerTotals] = useState(null);
 
   const [currency, setCurrency] = useState(() =>
@@ -232,58 +247,81 @@ export default function Checkout() {
     removeFromCart(itemId);
   };
 
-  // Checkout
-  const handleCheckout = async () => {
-    const token =
-      localStorage.getItem("token");
+  const orderPayload = () => ({
+    items: cart.map((item) => ({
+      product: item.id,
+      title: item.title,
+      image: item.image,
+      quantity: item.qty,
+      price: item.price,
+    })),
+    shippingAddress: { ...form, country: "India" },
+  });
 
-    if (!token) {
-      alert("Please login first");
-      return;
-    }
+  const finishOrder = (orderId) => {
+    clearCartItems();
+    setCart([]);
+    navigate(`/order-status?order=${orderId}`);
+  };
 
-    if (cart.length === 0) {
-      alert("Your cart is empty");
-      return;
-    }
-
-    const payload = {
-      items: cart.map((item) => ({
-        product: item.id,
-        title: item.title,
-        image: item.image,
-        quantity: item.qty,
-        price: item.price,
-      })),
-
-      shippingAddress: {
-        ...form,
-        country: "India",
-      },
-
-      paymentMethod,
-      totalAmount: total,
-    };
-
+  const payOnline = async () => {
+    const res = await paymentAPI.createRazorpayOrder(orderPayload());
+    const { orderId, orderNumber, razorpay } = res.data;
+    let result;
     try {
-      const res = await orderAPI.createOrder(payload);
+      result = await openRazorpayCheckout({
+        keyId: razorpay.keyId,
+        orderId: razorpay.orderId,
+        amount: razorpay.amount,
+        currency: razorpay.currency,
+        description: `Order ${orderNumber}`,
+        prefill: { name: form.name, email: form.email, contact: form.phone },
+      });
+    } catch (err) {
+      // Payment failed inside Razorpay; cancel the unpaid order and let the buyer try again
+      paymentAPI.cancel(orderId).catch(() => {});
+      throw err;
+    }
+    if (result.dismissed) {
+      paymentAPI.cancel(orderId).catch(() => {});
+      setCheckoutError("Payment cancelled. Your cart is still here.");
+      return;
+    }
+    await paymentAPI.verify({ orderId, ...result });
+    finishOrder(orderId);
+  };
 
-      if (res.data && res.data.success) {
-        clearCartItems();
+  const payOnDelivery = async () => {
+    const res = await orderAPI.createOrder({ ...orderPayload(), paymentMethod: "cod" });
+    const id = res.data?.order?._id || res.data?.order?.id;
+    if (!id) throw new Error(res.data?.message || "Checkout failed");
+    finishOrder(id);
+  };
 
-        setCart([]);
+  const handleCheckout = async () => {
+    setCheckoutError("");
+    if (!localStorage.getItem("token")) {
+      navigate("/login");
+      return;
+    }
+    if (cart.length === 0) {
+      setCheckoutError("Your cart is empty.");
+      return;
+    }
+    const missing = ["name", "phone", "street", "city", "zipCode"].filter((f) => !String(form[f] || "").trim());
+    if (missing.length) {
+      setCheckoutError("Please fill in your delivery address first.");
+      return;
+    }
 
-        alert("Order placed successfully!");
-        if (res.data.order && (res.data.order._id || res.data.order.id)) {
-          const id = res.data.order._id || res.data.order.id;
-          navigate(`/order-status?order=${id}`);
-        }
-      } else {
-        alert(res.data?.message || "Checkout failed");
-      }
+    setPlacing(true);
+    try {
+      if (paymentMethod === "razorpay") await payOnline();
+      else await payOnDelivery();
     } catch (error) {
-      console.error("Order create failed", error);
-      alert("Network error, please try again");
+      setCheckoutError(error.response?.data?.message || error.message || "Something went wrong. Please try again.");
+    } finally {
+      setPlacing(false);
     }
   };
 
@@ -614,39 +652,43 @@ export default function Checkout() {
 
         <div className="bg-white border border-gray-200 rounded-xl p-4 mb-6">
 
-          <div className="grid grid-cols-2 gap-3">
-
-            {[
-              "upi",
-              "credit_card",
-              "debit_card",
-              "wallet",
-            ].map((m) => (
-              <button
-                key={m}
-                onClick={() =>
-                  setPaymentMethod(m)
-                }
-                className={`px-3 py-3 rounded-xl border text-sm capitalize transition ${
-                  paymentMethod === m
-                    ? "border-teal-600 bg-teal-50 text-teal-700"
-                    : "border-gray-200 text-gray-500"
-                }`}
-              >
-                {m.replace("_", " ")}
-              </button>
-            ))}
+          <div className="space-y-3">
+            {payments.enabled && (
+              <PaymentOption
+                selected={paymentMethod === "razorpay"}
+                onSelect={() => setPaymentMethod("razorpay")}
+                title="Pay online"
+                subtitle="UPI, cards, net banking and wallets through Razorpay"
+                badge={payments.testMode ? "Test mode" : null}
+              />
+            )}
+            <PaymentOption
+              selected={paymentMethod === "cod"}
+              onSelect={() => setPaymentMethod("cod")}
+              title="Cash on delivery"
+              subtitle="Pay the seller when your order arrives"
+            />
           </div>
+          {payments.enabled && payments.testMode && paymentMethod === "razorpay" && (
+            <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              Test mode: no real money moves. Use Razorpay&apos;s test UPI ID success@razorpay or a test card from Razorpay&apos;s docs.
+            </p>
+          )}
         </div>
 
         {/* PLACE ORDER */}
 
+        {checkoutError && (
+          <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{checkoutError}</p>
+        )}
         <button
           onClick={handleCheckout}
-          disabled={cart.length === 0}
-          className="w-full bg-teal-600 hover:bg-teal-700 text-white h-12 rounded-xl font-semibold"
+          disabled={cart.length === 0 || placing}
+          className="w-full bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white h-12 rounded-xl font-semibold"
         >
-          Place order &middot; {formatCurrency(serverTotals?.totalAmount ?? total, currency)}
+          {placing
+            ? "Processing…"
+            : `${paymentMethod === "razorpay" ? "Pay" : "Place order"} · ${formatCurrency(serverTotals?.totalAmount ?? total, currency)}`}
         </button>
       </div>
     </div>
@@ -654,6 +696,28 @@ export default function Checkout() {
 }
 
 /* COMPONENTS */
+
+function PaymentOption({ selected, onSelect, title, subtitle, badge }) {
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-pressed={selected}
+      className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition ${
+        selected ? "border-teal-600 bg-teal-50" : "border-gray-200 hover:border-gray-300"
+      }`}
+    >
+      <span className={`h-4 w-4 flex-shrink-0 rounded-full border-2 ${selected ? "border-teal-600 bg-teal-600 ring-2 ring-inset ring-white" : "border-gray-300"}`} />
+      <span className="flex-1">
+        <span className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+          {title}
+          {badge && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-800">{badge}</span>}
+        </span>
+        <span className="block text-xs text-gray-500">{subtitle}</span>
+      </span>
+    </button>
+  );
+}
 
 function SectionHeader({
   step,
