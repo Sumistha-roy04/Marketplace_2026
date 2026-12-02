@@ -5,7 +5,8 @@ import { productAPI } from "../services/api.js";
 
 const PAGE_SIZE = 12;
 
-export function useProductFeed(filters) {
+// Pass { skip: true } to hold off fetching (e.g. while smart search works out the filters).
+export function useProductFeed(filters, { skip = false } = {}) {
   const [products, setProducts] = useState([]);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
@@ -43,8 +44,13 @@ export function useProductFeed(filters) {
   );
 
   useEffect(() => {
+    if (skip) {
+      requestId.current += 1; // ignore any request still in flight
+      setLoading(true);
+      return;
+    }
     fetchPage(1, true);
-  }, [fetchPage]);
+  }, [fetchPage, skip]);
 
   const loadMore = useCallback(() => {
     if (!loading && hasMore) fetchPage(page + 1, false);
