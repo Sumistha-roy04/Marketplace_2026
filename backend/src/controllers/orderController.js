@@ -2,17 +2,19 @@ import Order from '../models/Order.js';
 import Product from '../models/Product.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
-// Create order with price reconciliation from backend (authoritative pricing)
-const createOrder = asyncHandler(async (req, res) => {
-  const { items = [], totalAmount, shippingAddress, paymentMethod, preview } = req.body;
+const badRequest = (message) => {
+  const error = new Error(message);
+  error.status = 400;
+  return error;
+};
 
-  if (!Array.isArray(items) || !items.length) {
-    const error = new Error('Cannot create order with empty cart');
-    error.status = 400;
-    throw error;
-  }
+// Price a cart on the server. The database price always wins over what the client sent.
+// strict: every item must be a real, active product with enough stock (used for online payments,
+// so nobody can pay for an item at a price they made up).
+export const priceItems = async (items, { strict = false } = {}) => {
+  if (!Array.isArray(items) || !items.length) throw badRequest('Cannot create order with empty cart');
+  if (items.length > 50) throw badRequest('Too many items in one order');
 
-  // Reconcile items with authoritative product prices from database
   let itemTotal = 0;
   const reconciledItems = [];
 
@@ -22,52 +24,49 @@ const createOrder = asyncHandler(async (req, res) => {
 
     // Reject negative, fractional or absurd quantities and prices
     if (!Number.isInteger(qty) || qty < 1 || qty > 100) {
-      const error = new Error('Each item quantity must be a whole number between 1 and 100');
-      error.status = 400;
-      throw error;
+      throw badRequest('Each item quantity must be a whole number between 1 and 100');
     }
-    if (!Number.isFinite(price) || price < 0) {
-      const error = new Error('Item price must be a positive number');
-      error.status = 400;
-      throw error;
-    }
-    let validProductId = null;
+    if (!Number.isFinite(price) || price < 0) throw badRequest('Item price must be a positive number');
 
-    // Override with server price if product exists
+    let product = null;
     if (item.product) {
       try {
-        const prod = await Product.findById(item.product);
-        if (prod) {
-          validProductId = prod._id;
-          if (prod.price !== undefined) price = Number(prod.price);
-        }
-      } catch (e) {
-        // Use client price as fallback on lookup error
+        product = await Product.findById(item.product);
+      } catch {
+        product = null;
       }
     }
 
-    const reconciledItem = { 
-      title: item.title,
-      image: item.image,
-      quantity: qty, 
-      price 
-    };
-    
-    if (validProductId) {
-      reconciledItem.product = validProductId;
+    if (strict) {
+      if (!product || product.status !== 'active') throw badRequest(`"${item.title || 'An item'}" is no longer available`);
+      if (Number.isFinite(product.stock) && product.stock < qty) throw badRequest(`Only ${product.stock} left of "${product.title}"`);
     }
+
+    if (product?.price !== undefined) price = Number(product.price);
+    const reconciledItem = {
+      title: product?.title ?? item.title,
+      image: product?.images?.[0]?.url ?? item.image,
+      quantity: qty,
+      price,
+    };
+    if (product) reconciledItem.product = product._id;
 
     reconciledItems.push(reconciledItem);
     itemTotal += price * qty;
   }
 
-  // Calculate fees and totals
   const deliveryFee = itemTotal === 0 ? 0 : itemTotal > 500 ? 0 : 49;
   const platformFee = itemTotal === 0 ? 0 : 20;
   const gst = Math.round(itemTotal * 0.05);
-  const computedTotal = itemTotal + deliveryFee + platformFee + gst;
+  const totalAmount = itemTotal + deliveryFee + platformFee + gst;
 
-  const totals = { itemTotal, deliveryFee, platformFee, gst, totalAmount: computedTotal };
+  return { items: reconciledItems, totals: { itemTotal, deliveryFee, platformFee, gst, totalAmount } };
+};
+
+// Create order with price reconciliation from backend (authoritative pricing)
+const createOrder = asyncHandler(async (req, res) => {
+  const { items = [], shippingAddress, paymentMethod, preview } = req.body;
+  const { items: reconciledItems, totals } = await priceItems(items);
 
   // Return preview without persisting to database
   if (preview === true) {
@@ -79,15 +78,13 @@ const createOrder = asyncHandler(async (req, res) => {
     });
   }
 
-  // Create and save order to database
-  const orderNumber = `ORD-${Date.now()}`;
   const order = new Order({
-    orderNumber,
+    orderNumber: `ORD-${Date.now()}`,
     user: req.userId,
     items: reconciledItems,
-    totalAmount: computedTotal,
+    totalAmount: totals.totalAmount,
     shippingAddress,
-    paymentMethod,
+    paymentMethod: paymentMethod === 'razorpay' ? 'cod' : paymentMethod,
   });
 
   await order.save();
