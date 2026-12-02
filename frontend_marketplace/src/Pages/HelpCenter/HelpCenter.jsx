@@ -24,10 +24,10 @@ const articles = [
 export default function HelpCenter() {
   // Render component UI
   return (
-    <div className="bg-gray-50 min-h-screen">
+    <div className="bg-slate-50 min-h-screen">
       <Header activePage="help" />
 
-      <section className="bg-[#e8f9fb] py-20 px-4 text-center">
+      <section className="bg-brand-50 py-20 px-4 text-center">
         <h1 className="text-3xl md:text-4xl font-bold mb-4">
           How can we help you?
         </h1>
@@ -38,22 +38,22 @@ export default function HelpCenter() {
             placeholder="Search for articles, guides, and more..."
             className="flex-1 px-4 py-3 text-sm focus:outline-none"
           />
-          <button className="bg-teal-600 text-white px-6 text-sm font-medium">
+          <button className="bg-brand-600 text-white px-6 text-sm font-medium">
             Search
           </button>
         </div>
 
-        <p className="text-xs text-gray-600 mt-3">
+        <p className="text-xs text-slate-600 mt-3">
           Popular:
-          <span className="text-teal-600 ml-2 cursor-pointer">
+          <span className="text-brand-600 ml-2 cursor-pointer">
             Safety guidelines
           </span>
           ,
-          <span className="text-teal-600 ml-1 cursor-pointer">
+          <span className="text-brand-600 ml-1 cursor-pointer">
             Payment methods
           </span>
           ,
-          <span className="text-teal-600 ml-1 cursor-pointer">
+          <span className="text-brand-600 ml-1 cursor-pointer">
             Account verification
           </span>
         </p>
@@ -62,7 +62,7 @@ export default function HelpCenter() {
       <section className="max-w-7xl mx-auto px-6 py-14">
         <div className="flex justify-between items-center mb-8">
           <h2 className="text-xl font-semibold">Browse by Category</h2>
-          <span className="text-sm text-teal-600 cursor-pointer">
+          <span className="text-sm text-brand-600 cursor-pointer">
             View all categories →
           </span>
         </div>
@@ -75,11 +75,11 @@ export default function HelpCenter() {
                 key={item.title}
                 className="bg-white rounded-xl shadow p-6 hover:shadow-md transition cursor-pointer"
               >
-                <div className="w-10 h-10 bg-teal-50 text-teal-600 flex items-center justify-center rounded mb-4">
+                <div className="w-10 h-10 bg-brand-50 text-brand-600 flex items-center justify-center rounded mb-4">
                   <IconComponent size={24} strokeWidth={2} />
                 </div>
                 <h3 className="font-semibold mb-1">{item.title}</h3>
-                <p className="text-sm text-gray-600">{item.desc}</p>
+                <p className="text-sm text-slate-600">{item.desc}</p>
               </div>
             );
           })}
@@ -106,13 +106,13 @@ export default function HelpCenter() {
       <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#0f172a] text-white px-6 py-4 rounded-xl shadow-lg flex items-center gap-4">
         <div>
           <p className="text-sm font-medium">Still need help?</p>
-          <p className="text-xs text-gray-300">
+          <p className="text-xs text-slate-300">
             Our support team is available 24/7
           </p>
         </div>
         <Link
           to="/contact"
-          className="bg-teal-600 px-4 py-2 rounded-md text-sm font-medium"
+          className="bg-brand-600 px-4 py-2 rounded-md text-sm font-medium"
         >
           Contact Us
         </Link>

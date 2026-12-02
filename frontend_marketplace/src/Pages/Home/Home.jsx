@@ -72,7 +72,7 @@ function Home() {
 
   // Render component UI
   return (
-    <div className="bg-gray-50 min-h-screen flex flex-col">
+    <div className="bg-slate-50 min-h-screen flex flex-col">
       <Header
         activePage="home"
         searchQuery={searchQuery}
@@ -83,17 +83,53 @@ function Home() {
         showDarkModeToggle
       />
 
-      <div className="p-4 md:p-10 bg-gray-100 text-center">
-        <div
-          className="h-64 md:h-96 rounded-xl bg-cover bg-center relative"
-          style={{ backgroundImage: `url(${HERO_IMAGES[currentSlide]})` }}
-        >
-          <div className="absolute inset-0 bg-black/40 flex flex-col justify-center items-center text-white">
-            <h1 className="text-3xl font-bold">Buy & Sell Anything</h1>
-            <p className="mt-2">Find great deals near you</p>
+      <section className="relative overflow-hidden bg-slate-950">
+        <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-brand-600/40 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-40 right-0 h-96 w-96 rounded-full bg-violet-500/25 blur-3xl" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-6 py-14 md:grid-cols-2 md:py-20">
+          <div className="text-white">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-brand-200">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Thousands of local listings
+            </span>
+            <h1 className="mt-5 text-4xl font-extrabold leading-[1.1] tracking-[-0.03em] md:text-5xl">
+              Buy &amp; sell anything,{" "}
+              <span className="bg-gradient-to-r from-brand-300 to-violet-300 bg-clip-text text-transparent">right near you.</span>
+            </h1>
+            <p className="mt-4 max-w-md text-base text-slate-300">
+              Chat with sellers, pay securely and track every order in one place.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => document.getElementById("listings")?.scrollIntoView({ behavior: "smooth" })}
+                className="rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-brand-50"
+              >
+                Start browsing
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("/post-ad")}
+                className="rounded-lg border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
+              >
+                Sell an item
+              </button>
+            </div>
+          </div>
+          <div className="relative hidden h-80 md:block">
+            {HERO_IMAGES.map((src, i) => (
+              <div
+                key={src}
+                className={`absolute inset-0 rounded-3xl bg-slate-800 bg-cover bg-center shadow-2xl ring-1 ring-white/10 transition-opacity duration-700 ${i === currentSlide ? "opacity-100" : "opacity-0"}`}
+                style={{ backgroundImage: `url(${src}?w=900&q=70&auto=format)` }}
+              />
+            ))}
+            <div className="absolute -bottom-5 -left-5 rounded-2xl bg-white px-4 py-3 shadow-xl">
+              <p className="text-xs text-slate-500">Buyer protection</p>
+              <p className="text-sm font-semibold text-slate-900">Verified sellers &amp; secure checkout</p>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
       <div className="mx-auto w-full max-w-6xl px-6">
         <CategoriesBar
@@ -102,17 +138,17 @@ function Home() {
         />
       </div>
 
-      <div className="max-w-6xl mx-auto w-full p-6">
+      <div id="listings" className="max-w-6xl mx-auto w-full scroll-mt-4 p-6">
         {!usingFallback && !loading && total > 0 && (
-          <p className="mb-4 text-sm text-gray-500">{total} listings</p>
+          <p className="mb-4 text-sm font-medium text-slate-500">{total} listings</p>
         )}
 
         {loading && products.length === 0 ? (
           <ProductGridSkeleton />
         ) : visibleProducts.length === 0 ? (
-          <p className="py-16 text-center text-gray-500">No products available</p>
+          <p className="py-16 text-center text-slate-500">No products available</p>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
             {visibleProducts.map((item, index) => (
               <ProductCard key={item.id ?? index} product={item} />
             ))}

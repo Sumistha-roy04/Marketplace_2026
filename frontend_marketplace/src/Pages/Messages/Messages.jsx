@@ -127,15 +127,15 @@ function Thread({ conversation, me, onBack, onSent }) {
   const p = conversation.product;
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-3 border-b border-gray-200 px-4 py-3">
-        <button onClick={onBack} className="rounded-full p-1 text-gray-500 hover:bg-gray-100 md:hidden" aria-label="Back to conversations">
+      <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3">
+        <button onClick={onBack} className="rounded-full p-1 text-slate-500 hover:bg-slate-100 md:hidden" aria-label="Back to conversations">
           <ArrowLeft size={20} />
         </button>
         {p?.image && <img src={p.image} alt="" className="h-10 w-10 rounded-lg object-cover" />}
         <div className="min-w-0">
-          <p className="truncate font-semibold text-gray-900">{conversation.otherUser.name}</p>
+          <p className="truncate font-semibold text-slate-900">{conversation.otherUser.name}</p>
           {p && (
-            <a href={`/product/${p.id}`} className="block truncate text-xs text-gray-500 hover:text-teal-700">
+            <a href={`/product/${p.id}`} className="block truncate text-xs text-slate-500 hover:text-brand-700">
               {p.title} · {formatCurrency(p.price)}
               {p.status === "sold" && " · Sold"}
             </a>
@@ -143,15 +143,15 @@ function Thread({ conversation, me, onBack, onSent }) {
         </div>
       </div>
 
-      <div className="flex-1 space-y-2 overflow-y-auto bg-gray-50 px-4 py-4" aria-live="polite">
+      <div className="flex-1 space-y-2 overflow-y-auto bg-slate-50 px-4 py-4" aria-live="polite">
         {hasMore && (
-          <button onClick={loadOlder} className="mx-auto block text-xs font-medium text-teal-700 hover:underline">
+          <button onClick={loadOlder} className="mx-auto block text-xs font-medium text-brand-700 hover:underline">
             Load earlier messages
           </button>
         )}
-        {loading && <p className="text-center text-sm text-gray-400">Loading…</p>}
+        {loading && <p className="text-center text-sm text-slate-400">Loading…</p>}
         {!loading && messages.length === 0 && (
-          <p className="pt-10 text-center text-sm text-gray-400">
+          <p className="pt-10 text-center text-sm text-slate-400">
             Say hello and ask about {p?.title || "the item"}.
           </p>
         )}
@@ -159,18 +159,18 @@ function Thread({ conversation, me, onBack, onSent }) {
           const mine = m.sender === me;
           return (
             <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-              <div className={`max-w-[75%] rounded-2xl px-3 py-2 text-sm ${mine ? "rounded-br-sm bg-teal-600 text-white" : "rounded-bl-sm bg-white text-gray-900 shadow-sm"}`}>
+              <div className={`max-w-[75%] rounded-2xl px-3 py-2 text-sm ${mine ? "rounded-br-sm bg-brand-600 text-white" : "rounded-bl-sm bg-white text-slate-900 shadow-sm"}`}>
                 <p className="whitespace-pre-wrap break-words">{m.text}</p>
-                <p className={`mt-1 text-right text-[10px] ${mine ? "text-teal-100" : "text-gray-400"}`}>{timeLabel(m.createdAt)}</p>
+                <p className={`mt-1 text-right text-[10px] ${mine ? "text-brand-100" : "text-slate-400"}`}>{timeLabel(m.createdAt)}</p>
               </div>
             </div>
           );
         })}
-        {otherTyping && <p className="text-xs italic text-gray-400">{conversation.otherUser.name} is typing…</p>}
+        {otherTyping && <p className="text-xs italic text-slate-400">{conversation.otherUser.name} is typing…</p>}
         <div ref={bottomRef} />
       </div>
 
-      <form onSubmit={send} className="flex items-end gap-2 border-t border-gray-200 bg-white p-3">
+      <form onSubmit={send} className="flex items-end gap-2 border-t border-slate-200 bg-white p-3">
         <textarea
           value={text}
           onChange={onChange}
@@ -181,9 +181,9 @@ function Thread({ conversation, me, onBack, onSent }) {
           maxLength={1000}
           placeholder="Write a message"
           aria-label="Message"
-          className="max-h-32 flex-1 resize-none rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+          className="max-h-32 flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
-        <button type="submit" disabled={!text.trim() || sending} aria-label="Send" className="rounded-xl bg-teal-600 p-2.5 text-white hover:bg-teal-700 disabled:opacity-40">
+        <button type="submit" disabled={!text.trim() || sending} aria-label="Send" className="rounded-xl bg-brand-600 p-2.5 text-white hover:bg-brand-700 disabled:opacity-40">
           <Send size={18} />
         </button>
       </form>
@@ -240,7 +240,7 @@ export default function Messages() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50">
+    <div className="flex min-h-screen flex-col bg-slate-50">
       <Header
         activePage="messages"
         searchQuery={searchQuery}
@@ -252,19 +252,19 @@ export default function Messages() {
         onPostAdClick={() => navigate("/post-ad")}
       />
       <div className="mx-auto w-full max-w-6xl flex-1 px-0 py-0 md:px-4 md:py-6">
-        <div className="flex h-[calc(100vh-205px)] min-h-[420px] md:h-[calc(100vh-230px)] overflow-hidden border-gray-200 bg-white md:rounded-2xl md:border">
-          <aside className={`${selected ? "hidden md:flex" : "flex"} w-full flex-col border-r border-gray-200 md:w-80`}>
-            <h1 className="border-b border-gray-200 px-4 py-3 text-lg font-semibold text-gray-900">Messages</h1>
+        <div className="flex h-[calc(100vh-205px)] min-h-[420px] md:h-[calc(100vh-230px)] overflow-hidden border-slate-200 bg-white md:rounded-2xl md:border">
+          <aside className={`${selected ? "hidden md:flex" : "flex"} w-full flex-col border-r border-slate-200 md:w-80`}>
+            <h1 className="border-b border-slate-200 px-4 py-3 text-lg font-semibold text-slate-900">Messages</h1>
             <div className="flex-1 overflow-y-auto">
-              {loading && <p className="p-4 text-sm text-gray-400">Loading…</p>}
+              {loading && <p className="p-4 text-sm text-slate-400">Loading…</p>}
               {error && (
                 <p className="p-4 text-sm text-red-600">
                   {error} <button onClick={load} className="font-semibold underline">Retry</button>
                 </p>
               )}
               {!loading && !error && conversations.length === 0 && (
-                <div className="p-6 text-center text-sm text-gray-500">
-                  <MessageSquare className="mx-auto mb-2 text-gray-300" size={36} />
+                <div className="p-6 text-center text-sm text-slate-500">
+                  <MessageSquare className="mx-auto mb-2 text-slate-300" size={36} />
                   No conversations yet. Open a listing and tap “Chat with seller”.
                 </div>
               )}
@@ -272,25 +272,25 @@ export default function Messages() {
                 <button
                   key={c.id}
                   onClick={() => setParams({ c: c.id })}
-                  className={`flex w-full items-center gap-3 border-b border-gray-100 px-4 py-3 text-left hover:bg-gray-50 ${c.id === selectedId ? "bg-teal-50" : ""}`}
+                  className={`flex w-full items-center gap-3 border-b border-slate-100 px-4 py-3 text-left hover:bg-slate-50 ${c.id === selectedId ? "bg-brand-50" : ""}`}
                 >
                   {c.product?.image ? (
                     <img src={c.product.image} alt="" className="h-11 w-11 flex-shrink-0 rounded-lg object-cover" />
                   ) : (
-                    <div className="h-11 w-11 flex-shrink-0 rounded-lg bg-gray-200" />
+                    <div className="h-11 w-11 flex-shrink-0 rounded-lg bg-slate-200" />
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="truncate text-sm font-semibold text-gray-900">{c.otherUser.name}</p>
-                      {c.lastMessage && <span className="flex-shrink-0 text-[11px] text-gray-400">{timeLabel(c.lastMessage.createdAt)}</span>}
+                      <p className="truncate text-sm font-semibold text-slate-900">{c.otherUser.name}</p>
+                      {c.lastMessage && <span className="flex-shrink-0 text-[11px] text-slate-400">{timeLabel(c.lastMessage.createdAt)}</span>}
                     </div>
-                    <p className="truncate text-xs text-gray-500">{c.product?.title || "Listing removed"}</p>
+                    <p className="truncate text-xs text-slate-500">{c.product?.title || "Listing removed"}</p>
                     <div className="flex items-center justify-between gap-2">
-                      <p className={`truncate text-xs ${c.unread ? "font-semibold text-gray-900" : "text-gray-400"}`}>
+                      <p className={`truncate text-xs ${c.unread ? "font-semibold text-slate-900" : "text-slate-400"}`}>
                         {c.lastMessage ? `${c.lastMessage.sender === me ? "You: " : ""}${c.lastMessage.text}` : "No messages yet"}
                       </p>
                       {c.unread > 0 && (
-                        <span className="flex-shrink-0 rounded-full bg-teal-600 px-1.5 text-[10px] font-bold leading-4 text-white">{c.unread}</span>
+                        <span className="flex-shrink-0 rounded-full bg-brand-600 px-1.5 text-[10px] font-bold leading-4 text-white">{c.unread}</span>
                       )}
                     </div>
                   </div>
@@ -302,7 +302,7 @@ export default function Messages() {
             {selected ? (
               <Thread key={selected.id} conversation={selected} me={me} onBack={() => setParams({})} onSent={onSent} />
             ) : (
-              <div className="flex flex-1 items-center justify-center text-sm text-gray-400">Choose a conversation</div>
+              <div className="flex flex-1 items-center justify-center text-sm text-slate-400">Choose a conversation</div>
             )}
           </section>
         </div>

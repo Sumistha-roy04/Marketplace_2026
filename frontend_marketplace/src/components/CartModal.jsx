@@ -65,19 +65,19 @@ const handleRemove = (itemId) => {
 
         {/* Header */}
         <div className="mb-4 flex items-center justify-between">
-          <h4 className={`text-lg font-semibold ${darkMode ? "text-slate-100" : "text-gray-900"}`}>Shopping</h4>
-          <button onClick={onClose} className={darkMode ? "text-slate-400 hover:text-slate-200" : "text-gray-600"}>✕</button>
+          <h4 className={`text-lg font-semibold ${darkMode ? "text-slate-100" : "text-slate-900"}`}>Shopping</h4>
+          <button onClick={onClose} className={darkMode ? "text-slate-400 hover:text-slate-200" : "text-slate-600"}>✕</button>
         </div>
 
         {/* Tabs */}
-        <div className={`${darkMode ? "bg-slate-800" : "bg-gray-100"} mb-4 grid grid-cols-2 gap-2 rounded-xl p-1 text-sm font-semibold`}>
+        <div className={`${darkMode ? "bg-slate-800" : "bg-slate-100"} mb-4 grid grid-cols-2 gap-2 rounded-xl p-1 text-sm font-semibold`}>
           <button
             type="button"
             onClick={() => setActiveTab("cart")}
             className={`rounded-lg px-3 py-2 transition ${
               activeTab === "cart"
-                ? darkMode ? "bg-slate-700 text-slate-100 shadow-sm" : "bg-white text-gray-900 shadow-sm"
-                : darkMode ? "text-slate-400" : "text-gray-500"
+                ? darkMode ? "bg-slate-700 text-slate-100 shadow-sm" : "bg-white text-slate-900 shadow-sm"
+                : darkMode ? "text-slate-400" : "text-slate-500"
             }`}
           >
             Cart ({cartItems.length})
@@ -87,8 +87,8 @@ const handleRemove = (itemId) => {
             onClick={() => setActiveTab("wishlist")}
             className={`rounded-lg px-3 py-2 transition ${
               activeTab === "wishlist"
-                ? darkMode ? "bg-slate-700 text-slate-100 shadow-sm" : "bg-white text-gray-900 shadow-sm"
-                : darkMode ? "text-slate-400" : "text-gray-500"
+                ? darkMode ? "bg-slate-700 text-slate-100 shadow-sm" : "bg-white text-slate-900 shadow-sm"
+                : darkMode ? "text-slate-400" : "text-slate-500"
             }`}
           >
             Wishlist ({wishlistItems.length})
@@ -100,19 +100,19 @@ const handleRemove = (itemId) => {
 
           {activeTab === "cart" && (
             cartItems.length === 0
-              ? <p className={`py-8 text-center ${darkMode ? "text-slate-400" : "text-gray-500"}`}>Your cart is empty</p>
+              ? <p className={`py-8 text-center ${darkMode ? "text-slate-400" : "text-slate-500"}`}>Your cart is empty</p>
               : cartItems.map((item) => (
-                <div key={item.id} className={`flex items-center justify-between rounded-xl ${darkMode ? "bg-slate-700 p-3" : "bg-gray-100 p-3"}`}>
+                <div key={item.id} className={`flex items-center justify-between rounded-xl ${darkMode ? "bg-slate-700 p-3" : "bg-slate-100 p-3"}`}>
                   <div className="flex items-center gap-3">
-                    <div className={`h-12 w-12 overflow-hidden rounded-lg ${darkMode ? "bg-slate-600" : "bg-gray-200"}`}>
+                    <div className={`h-12 w-12 overflow-hidden rounded-lg ${darkMode ? "bg-slate-600" : "bg-slate-200"}`}>
                       {item.image
                         ? <img src={item.image || item.images?.[0]?.url} alt={item.title} className="h-full w-full object-cover" />
-                        : <div className="h-full w-full bg-gradient-to-br from-teal-200 to-teal-500" />
+                        : <div className="h-full w-full bg-gradient-to-br from-brand-200 to-brand-500" />
                       }
                     </div>
                     <div>
-                      <h5 className={`font-medium ${darkMode ? "text-slate-100" : "text-gray-900"}`}>{item.title}</h5>
-                      <p className={`text-sm ${darkMode ? "text-slate-400" : "text-gray-600"}`}>{formatCurrency(item.price, currency)}</p>
+                      <h5 className={`font-medium ${darkMode ? "text-slate-100" : "text-slate-900"}`}>{item.title}</h5>
+                      <p className={`text-sm ${darkMode ? "text-slate-400" : "text-slate-600"}`}>{formatCurrency(item.price, currency)}</p>
                     </div>
                   </div>
 
@@ -120,7 +120,7 @@ const handleRemove = (itemId) => {
                     <button
                       type="button"
                       onClick={() => handleDecrease(item.id)}
-                      className={`rounded ${darkMode ? "bg-slate-600 hover:bg-slate-500 text-slate-100" : "bg-gray-300"} px-2`}
+                      className={`rounded ${darkMode ? "bg-slate-600 hover:bg-slate-500 text-slate-100" : "bg-slate-300"} px-2`}
                     >
                       -
                     </button>
@@ -128,7 +128,7 @@ const handleRemove = (itemId) => {
                     <button
                       type="button"
                       onClick={() => handleIncrease(item.id)}
-                      className={`rounded ${darkMode ? "bg-slate-600 hover:bg-slate-500 text-slate-100" : "bg-gray-300"} px-2`}
+                      className={`rounded ${darkMode ? "bg-slate-600 hover:bg-slate-500 text-slate-100" : "bg-slate-300"} px-2`}
                     >
                       +
                     </button>
@@ -146,19 +146,19 @@ const handleRemove = (itemId) => {
 
           {activeTab === "wishlist" && (
             wishlistItems.length === 0
-              ? <p className={`py-8 text-center ${darkMode ? "text-slate-400" : "text-gray-500"}`}>Your wishlist is empty</p>
+              ? <p className={`py-8 text-center ${darkMode ? "text-slate-400" : "text-slate-500"}`}>Your wishlist is empty</p>
               : wishlistItems.map((item) => (
-                <div key={item.id} className={`flex items-center justify-between rounded-xl ${darkMode ? "bg-slate-700 p-3" : "bg-gray-100 p-3"}`}>
+                <div key={item.id} className={`flex items-center justify-between rounded-xl ${darkMode ? "bg-slate-700 p-3" : "bg-slate-100 p-3"}`}>
                   <div className="flex items-center gap-3">
-                    <div className={`h-12 w-12 overflow-hidden rounded-lg ${darkMode ? "bg-slate-600" : "bg-gray-200"}`}>
+                    <div className={`h-12 w-12 overflow-hidden rounded-lg ${darkMode ? "bg-slate-600" : "bg-slate-200"}`}>
                       {item.image
                         ? <img src={item.image || item.images?.[0]?.url} alt={item.title} className="h-full w-full object-cover" />
-                        : <div className="h-full w-full bg-gradient-to-br from-teal-200 to-teal-500" />
+                        : <div className="h-full w-full bg-gradient-to-br from-brand-200 to-brand-500" />
                       }
                     </div>
                     <div>
-                      <h5 className={`font-medium ${darkMode ? "text-slate-100" : "text-gray-900"}`}>{item.title}</h5>
-                      <p className={`text-sm ${darkMode ? "text-slate-400" : "text-gray-600"}`}>{formatCurrency(item.price, currency)}</p>
+                      <h5 className={`font-medium ${darkMode ? "text-slate-100" : "text-slate-900"}`}>{item.title}</h5>
+                      <p className={`text-sm ${darkMode ? "text-slate-400" : "text-slate-600"}`}>{formatCurrency(item.price, currency)}</p>
                     </div>
                   </div>
 
@@ -166,7 +166,7 @@ const handleRemove = (itemId) => {
                     <button
                       type="button"
                       onClick={() => onMoveWishlistToCart(item.id)}
-                      className="rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-700"
+                      className="rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700"
                     >
                       Move to cart
                     </button>
@@ -189,7 +189,7 @@ const handleRemove = (itemId) => {
           <div className={`mt-4 border-t ${darkMode ? "border-slate-700" : ""} pt-3`}>
             <h4 className={`mb-2 font-semibold ${darkMode ? "text-slate-100" : ""}`}>Total: {formatCurrency(total, currency)}</h4>
             <button onClick={() => navigate("/checkout")}
-               className="w-full rounded-lg bg-teal-600 hover:bg-teal-700 py-2 text-white">
+               className="w-full rounded-lg bg-brand-600 hover:bg-brand-700 py-2 text-white">
                  Checkout →
             </button>
           </div>

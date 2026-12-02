@@ -327,7 +327,7 @@ export default function Checkout() {
 
   // Render component UI
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-slate-50">
       <Header />
 
       <div className="max-w-2xl mx-auto px-4 py-8 pb-24">
@@ -343,10 +343,10 @@ export default function Checkout() {
           </span>
         </SectionHeader>
 
-        <div className="bg-white border border-gray-200 rounded-xl divide-y divide-gray-100 mb-6">
+        <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100 mb-6">
 
           {cart.length === 0 ? (
-            <p className="text-sm text-gray-400 text-center py-8">
+            <p className="text-sm text-slate-400 text-center py-8">
               Your cart is empty
             </p>
           ) : (
@@ -362,17 +362,17 @@ export default function Checkout() {
                     className="w-16 h-16 rounded-lg object-cover border"
                   />
                 ) : (
-                  <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center">
+                  <div className="w-16 h-16 bg-slate-100 rounded-lg flex items-center justify-center">
                     📦
                   </div>
                 )}
 
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900">
+                  <p className="text-sm font-medium text-slate-900">
                     {item.title}
                   </p>
 
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-slate-500 mt-1">
                     {formatCurrency(
                       item.price,
                       currency
@@ -382,7 +382,7 @@ export default function Checkout() {
 
                 {/* Qty */}
 
-                <div className="flex items-center gap-2 bg-gray-100 rounded-lg p-1">
+                <div className="flex items-center gap-2 bg-slate-100 rounded-lg p-1">
 
                   <button
                     onClick={() =>
@@ -391,7 +391,7 @@ export default function Checkout() {
                         "decrease"
                       )
                     }
-                    className="w-8 h-8 flex items-center justify-center bg-white border rounded text-gray-600 hover:bg-gray-50"
+                    className="w-8 h-8 flex items-center justify-center bg-white border rounded text-slate-600 hover:bg-slate-50"
                   >
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M20 12H4"></path></svg>
                   </button>
@@ -407,7 +407,7 @@ export default function Checkout() {
                         "increase"
                       )
                     }
-                    className="w-8 h-8 flex items-center justify-center bg-white border rounded text-gray-600 hover:bg-gray-50"
+                    className="w-8 h-8 flex items-center justify-center bg-white border rounded text-slate-600 hover:bg-slate-50"
                   >
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4"></path></svg>
                   </button>
@@ -441,7 +441,7 @@ export default function Checkout() {
           title="Bill summary"
         />
 
-        <div className="bg-white border border-gray-200 rounded-xl p-4 mb-6 space-y-2.5">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 mb-6 space-y-2.5">
 
           <BillRow
             label={`Item total (${cart.length} items)`}
@@ -499,11 +499,11 @@ export default function Checkout() {
           title="Delivery address"
         />
 
-        <div className="bg-white border border-gray-200 rounded-xl p-4 mb-6">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 mb-6">
 
           {addresses.length === 0 ? (
             <div>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-slate-600">
                 No saved addresses yet.
               </p>
 
@@ -513,7 +513,7 @@ export default function Checkout() {
                     "/account?tab=Addresses"
                   )
                 }
-                className="mt-4 bg-teal-600 text-white px-4 py-2 rounded-xl"
+                className="mt-4 bg-brand-600 text-white px-4 py-2 rounded-xl"
               >
                 Add Address
               </button>
@@ -537,18 +537,18 @@ export default function Checkout() {
                   <div className="flex items-start justify-between">
 
                     <div>
-                      <p className="font-semibold text-gray-800">
+                      <p className="font-semibold text-slate-800">
                         {current.name}
                       </p>
 
-                      <p className="text-sm text-gray-600 mt-1">
+                      <p className="text-sm text-slate-600 mt-1">
                         {current.street},{" "}
                         {current.city},{" "}
                         {current.state}{" "}
                         {current.zipCode}
                       </p>
 
-                      <p className="text-sm text-gray-500 mt-1">
+                      <p className="text-sm text-slate-500 mt-1">
                         Phone:{" "}
                         {current.phone}
                       </p>
@@ -560,7 +560,7 @@ export default function Checkout() {
                           !showAddressPicker
                         )
                       }
-                      className="text-sm text-teal-600"
+                      className="text-sm text-brand-600"
                     >
                       Change
                     </button>
@@ -580,16 +580,16 @@ export default function Checkout() {
                         String(
                           selectedAddressId
                         ) === String(a.id)
-                          ? "border-teal-600 bg-teal-50"
-                          : "border-gray-200"
+                          ? "border-brand-600 bg-brand-50"
+                          : "border-slate-200"
                       }`}
                     >
                       <div>
-                        <p className="font-medium text-gray-800">
+                        <p className="font-medium text-slate-800">
                           {a.name}
                         </p>
 
-                        <p className="text-sm text-gray-600">
+                        <p className="text-sm text-slate-600">
                           {a.street},{" "}
                           {a.city},{" "}
                           {a.state}
@@ -632,7 +632,7 @@ export default function Checkout() {
                           "/account?tab=Addresses"
                         )
                       }
-                      className="ml-auto px-4 py-2 text-sm font-semibold text-teal-700 border border-teal-500 rounded-xl hover:bg-teal-50 active:scale-95 transition-all duration-200"
+                      className="ml-auto px-4 py-2 text-sm font-semibold text-brand-700 border border-brand-500 rounded-xl hover:bg-brand-50 active:scale-95 transition-all duration-200"
                     >
                       Edit or add addresses
                     </button>
@@ -650,7 +650,7 @@ export default function Checkout() {
           title="Payment method"
         />
 
-        <div className="bg-white border border-gray-200 rounded-xl p-4 mb-6">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 mb-6">
 
           <div className="space-y-3">
             {payments.enabled && (
@@ -684,7 +684,7 @@ export default function Checkout() {
         <button
           onClick={handleCheckout}
           disabled={cart.length === 0 || placing}
-          className="w-full bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white h-12 rounded-xl font-semibold"
+          className="w-full bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white h-12 rounded-xl font-semibold"
         >
           {placing
             ? "Processing…"
@@ -704,16 +704,16 @@ function PaymentOption({ selected, onSelect, title, subtitle, badge }) {
       onClick={onSelect}
       aria-pressed={selected}
       className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition ${
-        selected ? "border-teal-600 bg-teal-50" : "border-gray-200 hover:border-gray-300"
+        selected ? "border-brand-600 bg-brand-50" : "border-slate-200 hover:border-slate-300"
       }`}
     >
-      <span className={`h-4 w-4 flex-shrink-0 rounded-full border-2 ${selected ? "border-teal-600 bg-teal-600 ring-2 ring-inset ring-white" : "border-gray-300"}`} />
+      <span className={`h-4 w-4 flex-shrink-0 rounded-full border-2 ${selected ? "border-brand-600 bg-brand-600 ring-2 ring-inset ring-white" : "border-slate-300"}`} />
       <span className="flex-1">
-        <span className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+        <span className="flex items-center gap-2 text-sm font-semibold text-slate-900">
           {title}
           {badge && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-800">{badge}</span>}
         </span>
-        <span className="block text-xs text-gray-500">{subtitle}</span>
+        <span className="block text-xs text-slate-500">{subtitle}</span>
       </span>
     </button>
   );
@@ -727,11 +727,11 @@ function SectionHeader({
   return (
     <div className="flex items-center gap-2 mb-3">
 
-      <span className="w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-semibold flex items-center justify-center">
+      <span className="w-6 h-6 rounded-full bg-brand-600 text-white text-xs font-semibold flex items-center justify-center">
         {step}
       </span>
 
-      <h2 className="text-sm font-semibold text-gray-900 uppercase">
+      <h2 className="text-sm font-semibold text-slate-900 uppercase">
         {title}
       </h2>
 
@@ -748,7 +748,7 @@ function BillRow({
   return (
     <div className="flex justify-between text-sm">
 
-      <span className="text-gray-600">
+      <span className="text-slate-600">
         {label}
       </span>
 
@@ -756,7 +756,7 @@ function BillRow({
         className={
           green
             ? "text-green-600 font-semibold"
-            : "text-gray-900 font-medium"
+            : "text-slate-900 font-medium"
         }
       >
         {value}

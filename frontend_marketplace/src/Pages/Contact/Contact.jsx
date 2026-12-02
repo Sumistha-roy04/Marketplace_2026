@@ -32,7 +32,7 @@ export default function Contact() {
 
   // Render component UI
   return (
-    <div className="bg-gray-50 min-h-screen flex flex-col">
+    <div className="bg-slate-50 min-h-screen flex flex-col">
       <Header
         activePage="contact"
         searchQuery={searchQuery}
@@ -43,10 +43,10 @@ export default function Contact() {
 
       <div className="px-4 py-16">
       <div className="text-center mb-10">
-        <h1 className="text-3xl font-bold text-teal-600 mb-2">
+        <h1 className="text-3xl font-bold text-brand-600 mb-2">
           Contact Us
         </h1>
-        <p className="text-gray-600">
+        <p className="text-slate-600">
           Have a question or need assistance? Our team is here to help you.
         </p>
       </div>
@@ -59,7 +59,7 @@ export default function Contact() {
           <input
             type="email"
             placeholder="you@example.com"
-            className="w-full border rounded-md px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+            className="w-full border rounded-md px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
           />
         </div>
 
@@ -70,11 +70,11 @@ export default function Contact() {
           <textarea
             rows="4"
             placeholder="Tell us how we can help..."
-            className="w-full border rounded-md px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+            className="w-full border rounded-md px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
           />
         </div>
 
-        <button className="w-full bg-teal-600 text-white py-2.5 rounded-md font-medium hover:bg-teal-700">
+        <button className="w-full bg-brand-600 text-white py-2.5 rounded-md font-medium hover:bg-brand-700">
           Send Message
         </button>
       </div>
@@ -97,7 +97,7 @@ export default function Contact() {
               </div>
 
               {openFaq === index && (
-                <p className="text-sm text-gray-600 mt-2">
+                <p className="text-sm text-slate-600 mt-2">
                   {item.a}
                 </p>
               )}
@@ -108,7 +108,7 @@ export default function Contact() {
         <div className="text-center mt-8">
           <Link
             to="/help"
-            className="inline-block border px-6 py-3 rounded-md text-sm hover:bg-gray-50"
+            className="inline-block border px-6 py-3 rounded-md text-sm hover:bg-slate-50"
           >
             Visit Help Center →
           </Link>

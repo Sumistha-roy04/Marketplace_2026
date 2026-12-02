@@ -61,7 +61,7 @@ export default function Register() {
 
   // Render component UI
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="min-h-screen flex flex-col bg-slate-50">
       <Header
         activePage="register"
         searchQuery={searchQuery}
@@ -74,11 +74,11 @@ export default function Register() {
 
       <div className="w-full max-w-md bg-white rounded-xl shadow-md p-8">
 
-        <h2 className="text-2xl font-semibold text-gray-900 mb-1">
+        <h2 className="text-2xl font-semibold text-slate-900 mb-1">
           Join the Marketplace
         </h2>
 
-        <p className="text-sm text-gray-500 mb-6">
+        <p className="text-sm text-slate-500 mb-6">
           Connect with buyers in your neighborhood.
         </p>
 
@@ -103,7 +103,7 @@ export default function Register() {
         <form className="space-y-4" onSubmit={handleRegister}>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-slate-700 mb-1">
               Full Name
             </label>
 
@@ -113,12 +113,12 @@ export default function Register() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="w-full px-4 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full px-4 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-slate-700 mb-1">
               Email Address
             </label>
 
@@ -128,12 +128,12 @@ export default function Register() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full px-4 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full px-4 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-slate-700 mb-1">
               Phone Number
             </label>
 
@@ -142,7 +142,7 @@ export default function Register() {
               <select
                 value={countryCode}
                 onChange={(e) => setCountryCode(e.target.value)}
-                className="px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
               >
                 {COUNTRY_CODES.map((c) => (
                   <option key={c.code} value={c.code}>
@@ -160,7 +160,7 @@ export default function Register() {
                   setPhone(digits);
                   setPhoneError("");
                 }}
-                className="flex-1 px-4 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="flex-1 px-4 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
               />
 
             </div>
@@ -174,7 +174,7 @@ export default function Register() {
 
           <div>
 
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-slate-700 mb-1">
               Password
             </label>
 
@@ -186,13 +186,13 @@ export default function Register() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="w-full px-4 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="w-full px-4 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
               />
 
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500"
               >
                 {showPassword ? "Hide" : "Show"}
               </button>
@@ -201,7 +201,7 @@ export default function Register() {
 
             {strength && (
               <>
-                <div className="mt-2 h-1 w-full bg-gray-200 rounded">
+                <div className="mt-2 h-1 w-full bg-slate-200 rounded">
 
                   <div
                     className={`h-1 rounded transition-all ${
@@ -209,13 +209,13 @@ export default function Register() {
                         ? "w-1/3 bg-red-500"
                         : strength === "medium"
                         ? "w-2/3 bg-yellow-500"
-                        : "w-full bg-teal-600"
+                        : "w-full bg-brand-600"
                     }`}
                   />
 
                 </div>
 
-                <p className="text-xs mt-1 text-gray-500">
+                <p className="text-xs mt-1 text-slate-500">
                   {strength.charAt(0).toUpperCase() + strength.slice(1)} strength
                 </p>
               </>
@@ -226,18 +226,18 @@ export default function Register() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-teal-600 text-white py-2.5 rounded-md font-medium hover:bg-teal-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full bg-brand-600 text-white py-2.5 rounded-md font-medium hover:bg-brand-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? "Creating Account..." : "Create Account"}
           </button>
 
         </form>
 
-        <p className="text-center text-sm text-gray-600 mt-6">
+        <p className="text-center text-sm text-slate-600 mt-6">
           Already have an account?{" "}
           <Link
             to="/login"
-            className="text-teal-600 font-medium hover:underline"
+            className="text-brand-600 font-medium hover:underline"
           >
             Log In
           </Link>
@@ -246,7 +246,7 @@ export default function Register() {
         <div className="text-center mt-4">
           <Link
             to="/"
-            className="text-xs text-teal-600 hover:underline"
+            className="text-xs text-brand-600 hover:underline"
           >
             ← Back to Home
           </Link>

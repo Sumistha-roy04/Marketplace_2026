@@ -219,7 +219,7 @@ export default function Account() {
 
   // Render component UI
   return (
-    <div className={`${darkMode ? "min-h-screen bg-slate-950 text-slate-100" : "min-h-screen bg-gray-100"}`}>
+    <div className={`${darkMode ? "min-h-screen bg-slate-950 text-slate-100" : "min-h-screen bg-slate-100"}`}>
       <Header activePage="account" />
 
       <div className="flex">
@@ -227,11 +227,11 @@ export default function Account() {
         <div className="w-64 min-h-screen bg-white shadow-md p-6 flex flex-col">
 
           <div className="flex flex-col items-center mb-8">
-            <div className="w-20 h-20 rounded-full bg-teal-600 text-white flex items-center justify-center text-3xl font-bold mb-3">
+            <div className="w-20 h-20 rounded-full bg-brand-600 text-white flex items-center justify-center text-3xl font-bold mb-3">
               {user?.name?.charAt(0).toUpperCase()}
             </div>
             <h2 className="font-semibold text-lg text-center">{user?.name}</h2>
-            <p className="text-xs text-gray-400 text-center">{user?.email}</p>
+            <p className="text-xs text-slate-400 text-center">{user?.email}</p>
           </div>
 
           <div className="flex flex-col gap-1 text-sm flex-1">
@@ -241,18 +241,18 @@ export default function Account() {
                 onClick={() => setActiveTab(item)}
                 className={`text-left px-3 py-2 rounded-lg transition font-medium flex items-center justify-between ${
                   activeTab === item
-                    ? "bg-teal-50 text-teal-700"
-                    : "text-gray-600 hover:bg-gray-50 hover:text-teal-600"
+                    ? "bg-brand-50 text-brand-700"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-brand-600"
                 }`}
               >
                 {item}
                 {item === "Favorites" && wishlist.length > 0 && (
-                  <span className="text-xs bg-teal-600 text-white rounded-full w-5 h-5 flex items-center justify-center">
+                  <span className="text-xs bg-brand-600 text-white rounded-full w-5 h-5 flex items-center justify-center">
                     {wishlist.length}
                   </span>
                 )}
                 {item === "My Ads" && myAds.length > 0 && (
-                  <span className="text-xs bg-teal-600 text-white rounded-full w-5 h-5 flex items-center justify-center">
+                  <span className="text-xs bg-brand-600 text-white rounded-full w-5 h-5 flex items-center justify-center">
                     {myAds.length}
                   </span>
                 )}
@@ -276,38 +276,38 @@ export default function Account() {
               <div className="flex justify-between mb-6">
                 <h3 className="font-semibold text-lg">Personal Information</h3>
                 {editing ? (
-                  <button onClick={saveProfile} className="text-teal-600 text-sm font-medium">Save</button>
+                  <button onClick={saveProfile} className="text-brand-600 text-sm font-medium">Save</button>
                 ) : (
-                  <button onClick={() => setEditing(true)} className="text-teal-600 text-sm font-medium">Edit Profile</button>
+                  <button onClick={() => setEditing(true)} className="text-brand-600 text-sm font-medium">Edit Profile</button>
                 )}
               </div>
               <div className="grid grid-cols-2 gap-6 text-sm">
                 <div>
-                  <p className="text-gray-400 mb-1">Full Name</p>
+                  <p className="text-slate-400 mb-1">Full Name</p>
                   {editing ? (
                     <input value={name} onChange={(e) => setName(e.target.value)} className="border px-2 py-1 rounded w-full" />
                   ) : (
-                    <p className="font-medium text-gray-800">{user?.name}</p>
+                    <p className="font-medium text-slate-800">{user?.name}</p>
                   )}
                 </div>
                 <div>
-                  <p className="text-gray-400 mb-1">Email</p>
-                  <p className="font-medium text-gray-800">{user?.email}</p>
+                  <p className="text-slate-400 mb-1">Email</p>
+                  <p className="font-medium text-slate-800">{user?.email}</p>
                 </div>
                 <div>
-                  <p className="text-gray-400 mb-1">Phone</p>
+                  <p className="text-slate-400 mb-1">Phone</p>
                   {editing ? (
                     <input value={phone} onChange={(e) => setPhone(e.target.value)} className="border px-2 py-1 rounded w-full" />
                   ) : (
-                    <p className="font-medium text-gray-800">{user?.phone}</p>
+                    <p className="font-medium text-slate-800">{user?.phone}</p>
                   )}
                 </div>
                 <div>
-                  <p className="text-gray-400 mb-1">Location</p>
+                  <p className="text-slate-400 mb-1">Location</p>
                   {editing ? (
                     <input value={location} onChange={(e) => setLocation(e.target.value)} className="border px-2 py-1 rounded w-full" />
                   ) : (
-                    <p className="font-medium text-gray-800">{user?.location || "Add location"}</p>
+                    <p className="font-medium text-slate-800">{user?.location || "Add location"}</p>
                   )}
                 </div>
               </div>
@@ -320,14 +320,14 @@ export default function Account() {
                 <h3 className="font-semibold text-lg">My Ads</h3>
                 <button
                   onClick={() => navigate("/post-ad")}
-                  className="text-sm bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 transition"
+                  className="text-sm bg-brand-600 text-white px-4 py-2 rounded-lg hover:bg-brand-700 transition"
                 >
                   + Post New Ad
                 </button>
               </div>
 
               {myAds.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+                <div className="flex flex-col items-center justify-center py-16 text-slate-400">
                   <span className="text-5xl mb-4">📋</span>
                   <p className="font-medium">No ads posted yet</p>
                   <p className="text-sm mt-1">Click "Post New Ad" to get started</p>
@@ -335,9 +335,9 @@ export default function Account() {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {myAds.map((ad) => (
-                    <div key={ad.id} className="border border-gray-100 rounded-xl overflow-hidden hover:shadow-lg transition cursor-pointer"
+                    <div key={ad.id} className="border border-slate-100 rounded-xl overflow-hidden hover:shadow-lg transition cursor-pointer"
                          onClick={() => navigate(`/product/${ad.id}`)}>
-                      <div className="relative bg-gray-200 h-40 overflow-hidden">
+                      <div className="relative bg-slate-200 h-40 overflow-hidden">
                         <img 
                           src={ad.image || ad.images?.[0]?.url || ad.photos?.[0] || 'https://via.placeholder.com/400x300?text=No+Image'} 
                           alt={ad.title} 
@@ -345,17 +345,17 @@ export default function Account() {
                         />
                       </div>
                       <div className="p-4">
-                        <p className="font-semibold text-gray-800 line-clamp-2">{ad.title}</p>
-                        <p className="text-teal-600 font-bold text-lg mt-2">{formatCurrency(ad.price, currency)}</p>
-                        <p className="text-xs text-gray-500 mt-1">{ad.category}</p>
-                        <p className="text-xs text-gray-400 mt-1">{ad.time || 'Just now'}</p>
+                        <p className="font-semibold text-slate-800 line-clamp-2">{ad.title}</p>
+                        <p className="text-brand-600 font-bold text-lg mt-2">{formatCurrency(ad.price, currency)}</p>
+                        <p className="text-xs text-slate-500 mt-1">{ad.category}</p>
+                        <p className="text-xs text-slate-400 mt-1">{ad.time || 'Just now'}</p>
                         <div className="flex gap-2 mt-4">
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
                               navigate(`/product/${ad.id}`);
                             }}
-                            className="flex-1 text-sm bg-teal-50 text-teal-600 px-3 py-2 rounded-lg hover:bg-teal-100 transition font-medium"
+                            className="flex-1 text-sm bg-brand-50 text-brand-600 px-3 py-2 rounded-lg hover:bg-brand-100 transition font-medium"
                           >
                             View
                           </button>
@@ -382,15 +382,15 @@ export default function Account() {
               <h3 className="font-semibold text-lg mb-6">Messages</h3>
               <div className="flex flex-col gap-3">
                 {DUMMY_MESSAGES.map((msg) => (
-                  <div key={msg.id} className="flex items-center gap-4 p-4 border border-gray-100 rounded-xl hover:bg-gray-50 cursor-pointer transition">
-                    <div className="w-10 h-10 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center font-semibold text-sm shrink-0">
+                  <div key={msg.id} className="flex items-center gap-4 p-4 border border-slate-100 rounded-xl hover:bg-slate-50 cursor-pointer transition">
+                    <div className="w-10 h-10 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-semibold text-sm shrink-0">
                       {msg.avatar}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-gray-800 text-sm">{msg.from}</p>
-                      <p className="text-gray-400 text-xs truncate">{msg.message}</p>
+                      <p className="font-medium text-slate-800 text-sm">{msg.from}</p>
+                      <p className="text-slate-400 text-xs truncate">{msg.message}</p>
                     </div>
-                    <span className="text-xs text-gray-300 shrink-0">{msg.time}</span>
+                    <span className="text-xs text-slate-300 shrink-0">{msg.time}</span>
                   </div>
                 ))}
               </div>
@@ -401,11 +401,11 @@ export default function Account() {
             <div className="bg-white p-6 rounded-xl shadow">
               <div className="flex items-center justify-between mb-6">
                 <h3 className="font-semibold text-lg">Favorites</h3>
-                <span className="text-sm text-gray-400">{wishlist.length} saved</span>
+                <span className="text-sm text-slate-400">{wishlist.length} saved</span>
               </div>
 
               {wishlist.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+                <div className="flex flex-col items-center justify-center py-16 text-slate-400">
                   <span className="text-5xl mb-4">🤍</span>
                   <p className="font-medium">No favorites yet</p>
                   <p className="text-sm mt-1">Add items to your wishlist from any product</p>
@@ -413,18 +413,18 @@ export default function Account() {
               ) : (
                 <div className="flex flex-col gap-4">
                   {wishlist.map((item) => (
-                    <div key={item.id} className="flex items-center gap-4 border border-gray-100 rounded-xl p-4">
+                    <div key={item.id} className="flex items-center gap-4 border border-slate-100 rounded-xl p-4">
                       <img src={item.image || item.images?.[0]?.url} alt={item.title} className="w-20 h-14 rounded-lg object-cover shrink-0" />
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-gray-800 truncate">{item.title}</p>
-                        <p className="text-xs text-gray-400 mt-1">{item.location}</p>
+                        <p className="font-medium text-slate-800 truncate">{item.title}</p>
+                        <p className="text-xs text-slate-400 mt-1">{item.location}</p>
                       </div>
-                      <p className="text-teal-600 font-semibold text-sm shrink-0">
+                      <p className="text-brand-600 font-semibold text-sm shrink-0">
                         {formatCurrency(item.price, currency)}
                       </p>
                       <button
                         onClick={() => removeFromWishlist(item.id)}
-                        className="text-gray-300 hover:text-red-400 transition text-lg shrink-0"
+                        className="text-slate-300 hover:text-red-400 transition text-lg shrink-0"
                         title="Remove from favorites"
                       >
                         ✕
@@ -441,24 +441,24 @@ export default function Account() {
               <div className="flex items-center justify-between mb-6">
                 <h3 className="font-semibold text-lg">Saved Addresses</h3>
                 <div className="flex gap-2">
-                  <button onClick={openNewAddressForm} className="text-sm bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 transition">+ Add Address</button>
+                  <button onClick={openNewAddressForm} className="text-sm bg-brand-600 text-white px-4 py-2 rounded-lg hover:bg-brand-700 transition">+ Add Address</button>
                 </div>
               </div>
 
               <div className="flex flex-col gap-4">
                 {addresses.length === 0 ? (
-                  <div className="text-gray-400">No saved addresses yet. Add one to speed up checkout.</div>
+                  <div className="text-slate-400">No saved addresses yet. Add one to speed up checkout.</div>
                 ) : (
                   addresses.map((addr) => (
-                    <div key={addr.id} className="flex items-start justify-between p-4 rounded-lg border border-gray-100">
+                    <div key={addr.id} className="flex items-start justify-between p-4 rounded-lg border border-slate-100">
                       <div>
-                        <p className="font-medium text-gray-800">{addr.name} — <span className="text-xs text-gray-500">{addr.phone}</span></p>
-                        <p className="text-sm text-gray-600 mt-1">{addr.street}, {addr.city}, {addr.state} {addr.zipCode}</p>
-                        <p className="text-xs text-gray-400 mt-1">{addr.country}</p>
+                        <p className="font-medium text-slate-800">{addr.name} — <span className="text-xs text-slate-500">{addr.phone}</span></p>
+                        <p className="text-sm text-slate-600 mt-1">{addr.street}, {addr.city}, {addr.state} {addr.zipCode}</p>
+                        <p className="text-xs text-slate-400 mt-1">{addr.country}</p>
                       </div>
                       <div className="flex flex-col gap-2 items-end">
                         <div className="flex gap-2">
-                          <button onClick={() => startEditAddress(addr)} className="text-sm text-teal-600">Edit</button>
+                          <button onClick={() => startEditAddress(addr)} className="text-sm text-brand-600">Edit</button>
                           <button onClick={() => handleRemoveAddress(addr.id)} className="text-sm text-red-500">Remove</button>
                         </div>
                       </div>
@@ -479,7 +479,7 @@ export default function Account() {
                     <input placeholder="Country" value={addrForm.country} onChange={(e) => setAddrForm({ ...addrForm, country: e.target.value })} className="border rounded px-2 py-2" />
                   </div>
                   <div className="mt-3 flex gap-2">
-                    <button onClick={submitAddress} className="bg-teal-600 text-white px-4 py-2 rounded">Save address</button>
+                    <button onClick={submitAddress} className="bg-brand-600 text-white px-4 py-2 rounded">Save address</button>
                     <button onClick={openNewAddressForm} className="px-4 py-2 rounded border">Clear</button>
                   </div>
                 </div>
@@ -493,7 +493,7 @@ export default function Account() {
               <h3 className="font-semibold text-lg mb-6">Transactions</h3>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-gray-400 border-b border-gray-100">
+                  <tr className="text-left text-slate-400 border-b border-slate-100">
                     <th className="pb-3 font-medium">Item</th>
                     <th className="pb-3 font-medium">Type</th>
                     <th className="pb-3 font-medium">Date</th>
@@ -502,17 +502,17 @@ export default function Account() {
                 </thead>
                 <tbody>
                   {DUMMY_TRANSACTIONS.map((tx) => (
-                    <tr key={tx.id} className="border-b border-gray-50">
-                      <td className="py-3 font-medium text-gray-800">{tx.title}</td>
+                    <tr key={tx.id} className="border-b border-slate-50">
+                      <td className="py-3 font-medium text-slate-800">{tx.title}</td>
                       <td className="py-3">
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                          tx.type === "Sale" ? "bg-teal-50 text-teal-700" : "bg-blue-50 text-blue-700"
+                          tx.type === "Sale" ? "bg-brand-50 text-brand-700" : "bg-blue-50 text-blue-700"
                         }`}>
                           {tx.type}
                         </span>
                       </td>
-                      <td className="py-3 text-gray-400">{tx.date}</td>
-                      <td className="py-3 text-right font-semibold text-gray-800">{tx.amount}</td>
+                      <td className="py-3 text-slate-400">{tx.date}</td>
+                      <td className="py-3 text-right font-semibold text-slate-800">{tx.amount}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -524,27 +524,27 @@ export default function Account() {
             <div className="bg-white p-6 rounded-xl shadow">
               <div className="flex items-center justify-between mb-6">
                 <h3 className="font-semibold text-lg">Recent Orders</h3>
-                <span className="text-sm text-gray-400">{orders.length} orders</span>
+                <span className="text-sm text-slate-400">{orders.length} orders</span>
               </div>
 
               {orders.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-16 text-gray-400">
-                  <FileText size={48} className="mx-auto text-gray-300 mb-4" />
+                <div className="flex flex-col items-center justify-center py-16 text-slate-400">
+                  <FileText size={48} className="mx-auto text-slate-300 mb-4" />
                   <p className="font-medium">No recent orders</p>
                   <p className="text-sm mt-1">Place an order from the cart to see it here</p>
                 </div>
               ) : (
                 <div className="space-y-4">
                   {orders.map((o) => (
-                    <div key={o._id || o.id} className="border border-gray-100 rounded-xl p-4 flex items-center justify-between">
+                    <div key={o._id || o.id} className="border border-slate-100 rounded-xl p-4 flex items-center justify-between">
                       <div>
-                        <p className="font-medium text-gray-800">Order {o.orderNumber || o._id}</p>
-                        <p className="text-xs text-gray-500 mt-1">{new Date(o.createdAt || o.createdAt).toLocaleString()}</p>
-                        <p className="text-sm text-gray-600 mt-2">{o.items?.length || 0} items — {o.orderStatus || o.status || 'Processing'}</p>
+                        <p className="font-medium text-slate-800">Order {o.orderNumber || o._id}</p>
+                        <p className="text-xs text-slate-500 mt-1">{new Date(o.createdAt || o.createdAt).toLocaleString()}</p>
+                        <p className="text-sm text-slate-600 mt-2">{o.items?.length || 0} items — {o.orderStatus || o.status || 'Processing'}</p>
                       </div>
                       <div className="text-right">
-                        <p className="font-semibold text-gray-800">{o.totalAmount ? `$${o.totalAmount}` : o.totalAmount}</p>
-                        <button onClick={() => navigate(`/order-status?order=${o._id || o.id}`)} className="text-sm text-teal-600 mt-2">View</button>
+                        <p className="font-semibold text-slate-800">{o.totalAmount ? `$${o.totalAmount}` : o.totalAmount}</p>
+                        <button onClick={() => navigate(`/order-status?order=${o._id || o.id}`)} className="text-sm text-brand-600 mt-2">View</button>
                       </div>
                     </div>
                   ))}
@@ -558,44 +558,44 @@ export default function Account() {
               <h3 className="font-semibold text-lg mb-6">Settings</h3>
               <div className="flex flex-col gap-5 text-sm">
 
-                <div className={`${darkMode ? "border-slate-800" : "border-gray-100"} flex items-center justify-between py-3 border-b`}>
+                <div className={`${darkMode ? "border-slate-800" : "border-slate-100"} flex items-center justify-between py-3 border-b`}>
                   <div>
-                    <p className={`${darkMode ? "text-slate-100" : "text-gray-800"} font-medium`}>Email Notifications</p>
-                    <p className={`${darkMode ? "text-slate-400" : "text-gray-400"} text-xs mt-0.5`}>Receive updates about your ads and messages</p>
+                    <p className={`${darkMode ? "text-slate-100" : "text-slate-800"} font-medium`}>Email Notifications</p>
+                    <p className={`${darkMode ? "text-slate-400" : "text-slate-400"} text-xs mt-0.5`}>Receive updates about your ads and messages</p>
                   </div>
                   <button
                     onClick={() => setNotifications(!notifications)}
-                    className={`w-11 h-6 rounded-full transition-colors relative ${notifications ? "bg-teal-500" : "bg-gray-200"}`}
+                    className={`w-11 h-6 rounded-full transition-colors relative ${notifications ? "bg-brand-500" : "bg-slate-200"}`}
                   >
                     <span className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${notifications ? "left-6" : "left-1"}`} />
                   </button>
                 </div>
 
-                <div className={`${darkMode ? "border-slate-800" : "border-gray-100"} flex items-center justify-between py-3 border-b`}>
+                <div className={`${darkMode ? "border-slate-800" : "border-slate-100"} flex items-center justify-between py-3 border-b`}>
                   <div>
-                    <p className={`${darkMode ? "text-slate-100" : "text-gray-800"} font-medium`}>Dark Mode</p>
-                    <p className={`${darkMode ? "text-slate-400" : "text-gray-400"} text-xs mt-0.5`}>Switch to a darker interface</p>
+                    <p className={`${darkMode ? "text-slate-100" : "text-slate-800"} font-medium`}>Dark Mode</p>
+                    <p className={`${darkMode ? "text-slate-400" : "text-slate-400"} text-xs mt-0.5`}>Switch to a darker interface</p>
                   </div>
                   <button
                     onClick={() => setGlobalDarkMode(!darkMode)}
-                    className={`w-11 h-6 rounded-full transition-colors relative ${darkMode ? "bg-teal-500" : "bg-gray-200"}`}
+                    className={`w-11 h-6 rounded-full transition-colors relative ${darkMode ? "bg-brand-500" : "bg-slate-200"}`}
                   >
                     <span className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${darkMode ? "left-6" : "left-1"}`} />
                   </button>
                 </div>
 
-                <div className={`${darkMode ? "border-slate-800" : "border-gray-100"} flex items-center justify-between py-3 border-b`}>
+                <div className={`${darkMode ? "border-slate-800" : "border-slate-100"} flex items-center justify-between py-3 border-b`}>
                   <div>
-                    <p className={`${darkMode ? "text-slate-100" : "text-gray-800"} font-medium`}>Change Password</p>
-                    <p className={`${darkMode ? "text-slate-400" : "text-gray-400"} text-xs mt-0.5`}>Update your account password</p>
+                    <p className={`${darkMode ? "text-slate-100" : "text-slate-800"} font-medium`}>Change Password</p>
+                    <p className={`${darkMode ? "text-slate-400" : "text-slate-400"} text-xs mt-0.5`}>Update your account password</p>
                   </div>
-                  <button className="text-teal-600 font-medium hover:underline">Update</button>
+                  <button className="text-brand-600 font-medium hover:underline">Update</button>
                 </div>
 
                 <div className="flex items-center justify-between py-3">
                   <div>
                     <p className="font-medium text-red-500">Delete Account</p>
-                    <p className={`${darkMode ? "text-slate-400" : "text-gray-400"} text-xs mt-0.5`}>Permanently remove your account</p>
+                    <p className={`${darkMode ? "text-slate-400" : "text-slate-400"} text-xs mt-0.5`}>Permanently remove your account</p>
                   </div>
                   <button className="text-red-500 font-medium hover:underline">Delete</button>
                 </div>
