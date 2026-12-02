@@ -2,6 +2,7 @@
 import { createContext, useState } from 'react';
 import { userAPI } from '../services/api.js';
 import { clearLocalSavedItems, syncSavedItems } from '../utility/accountSync.js';
+import { closeSocket } from '../utility/socket.js';
 
 const AuthContext = createContext();
 
@@ -77,6 +78,7 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     clearLocalSavedItems();
+    closeSocket();
   };
 
   const updateUserProfile = async (profileData) => {
