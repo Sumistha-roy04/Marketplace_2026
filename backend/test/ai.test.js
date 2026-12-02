@@ -32,22 +32,25 @@ const ok = (out = intent) => fakeClient(() => ({ stop_reason: 'end_turn', parsed
 afterEach(() => setAIClient(null));
 
 describe('GET /api/ai/status', () => {
-  test('is off without an API key', async () => {
+  test('smart search is always on; AI only with a key', async () => {
     const res = await request(app).get('/api/ai/status');
-    assert.deepEqual(res.body, { success: true, enabled: false });
+    assert.deepEqual(res.body, { success: true, enabled: true, ai: false });
   });
 
-  test('is on when a client is configured', async () => {
+  test('reports AI when a client is configured', async () => {
     setAIClient(ok());
     const res = await request(app).get('/api/ai/status');
-    assert.equal(res.body.enabled, true);
+    assert.equal(res.body.ai, true);
   });
 });
 
 describe('POST /api/ai/search-intent', () => {
-  test('returns 503 when AI is not configured', async () => {
-    const res = await request(app).post('/api/ai/search-intent').send({ query: 'cheap cycle in pune' });
-    assert.equal(res.status, 503);
+  test('without a key, the free rule-based parser answers', async () => {
+    const res = await request(app).post('/api/ai/search-intent').send({ query: 'cheap cycle in pune under 5k' });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.intent.source, 'rules');
+    assert.equal(res.body.intent.maxPrice, 5000);
+    assert.equal(res.body.intent.location, 'Pune');
   });
 
   test('validates the search text before calling the AI', async () => {
@@ -72,6 +75,7 @@ describe('POST /api/ai/search-intent', () => {
     assert.equal(out.location, 'Pune');
     assert.equal(out.category, 'Hobbies');
     assert.equal(out.cached, false);
+    assert.equal(out.source, 'ai');
 
     const params = fake.calls[0];
     assert.equal(params.messages[0].content, '<search>cheap cycle in pune under 9k</search>');
@@ -87,16 +91,18 @@ describe('POST /api/ai/search-intent', () => {
     assert.equal(fake.calls.length, 1);
   });
 
-  test('a refusal becomes a 422 the page can fall back from', async () => {
+  test('a refusal falls back to the rule-based parser', async () => {
     setAIClient(fakeClient(() => ({ stop_reason: 'refusal', parsed_output: null })));
-    const res = await request(app).post('/api/ai/search-intent').send({ query: 'something odd' });
-    assert.equal(res.status, 422);
+    const res = await request(app).post('/api/ai/search-intent').send({ query: 'something odd here' });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.intent.source, 'rules');
   });
 
-  test('provider errors never leak details', async () => {
+  test('provider errors fall back too and never leak details', async () => {
     setAIClient(fakeClient(() => { throw new Error('connect ECONNREFUSED key=sk-ant-secret'); }));
-    const res = await request(app).post('/api/ai/search-intent').send({ query: 'red sofa' });
-    assert.equal(res.status, 502);
+    const res = await request(app).post('/api/ai/search-intent').send({ query: 'red sofa in delhi' });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.intent.category, 'Furniture');
     assert.ok(!JSON.stringify(res.body).includes('sk-ant'));
   });
 });

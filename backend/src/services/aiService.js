@@ -3,6 +3,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
+import { parseQueryLocally } from './queryParser.js';
 
 export const CATEGORIES = ['Vehicles', 'Property', 'Electronics', 'Books', 'Furniture', 'Jobs', 'Fashion', 'Hobbies', 'Other'];
 export const CONDITIONS = ['New', 'Like New', 'Good', 'Fair'];
@@ -129,19 +130,33 @@ const cacheSet = (key, value) => {
 
 export const normalizeQuery = (q) => q.trim().toLowerCase().replace(/\s+/g, ' ');
 
+// Uses Claude when ANTHROPIC_API_KEY is set, otherwise (or if the AI call fails) the free
+// rule-based parser, so smart search always works. `source` says which one answered.
 export const parseSearchIntent = async (query) => {
   const key = normalizeQuery(query);
   const cached = cacheGet(key);
   if (cached) return { ...cached, cached: true };
 
-  const intent = clampSearch(
-    await askForJson({
-      system: SEARCH_SYSTEM,
-      content: `<search>${query}</search>`,
-      schema: SearchIntentSchema,
-      maxTokens: 1500,
-    })
-  );
+  let intent;
+  if (aiEnabled()) {
+    try {
+      intent = {
+        ...clampSearch(
+          await askForJson({
+            system: SEARCH_SYSTEM,
+            content: `<search>${query}</search>`,
+            schema: SearchIntentSchema,
+            maxTokens: 1500,
+          })
+        ),
+        source: 'ai',
+      };
+    } catch (err) {
+      console.error('[AI] Smart search fell back to rules:', toAIError(err).message);
+    }
+  }
+  if (!intent) intent = { ...clampSearch(parseQueryLocally(query)), source: 'rules' };
+
   cacheSet(key, intent);
   return { ...intent, cached: false };
 };
