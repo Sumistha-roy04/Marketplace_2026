@@ -56,3 +56,7 @@ test('writes a short summary', () => {
 test('never returns more than 5 keywords', () => {
   assert.ok(parse('phone laptop sofa guitar watch bag shoes').keywords.length <= 5);
 });
+
+test('summary keeps brand spelling', () => {
+  assert.match(parse('iphone under 40k').summary, /^iPhone under ₹40,000/);
+});

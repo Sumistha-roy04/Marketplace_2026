@@ -57,7 +57,9 @@ const toRupees = (num, unit) => {
 };
 
 const inr = (n) => `₹${n.toLocaleString('en-IN')}`;
-const titleCase = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase());
+// Brand names keep their own spelling in the summary ("iPhone", not "Iphone")
+const BRAND_CASE = { iphone: 'iPhone', ipad: 'iPad', macbook: 'MacBook', airpods: 'AirPods', ps5: 'PS5', tv: 'TV' };
+const titleCase = (s) => s.replace(/\b\w+/g, (w) => BRAND_CASE[w.toLowerCase()] || w[0].toUpperCase() + w.slice(1));
 
 const findPrice = (text) => {
   let m = new RegExp(String.raw`\bbetween\s+${AMOUNT}\s*(?:and|-|to)\s*${AMOUNT}`, 'i').exec(text)
