@@ -50,6 +50,19 @@ const userSchema = new mongoose.Schema(
         default: false,
       },
     }],
+    // Saved per account so the cart and wishlist follow the user across devices
+    cart: {
+      type: [{
+        _id: false,
+        product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
+        qty: { type: Number, min: 1, max: 100, default: 1 },
+      }],
+      default: [],
+    },
+    wishlist: {
+      type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Product' }],
+      default: [],
+    },
     // Only set to 'admin' directly in the database; never from a request body
     role: {
       type: String,
