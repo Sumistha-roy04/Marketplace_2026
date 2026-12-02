@@ -21,6 +21,7 @@ A full-stack buy-and-sell marketplace, similar in spirit to OLX. People can brow
 - Server-side search across title, description, tags, location and category, plus saved searches
 - Product pages with photos, specifications, ratings and reviews
 - Cart and wishlist saved to your account, so they follow you across devices (merged with the browser's cart when you log in), plus recently viewed items
+- Online payment with Razorpay (test mode): the server prices the cart, creates the Razorpay order and checks the payment signature before marking an order paid. Paid items come out of stock automatically. Cash on delivery is also available
 - Checkout where the server recalculates prices, delivery fee, platform fee and 5% GST, so a tampered cart can't change the total
 - Order history and order tracking, with a downloadable PDF invoice
 
@@ -91,6 +92,11 @@ All routes are under `/api`. 🔒 means a JWT is required, and 🛡️ means the
 | GET / POST | `/chats` 🔒 | List your conversations, or start one about a listing (`productId`) |
 | GET / POST | `/chats/:id/messages` 🔒 | Read messages (30 at a time, `before` for older) or send one. New messages are pushed live over Socket.IO |
 | POST | `/chats/:id/read` 🔒 | Mark a conversation as read |
+| GET | `/payments/config` | Whether online payment is on, and the public Razorpay key id |
+| POST | `/payments/razorpay/order` 🔒 | Price the cart on the server and create a Razorpay order |
+| POST | `/payments/razorpay/verify` 🔒 | Check Razorpay's signature and mark the order paid |
+| POST | `/payments/razorpay/cancel` 🔒 | Cancel an unpaid order when the buyer closes the payment window |
+| POST | `/payments/razorpay/webhook` | Razorpay webhook (`payment.captured`, `payment.failed`), signature checked over the raw body |
 | GET | `/admin/stats` 🛡️ | Counts of users, listings and orders by status, plus revenue |
 | GET / PATCH | `/admin/products`, `/admin/products/:id` 🛡️ | List any listing (`status`, `search`, `page`), change its status or feature it |
 | GET / PATCH | `/admin/users`, `/admin/users/:id` 🛡️ | List users (`search`, `page`), suspend or restore an account |
@@ -132,6 +138,10 @@ npm install
 npm run dev
 ```
 
+### Payments (optional)
+
+Create a free Razorpay account, switch the dashboard to **Test mode**, and copy the test key id and secret into `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. Checkout then shows a "Pay online" option. Test payments use Razorpay's test UPI id `success@razorpay` or a test card, and no real money moves. For webhooks, add `https://<your-api>/api/payments/razorpay/webhook` in the dashboard with the `payment.captured` and `payment.failed` events, and put its secret in `RAZORPAY_WEBHOOK_SECRET`. Without keys, checkout offers cash on delivery only.
+
 To make your account an admin, register on the site and then run `npm run make-admin -- you@example.com` in `backend/`. On a host without a shell, set `ADMIN_EMAIL` and restart instead.
 
 To fill the database with 29 realistic demo listings (with matching photos), run `npm run seed` in `backend/`. Add `-- --reset` to delete all products and reviews first.
@@ -141,7 +151,7 @@ To make a user an admin, set `role: "admin"` on their document in the `users` co
 ## Tests and CI
 
 ```bash
-cd backend && npm test                                  # 63 tests
+cd backend && npm test                                  # 77 tests
 cd frontend_marketplace && npm run lint && npm run build
 ```
 

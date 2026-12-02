@@ -122,6 +122,14 @@ export const chatAPI = {
   markRead: (conversationId) => apiClient.post(`/chats/${conversationId}/read`),
 };
 
+// Online payments (Razorpay). The server prices the cart and verifies the payment signature.
+export const paymentAPI = {
+  getConfig: () => apiClient.get('/payments/config'),
+  createRazorpayOrder: (orderData) => apiClient.post('/payments/razorpay/order', orderData),
+  verify: (data) => apiClient.post('/payments/razorpay/verify', data),
+  cancel: (orderId) => apiClient.post('/payments/razorpay/cancel', { orderId }),
+};
+
 // Product review endpoints
 export const reviewAPI = {
   getProductReviews: (productId) => apiClient.get(`/reviews/product/${productId}`),
