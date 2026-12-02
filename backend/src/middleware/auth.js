@@ -55,8 +55,8 @@ export const optionalAuth = (req, res, next) => {
 // not from the token, so demoting a user takes effect immediately.
 export const requireAdmin = async (req, res, next) => {
   try {
-    const user = await User.findById(req.userId).select('role');
-    if (!user || user.role !== 'admin') {
+    const user = await User.findById(req.userId).select('role isActive');
+    if (!user || user.role !== 'admin' || user.isActive === false) {
       const error = new Error('Admin access required');
       error.status = 403;
       return next(error);

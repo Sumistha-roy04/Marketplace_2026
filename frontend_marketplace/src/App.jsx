@@ -29,6 +29,7 @@ import ProductDetail from "./Pages/ProductDetail/ProductDetail.jsx";
 import BestDeals from "./Pages/BestDeals/BestDeals.jsx";
 import Checkout from "./Pages/Checkout/Checkout.jsx";
 import MyAds from "./Pages/MyAds/MyAds.jsx";
+import Admin from "./Pages/Admin/Admin.jsx";
 
 function App() {
   // Apply saved theme preference on app load
@@ -75,6 +76,7 @@ function App() {
           <Route path="/search" element={<Search />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/my-ads" element={<MyAds />} />
+          <Route path="/admin" element={<Admin />} />
           <Route path="/terms" element={<TermsConditions />} />
           <Route path="/terms-and-conditions" element={<TermsConditions />} />
           <Route path="/category/:categoryName" element={<CategoryPage />} />
