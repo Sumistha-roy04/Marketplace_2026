@@ -20,7 +20,7 @@ A full-stack buy-and-sell marketplace, similar in spirit to OLX. People can brow
 - Browse by category with server-side filters for price, condition and sort order, 12 listings per page with infinite scroll
 - Server-side search across title, description, tags, location and category, plus saved searches
 - Product pages with photos, specifications, ratings and reviews
-- Cart, wishlist and recently viewed items
+- Cart and wishlist saved to your account, so they follow you across devices (merged with the browser's cart when you log in), plus recently viewed items
 - Checkout where the server recalculates prices, delivery fee, platform fee and 5% GST, so a tampered cart can't change the total
 - Order history and order tracking, with a downloadable PDF invoice
 
@@ -80,6 +80,10 @@ All routes are under `/api`. 🔒 means a JWT is required, and 🛡️ means the
 | GET / POST | `/users/addresses` 🔒 | List or add saved addresses |
 | PUT / DELETE | `/users/addresses/:id` 🔒 | Update or remove an address |
 | PATCH | `/users/addresses/:id/default` 🔒 | Set the default address |
+| GET / PUT | `/users/cart` 🔒 | Read or replace your saved cart (`items: [{ id, qty }]`) |
+| POST | `/users/cart/merge` 🔒 | Merge a browser cart into your saved cart after login |
+| GET / PUT | `/users/wishlist` 🔒 | Read or replace your saved wishlist (`productIds`) |
+| POST | `/users/wishlist/merge` 🔒 | Merge a browser wishlist into your saved one |
 | GET | `/users` 🛡️ | List all users |
 | GET | `/products` | Paginated product list. Filters: `category`, `condition`, `location`, `featured`, `search`, `minPrice`, `maxPrice`. Paging: `page`, `limit` (max 48), `sort` (`newest`, `oldest`, `price_asc`, `price_desc`). Returns `total`, `totalPages` and `hasMore`. |
 | GET | `/products/:id` | Product details |
@@ -124,7 +128,7 @@ To make a user an admin, set `role: "admin"` on their document in the `users` co
 ## Tests and CI
 
 ```bash
-cd backend && npm test                                  # 32 tests
+cd backend && npm test                                  # 41 tests
 cd frontend_marketplace && npm run lint && npm run build
 ```
 
