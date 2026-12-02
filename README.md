@@ -19,6 +19,9 @@ A full-stack buy-and-sell marketplace, similar in spirit to OLX. People can brow
 
 ## Features
 
+**AI**
+- Smart search: type a sentence like "cheap bike under 2 lakh in Pune" and Claude turns it into filters (category, price range, location, condition, sort, plus keyword synonyms) using structured outputs. The filters show as chips you can remove, with a one-click fallback to an exact keyword search. Repeat searches are cached for an hour, it's rate limited per IP, and it switches itself off when no API key is set
+
 **Buying**
 - Browse by category with server-side filters for price, condition and sort order, 12 listings per page with infinite scroll
 - Server-side search across title, description, tags, location and category, plus saved searches
@@ -100,6 +103,8 @@ All routes are under `/api`. 🔒 means a JWT is required, and 🛡️ means the
 | POST | `/payments/razorpay/verify` 🔒 | Check Razorpay's signature and mark the order paid |
 | POST | `/payments/razorpay/cancel` 🔒 | Cancel an unpaid order when the buyer closes the payment window |
 | POST | `/payments/razorpay/webhook` | Razorpay webhook (`payment.captured`, `payment.failed`), signature checked over the raw body |
+| GET | `/ai/status` | Whether AI features are switched on |
+| POST | `/ai/search-intent` | Turn a plain-English search into catalogue filters (`keywords`, `category`, `minPrice`, `maxPrice`, `location`, `condition`, `sort`) |
 | GET | `/admin/stats` 🛡️ | Counts of users, listings and orders by status, plus revenue |
 | GET / PATCH | `/admin/products`, `/admin/products/:id` 🛡️ | List any listing (`status`, `search`, `page`), change its status or feature it |
 | GET / PATCH | `/admin/users`, `/admin/users/:id` 🛡️ | List users (`search`, `page`), suspend or restore an account |
@@ -144,6 +149,10 @@ npm run dev
 ### Payments (optional)
 
 Create a free Razorpay account, switch the dashboard to **Test mode**, and copy the test key id and secret into `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. Checkout then shows a "Pay online" option. Test payments use Razorpay's test UPI id `success@razorpay` or a test card, and no real money moves. For webhooks, add `https://<your-api>/api/payments/razorpay/webhook` in the dashboard with the `payment.captured` and `payment.failed` events, and put its secret in `RAZORPAY_WEBHOOK_SECRET`. Without keys, checkout offers cash on delivery only.
+
+### AI features (optional)
+
+Create an API key at console.anthropic.com and set it as `ANTHROPIC_API_KEY` in `backend/.env` (or on your host). Smart search then turns on automatically. `AI_MODEL` picks a different Claude model and `AI_SEARCH_RATE_LIMIT` sets smart searches per IP per hour (default 60). Without a key, search works as a normal keyword search.
 
 To make your account an admin, register on the site and then run `npm run make-admin -- you@example.com` in `backend/`. On a host without a shell, set `ADMIN_EMAIL` and restart instead.
 

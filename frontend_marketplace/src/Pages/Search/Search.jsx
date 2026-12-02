@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useProductFeed } from "../../hooks/useProductFeed.js";
+import { useSmartSearch, intentToFilters } from "../../hooks/useSmartSearch.js";
+import { Sparkles, X } from "lucide-react";
 import InfiniteScroll from "../../components/InfiniteScroll.jsx";
 import ProductGridSkeleton from "../../components/ProductGridSkeleton.jsx";
 import ProductCard from "../../components/ProductCard.jsx";
@@ -14,7 +16,9 @@ export default function Search() {
 
   const location = useLocation();
   const navigate = useNavigate();
-  const queryFromUrl = new URLSearchParams(location.search).get("q") || "";
+  const urlParams = new URLSearchParams(location.search);
+  const queryFromUrl = urlParams.get("q") || "";
+  const exact = urlParams.get("exact") === "1";
   const [searchQuery, setSearchQuery] = useState(queryFromUrl);
 
   // Setup component side effects
@@ -38,9 +42,47 @@ export default function Search() {
     setSearchQuery(queryFromUrl);
   }, [queryFromUrl]);
 
-  // Search runs on the server against the submitted query, not on every keystroke
-  const filters = useMemo(() => (queryFromUrl.trim() ? { search: queryFromUrl.trim() } : {}), [queryFromUrl]);
-  const { products, total, hasMore, loading, error, loadMore, retry } = useProductFeed(filters);
+  // Sentences go through smart search first; plain keywords search directly
+  const { resolving, intent } = useSmartSearch(queryFromUrl, { exact });
+  // Filters the shopper removed from the AI's interpretation
+  const [dropped, setDropped] = useState({ key: "", fields: [] });
+  const droppedFields = useMemo(() => (dropped.key === queryFromUrl ? dropped.fields : []), [dropped, queryFromUrl]);
+
+  const filters = useMemo(() => {
+    if (intent) {
+      const f = intentToFilters(intent);
+      droppedFields.forEach((k) => {
+        if (k === "price") {
+          delete f.minPrice;
+          delete f.maxPrice;
+        } else delete f[k];
+      });
+      return f;
+    }
+    return queryFromUrl.trim() ? { search: queryFromUrl.trim() } : {};
+  }, [intent, droppedFields, queryFromUrl]);
+  const { products, total, hasMore, loading, error, loadMore, retry } = useProductFeed(filters, { skip: resolving });
+
+  const inr = (n) => `₹${Number(n).toLocaleString("en-IN")}`;
+  const chips = [];
+  if (intent && !droppedFields.includes("category") && intent.category) chips.push(["category", intent.category]);
+  if (intent && !droppedFields.includes("price") && (intent.minPrice != null || intent.maxPrice != null)) {
+    chips.push([
+      "price",
+      intent.minPrice != null && intent.maxPrice != null
+        ? `${inr(intent.minPrice)} – ${inr(intent.maxPrice)}`
+        : intent.maxPrice != null
+          ? `Under ${inr(intent.maxPrice)}`
+          : `Over ${inr(intent.minPrice)}`,
+    ]);
+  }
+  if (intent && !droppedFields.includes("location") && intent.location) chips.push(["location", intent.location]);
+  if (intent && !droppedFields.includes("condition") && intent.condition) chips.push(["condition", intent.condition]);
+  if (intent && !droppedFields.includes("sort") && intent.sort) {
+    chips.push(["sort", { price_asc: "Lowest price first", price_desc: "Highest price first", newest: "Newest first" }[intent.sort]]);
+  }
+  const dropChip = (field) => setDropped({ key: queryFromUrl, fields: [...droppedFields, field] });
+  const exactUrl = `/search?q=${encodeURIComponent(queryFromUrl)}&exact=1`;
 
   return (
     <div className="bg-slate-50 min-h-screen flex flex-col">
@@ -61,19 +103,50 @@ export default function Search() {
           <h2 className="mb-2 text-[1.45rem] font-semibold tracking-[-0.02em] text-slate-900">
             {queryFromUrl ? `Search results for "${queryFromUrl}"` : "All listings"}
           </h2>
-          <p className="mb-8 text-sm text-slate-500">
-            {loading && products.length === 0 ? "Searching…" : `${total} ${total === 1 ? "result" : "results"}`}
+          <p className="mb-4 text-sm text-slate-500">
+            {resolving ? "Understanding your search…" : loading && products.length === 0 ? "Searching…" : `${total} ${total === 1 ? "result" : "results"}`}
           </p>
+
+          {intent && (
+            <div className="mb-8 rounded-xl border border-brand-200 bg-gradient-to-r from-brand-50 to-violet-50 p-4" aria-label="Smart search filters">
+              <p className="flex items-center gap-2 text-sm font-semibold text-brand-800">
+                <Sparkles size={16} /> Smart search: {intent.summary}
+              </p>
+              {chips.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {chips.map(([field, label]) => (
+                    <span key={field} className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-700 ring-1 ring-slate-200">
+                      {label}
+                      <button type="button" onClick={() => dropChip(field)} aria-label={`Remove ${label}`} className="rounded-full p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                        <X size={12} />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+              <button type="button" onClick={() => navigate(exactUrl)} className="mt-3 text-xs font-medium text-brand-700 hover:underline">
+                Search for the exact words instead
+              </button>
+            </div>
+          )}
 
           {error && products.length === 0 ? (
             <p className="text-slate-500">
               Couldn't reach the server.{" "}
               <button onClick={retry} className="font-medium text-brand-700 hover:underline">Try again</button>
             </p>
-          ) : loading && products.length === 0 ? (
+          ) : resolving || (loading && products.length === 0) ? (
             <ProductGridSkeleton count={6} />
           ) : products.length === 0 ? (
-            <p className="text-slate-500">No items found.</p>
+            <p className="text-slate-500">
+              No items found.
+              {intent && (
+                <>
+                  {" "}Try removing a filter above, or{" "}
+                  <button onClick={() => navigate(exactUrl)} className="font-medium text-brand-700 hover:underline">search the exact words</button>.
+                </>
+              )}
+            </p>
           ) : (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
