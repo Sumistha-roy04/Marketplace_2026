@@ -3,6 +3,7 @@ import 'dotenv/config';
 import app from './app.js';
 import connectDB from './index/db.js';
 import { seedDemoData } from './seed/seed.js';
+import User from './models/User.js';
 
 const PORT = process.env.PORT || 2000;
 const NODE_ENV = process.env.NODE_ENV || 'development';
@@ -20,6 +21,15 @@ connectDB()
       await seedDemoData({ deleteBefore: before }).catch((err) =>
         console.error('[Seed] Failed:', err.message)
       );
+    }
+
+    // ADMIN_EMAIL=you@example.com gives that existing account the admin role on startup,
+    // for hosts without a shell. `npm run make-admin -- email` does the same locally.
+    if (process.env.ADMIN_EMAIL) {
+      const email = process.env.ADMIN_EMAIL.trim().toLowerCase();
+      await User.updateOne({ email }, { role: 'admin', isActive: true })
+        .then((r) => console.log(r.matchedCount ? `[Admin] ${email} is an admin` : `[Admin] No account for ${email} yet`))
+        .catch((err) => console.error('[Admin] Failed:', err.message));
     }
 
     app.on('error', (err) => {

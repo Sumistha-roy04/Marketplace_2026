@@ -45,6 +45,10 @@ const loginUser = asyncHandler(async (req, res) => {
     throwError('Invalid email or password', 401);
   }
 
+  if (user.isActive === false) {
+    throwError('This account has been suspended. Contact support for help.', 403);
+  }
+
   res.status(200).json({
     success: true,
     message: 'Login successful',
@@ -53,6 +57,7 @@ const loginUser = asyncHandler(async (req, res) => {
       id: user._id,
       name: user.name,
       email: user.email,
+      role: user.role,
     },
   });
 });
