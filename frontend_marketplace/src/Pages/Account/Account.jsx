@@ -1,3 +1,4 @@
+import { clearLocalSavedItems } from "../../utility/accountSync.js";
 import { Flame, Search, Star, MapPin, Clock, Package, FileText, History } from "lucide-react";
 // Account view
 import { useNavigate, useLocation } from "react-router-dom";
@@ -158,6 +159,7 @@ export default function Account() {
   const logout = () => {
     localStorage.removeItem("user");
     localStorage.removeItem("token");
+    clearLocalSavedItems();
     navigate("/");
   };
 

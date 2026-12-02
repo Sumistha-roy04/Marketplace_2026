@@ -29,9 +29,11 @@ function writeList(key, list) {
 }
 
 // Notify subscribers of state change
-function emitStoreUpdate() {
+// kind says what changed ('cart', 'wishlist', ...); source is 'user' for a change made
+// in this browser and 'server' when we're loading what the account already has.
+function emitStoreUpdate(kind = 'other', source = 'user') {
   if (!isBrowser()) return;
-  window.dispatchEvent(new CustomEvent(STORE_EVENT));
+  window.dispatchEvent(new CustomEvent(STORE_EVENT, { detail: { kind, source } }));
 }
 
 // Extract numeric price from string or number
@@ -114,7 +116,7 @@ export function getCartItems() {
 export function clearCartItems() {
   if (!isBrowser()) return;
   window.localStorage.removeItem(CART_KEY);
-  emitStoreUpdate();
+  emitStoreUpdate('cart');
 }
 
 export async function addToCart(product) {
@@ -138,7 +140,7 @@ export async function addToCart(product) {
       console.error('Failed to write cart', e);
     }
   }
-  emitStoreUpdate();
+  emitStoreUpdate('cart');
 }
 
 export function updateCartQty(id, delta) {
@@ -146,13 +148,13 @@ export function updateCartQty(id, delta) {
     .map((item) => (String(item.id) === String(id) ? { ...item, qty: Math.max(0, (item.qty ?? 1) + delta) } : item))
     .filter((item) => item.qty > 0);
   writeList(CART_KEY, next);
-  emitStoreUpdate();
+  emitStoreUpdate('cart');
 }
 
 export function removeFromCart(id) {
   const next = getCartItems().filter((item) => String(item.id) !== String(id));
   writeList(CART_KEY, next);
-  emitStoreUpdate();
+  emitStoreUpdate('cart');
 }
 
 // Wishlist management
@@ -165,13 +167,13 @@ export function addToWishlist(product) {
   const wishlist = getWishlistItems();
   if (wishlist.some((e) => String(e.id) === String(item.id))) return;
   writeList(WISHLIST_KEY, [item, ...wishlist]);
-  emitStoreUpdate();
+  emitStoreUpdate('wishlist');
 }
 
 export function removeFromWishlist(id) {
   const next = getWishlistItems().filter((item) => String(item.id) !== String(id));
   writeList(WISHLIST_KEY, next);
-  emitStoreUpdate();
+  emitStoreUpdate('wishlist');
 }
 
 export function moveWishlistToCart(id) {
@@ -179,6 +181,26 @@ export function moveWishlistToCart(id) {
   if (!item) return;
   addToCart(item);
   removeFromWishlist(id);
+}
+
+// Replace local copies with what the account has saved (no sync back to the server)
+export function replaceCartItems(items) {
+  writeList(CART_KEY, (Array.isArray(items) ? items : []).map(compactForStorage));
+  emitStoreUpdate('cart', 'server');
+}
+
+export function replaceWishlistItems(items) {
+  writeList(WISHLIST_KEY, Array.isArray(items) ? items : []);
+  emitStoreUpdate('wishlist', 'server');
+}
+
+// On logout, so the next person on this device doesn't see someone else's cart
+export function clearSavedItems() {
+  if (!isBrowser()) return;
+  window.localStorage.removeItem(CART_KEY);
+  window.localStorage.removeItem(WISHLIST_KEY);
+  emitStoreUpdate('cart', 'server');
+  emitStoreUpdate('wishlist', 'server');
 }
 
 // Address management
@@ -215,7 +237,7 @@ export function setDefaultAddress(id) {
 // Subscribe to store updates
 export function subscribeMarketplaceStore(onChange) {
   if (!isBrowser()) return () => {};
-  const handler = () => onChange();
+  const handler = (event) => onChange(event.detail || {});
   window.addEventListener(STORE_EVENT, handler);
   return () => window.removeEventListener(STORE_EVENT, handler);
 }
