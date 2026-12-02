@@ -138,10 +138,17 @@ export const buildProductFilter = (query = {}) => {
     if (maxPrice !== undefined) filter.price.$lte = maxPrice;
   }
 
-  // Partial, case-insensitive match so "iph" finds "iPhone"
+  // Partial, case-insensitive match so "iph" finds "iPhone".
+  // `keywords` (comma separated, from smart search) matches listings containing ANY of the words.
   const term = String(search || '').trim().slice(0, 100);
-  if (term) {
-    const re = new RegExp(escapeRegex(term), 'i');
+  const keywords = String(query.keywords || '')
+    .split(',')
+    .map((k) => k.trim().slice(0, 40))
+    .filter(Boolean)
+    .slice(0, 5);
+  const words = keywords.length ? keywords : term ? [term] : [];
+  if (words.length) {
+    const re = new RegExp(words.map(escapeRegex).join('|'), 'i');
     filter.$or = [{ title: re }, { description: re }, { tags: re }, { location: re }, { category: re }];
   }
   return filter;
