@@ -2,13 +2,23 @@
 import 'dotenv/config';
 import app from './app.js';
 import connectDB from './index/db.js';
+import { seedDemoData } from './seed/seed.js';
 
 const PORT = process.env.PORT || 2000;
 const NODE_ENV = process.env.NODE_ENV || 'development';
 
 // Connect to MongoDB first, then start accepting requests
 connectDB()
-  .then(() => {
+  .then(async () => {
+    // Optional one-off seeding on hosts without a shell (e.g. Render free plan).
+    // SEED_DEMO_DATA=true adds missing demo products.
+    // SEED_DELETE_BEFORE=2026-12-01 also removes listings created before that date.
+    if (process.env.SEED_DEMO_DATA === 'true') {
+      const before = process.env.SEED_DELETE_BEFORE ? new Date(process.env.SEED_DELETE_BEFORE) : null;
+      if (before && Number.isNaN(before.getTime())) throw new Error('SEED_DELETE_BEFORE is not a valid date');
+      await seedDemoData({ deleteBefore: before });
+    }
+
     app.on('error', (err) => {
       console.error('[Server] Critical runtime error:', err);
     });

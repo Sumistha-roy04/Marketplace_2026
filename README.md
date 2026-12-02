@@ -2,7 +2,7 @@
 
 A full-stack buy-and-sell marketplace, similar in spirit to OLX. People can browse listings by category, post ads with photos, review products, and check out with prices worked out on the server.
 
-**Live demo:** [marketplace-2026.netlify.app](https://marketplace-2026.netlify.app)
+**Live demo:** [marketplace-frontend-i4em.onrender.com](https://marketplace-frontend-i4em.onrender.com)
 (The API runs on Render's free plan and sleeps when idle, so the first request can take up to a minute. A banner on the site tells you while it wakes up.)
 
 [![CI](https://github.com/Sumistha-roy04/Marketplace_2026/actions/workflows/ci.yml/badge.svg)](https://github.com/Sumistha-roy04/Marketplace_2026/actions/workflows/ci.yml)
@@ -41,7 +41,7 @@ A full-stack buy-and-sell marketplace, similar in spirit to OLX. People can brow
 
 ```mermaid
 flowchart LR
-    U[Browser] -->|React SPA| N[Netlify]
+    U[Browser] -->|React SPA| N[Render static site]
     U -->|REST + JWT| R[Express API on Render]
     R --> M[(MongoDB Atlas)]
     R -->|photo uploads| C[Cloudinary]
@@ -117,23 +117,25 @@ npm install
 npm run dev
 ```
 
+To fill the database with 29 realistic demo listings (with matching photos), run `npm run seed` in `backend/`. Add `-- --reset` to delete all products and reviews first.
+
 To make a user an admin, set `role: "admin"` on their document in the `users` collection.
 
 ## Tests and CI
 
 ```bash
-cd backend && npm test                                  # 20 API tests
+cd backend && npm test                                  # 24 tests
 cd frontend_marketplace && npm run lint && npm run build
 ```
 
-The backend tests cover auth, admin-only routes, order totals and input validation. They mock the database, so they run in about a second with no MongoDB needed. GitHub Actions runs the tests, `npm audit`, lint and the production build on every push and pull request.
+The backend tests cover auth, admin-only routes, order totals, input validation and the seed data. They mock the database, so they run in about a second with no MongoDB needed. GitHub Actions runs the tests, `npm audit`, lint and the production build on every push and pull request.
 
 ## Deployment
 
 | Part | Host | Settings |
 | --- | --- | --- |
-| Frontend | Netlify | Base directory `frontend_marketplace`, build `npm run build`, publish `dist`, env `VITE_API_URL`. `public/_redirects` sends every route to `index.html`. |
-| Backend | Render | Root directory `backend`, start `npm start`, env vars from `.env.example`, health check `/health` |
+| Frontend | Render (static site) | Root directory `frontend_marketplace`, build `npm ci && npm run build`, publish `dist`, rewrite `/*` → `/index.html`. Set `VITE_API_URL` to point at a different API. (`public/_redirects` does the same rewrite on Netlify.) |
+| Backend | Render (web service) | Root directory `backend`, build `npm ci`, start `npm start`, env vars from `.env.example` (set `ORIGIN_1` to the frontend URL), health check `/health` |
 
 ## Team
 
