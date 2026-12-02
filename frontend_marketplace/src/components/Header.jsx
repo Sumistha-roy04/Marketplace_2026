@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { User, FileText, Package, LogOut, MessageSquare, ShoppingCart, ShieldCheck } from "lucide-react";
 import CategoriesModal from "./CategoriesModal.jsx";
 import CartModal from "./CartModal.jsx";
-import ChatModal from "./ChatModal.jsx";
+import { useUnreadMessages } from "../hooks/useUnreadMessages.js";
 import { useAuth } from "../contexts/useAuth.jsx";
 import {
   getCartItems,
@@ -35,17 +35,12 @@ function Header({
   const { user, logout } = useAuth();
   const [showCategories, setShowCategories] = useState(false);
   const [showCart, setShowCart] = useState(false);
-  const [showChat, setShowChat] = useState(false);
   const [showLanguageMenu, setShowLanguageMenu] = useState(false);
   const [showCurrencyMenu, setShowCurrencyMenu] = useState(false);
   const [showAccountMenu, setShowAccountMenu] = useState(false);
   const [language, setLanguage] = useState("English");
   const [currency, setCurrency] = useState(() => getSelectedCurrency());
-  const [messages, setMessages] = useState([
-    { text: "Hey! Is this still available?", sender: "other" },
-    { text: "Yes, it's available.", sender: "me" },
-  ]);
-  const [input, setInput] = useState("");
+  const unreadMessages = useUnreadMessages(Boolean(user));
   const [cartItems, setCartItems] = useState(() => getCartItems());
   const [wishlistItems, setWishlistItems] = useState(() => getWishlistItems());
 
@@ -258,8 +253,18 @@ function Header({
             </div>
           )}
 
-          <button type="button" onClick={() => setShowChat(true)} aria-label="Open chat" className="text-gray-700 hover:text-teal-600 transition">
+          <button
+            type="button"
+            onClick={() => navigate(user ? "/messages" : "/login")}
+            aria-label={unreadMessages ? `Messages, ${unreadMessages} unread` : "Messages"}
+            className="relative text-gray-700 hover:text-teal-600 transition"
+          >
             <MessageSquare size={22} />
+            {unreadMessages > 0 && (
+              <span className="absolute -right-2 -top-2 min-w-[18px] rounded-full bg-red-500 px-1 text-center text-[10px] font-bold leading-[18px] text-white">
+                {unreadMessages > 9 ? "9+" : unreadMessages}
+              </span>
+            )}
           </button>
           <button type="button" onClick={() => setShowCart(true)} aria-label="Open cart" className="text-gray-700 hover:text-teal-600 transition">
             <ShoppingCart size={22} />
@@ -317,16 +322,6 @@ function Header({
           onRemoveCartItem={removeFromCart}
           onMoveWishlistToCart={moveWishlistToCart}
           onRemoveWishlistItem={removeFromWishlist}
-        />
-      )}
-      {showChat && (
-        <ChatModal
-          isOpen={showChat}
-          onClose={() => setShowChat(false)}
-          messages={messages}
-          setMessages={setMessages}
-          input={input}
-          setInput={setInput}
         />
       )}
     </>

@@ -10,8 +10,10 @@ import {
   ShieldCheck,
   RotateCcw,
   Check,
+  MessageSquare,
 } from "lucide-react";
 import Header from "../../components/Header.jsx";
+import { chatAPI } from "../../services/api.js";
 import ReviewComponent from "../../components/ReviewComponent.jsx";
 import {
   formatCurrency,
@@ -31,6 +33,7 @@ export default function ProductDetail() {
   const [currency, setCurrency] = useState(() => getSelectedCurrency());
   const [darkMode, setDarkMode] = useState(() => isDarkModeEnabled());
   const [toast, setToast] = useState("");
+  const [chatError, setChatError] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => subscribeCurrencyChange(setCurrency), []);
@@ -165,6 +168,31 @@ export default function ProductDetail() {
     setTimeout(() => setToast(""), 1400);
   };
 
+  // Open (or reuse) a chat with the seller about this listing
+  const currentUserId = (() => {
+    try {
+      const u = JSON.parse(localStorage.getItem("user") || "null");
+      return String(u?.id || u?._id || "");
+    } catch {
+      return "";
+    }
+  })();
+  const sellerId = String(product?.seller?._id || product?.seller || "");
+  const isOwnListing = Boolean(currentUserId) && currentUserId === sellerId;
+  const handleChatWithSeller = async () => {
+    if (!localStorage.getItem("token")) {
+      navigate("/login");
+      return;
+    }
+    setChatError("");
+    try {
+      const res = await chatAPI.startConversation(product.id);
+      navigate(`/messages?c=${res.data.conversation.id}`);
+    } catch (err) {
+      setChatError(err.response?.data?.message || "Couldn't start the chat. Please try again.");
+    }
+  };
+
   const handleBuyNow = () => {
     addToCart(product);
     navigate("/checkout");
@@ -282,6 +310,19 @@ export default function ProductDetail() {
                       Buy Now
                     </button>
                   </div>
+
+                  {!isOwnListing && sellerId && (
+                    <button
+                      onClick={handleChatWithSeller}
+                      className={`mt-3 flex w-full items-center justify-center gap-2 rounded-lg border px-4 py-3 text-sm font-bold ${
+                        darkMode ? "border-slate-600 text-slate-100 hover:bg-slate-700" : "border-gray-300 text-gray-800 hover:bg-gray-50"
+                      }`}
+                    >
+                      <MessageSquare size={18} />
+                      Chat with {product.seller?.name || "seller"}
+                    </button>
+                  )}
+                  {chatError && <p className="mt-2 text-sm text-red-600" role="alert">{chatError}</p>}
                 </div>
               </div>
             </div>
