@@ -93,7 +93,7 @@ export default function ProductDetail() {
       <div className={`min-h-screen ${darkMode ? "bg-slate-900" : "bg-white"}`}>
         <Header />
         <div className="flex h-96 items-center justify-center">
-          <p className={darkMode ? "text-slate-300" : "text-gray-600"}>Loading...</p>
+          <p className={darkMode ? "text-slate-300" : "text-slate-600"}>Loading...</p>
         </div>
       </div>
     );
@@ -104,7 +104,7 @@ export default function ProductDetail() {
       <div className={`min-h-screen ${darkMode ? "bg-slate-900" : "bg-white"}`}>
         <Header />
         <div className="flex h-96 items-center justify-center">
-          <p className={darkMode ? "text-slate-300" : "text-gray-600"}>Product not found</p>
+          <p className={darkMode ? "text-slate-300" : "text-slate-600"}>Product not found</p>
         </div>
       </div>
     );
@@ -200,12 +200,12 @@ export default function ProductDetail() {
 
   const cardBase = darkMode
     ? "rounded-3xl border border-slate-700 bg-slate-800"
-    : "rounded-3xl border border-gray-200 bg-white";
+    : "rounded-3xl border border-slate-200 bg-white";
 
-  const mutedBox = darkMode ? "bg-slate-700" : "bg-gray-100";
+  const mutedBox = darkMode ? "bg-slate-700" : "bg-slate-100";
 
   return (
-    <div className={`min-h-screen ${darkMode ? "bg-slate-900" : "bg-[#f2f2f2]"}`}>
+    <div className={`min-h-screen ${darkMode ? "bg-slate-900" : "bg-slate-50"}`}>
       <Header />
 
       <div className="w-full px-4 pb-32 pt-4 md:pb-12">
@@ -232,49 +232,49 @@ export default function ProductDetail() {
                 <div className="flex-1">
                   <h1
                     className={`text-2xl font-bold md:text-3xl ${
-                      darkMode ? "text-slate-100" : "text-gray-900"
+                      darkMode ? "text-slate-100" : "text-slate-900"
                     }`}
                   >
                     {product.title}
                   </h1>
 
                   <div className="mt-4 flex items-center gap-3">
-                    <p className="text-4xl font-bold text-[#0ea5a0]">
+                    <p className="text-4xl font-bold text-brand-600">
                       {formatCurrency(product.price, currency)}
                     </p>
                     <p
                       className={`text-sm line-through ${
-                        darkMode ? "text-slate-400" : "text-gray-400"
+                        darkMode ? "text-slate-400" : "text-slate-400"
                       }`}
                     >
                       {formatCurrency(originalPrice, currency)}
                     </p>
-                    <p className="rounded bg-[#ecfdf5] px-2 py-1 text-xs font-bold text-[#16a34a]">
+                    <p className="rounded bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-600">
                       {discountPercent}% off
                     </p>
                   </div>
 
                   <div className="mt-3 flex items-center gap-2">
-                    <span className="text-lg font-bold text-[#16a34a]">{rating}★</span>
-                    <span className={`text-sm ${darkMode ? "text-slate-400" : "text-gray-500"}`}>
+                    <span className="text-lg font-bold text-emerald-600">{rating}★</span>
+                    <span className={`text-sm ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
                       {reviewCount} ratings
                     </span>
                   </div>
 
-                  <p className={`mt-3 text-sm ${darkMode ? "text-slate-400" : "text-gray-500"}`}>
+                  <p className={`mt-3 text-sm ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
                     {product.location} • Listed {product.time}
                   </p>
 
-                  <div className={`mt-6 rounded-lg border p-4 ${darkMode ? "border-slate-600 bg-slate-700" : "border-gray-200 bg-white"}`}>
-                    <p className={`text-xs font-semibold ${darkMode ? "text-slate-300" : "text-gray-600"}`}>
+                  <div className={`mt-6 rounded-lg border p-4 ${darkMode ? "border-slate-600 bg-slate-700" : "border-slate-200 bg-white"}`}>
+                    <p className={`text-xs font-semibold ${darkMode ? "text-slate-300" : "text-slate-600"}`}>
                       DELIVERY OPTIONS
                     </p>
                     <div className="mt-3 space-y-2">
                       <div className="flex items-center justify-between">
-                        <p className={darkMode ? "text-slate-100" : "text-gray-900"}>Standard Delivery</p>
-                        <p className="font-semibold text-[#0ea5a0]">Free</p>
+                        <p className={darkMode ? "text-slate-100" : "text-slate-900"}>Standard Delivery</p>
+                        <p className="font-semibold text-brand-600">Free</p>
                       </div>
-                      <p className={`text-xs ${darkMode ? "text-slate-400" : "text-gray-500"}`}>
+                      <p className={`text-xs ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
                         3-5 business days
                       </p>
                     </div>
@@ -282,30 +282,30 @@ export default function ProductDetail() {
 
                   <div className="mt-4 grid grid-cols-3 gap-3">
                     <div className={`rounded-lg p-3 text-center ${mutedBox}`}>
-                      <Truck size={16} className="text-[#0ea5a0] mx-auto mb-1" />
-                      <p className={`text-xs ${darkMode ? "text-slate-300" : "text-gray-700"}`}>Free Delivery</p>
+                      <Truck size={16} className="text-brand-600 mx-auto mb-1" />
+                      <p className={`text-xs ${darkMode ? "text-slate-300" : "text-slate-700"}`}>Free Delivery</p>
                     </div>
                     <div className={`rounded-lg p-3 text-center ${mutedBox}`}>
-                      <RotateCcw size={16} className="text-[#0ea5a0] mx-auto mb-1" />
-                      <p className={`text-xs ${darkMode ? "text-slate-300" : "text-gray-700"}`}>Easy Returns</p>
+                      <RotateCcw size={16} className="text-brand-600 mx-auto mb-1" />
+                      <p className={`text-xs ${darkMode ? "text-slate-300" : "text-slate-700"}`}>Easy Returns</p>
                     </div>
                     <div className={`rounded-lg p-3 text-center ${mutedBox}`}>
-                      <ShieldCheck size={16} className="text-[#0ea5a0] mx-auto mb-1" />
-                      <p className={`text-xs ${darkMode ? "text-slate-300" : "text-gray-700"}`}>Secure</p>
+                      <ShieldCheck size={16} className="text-brand-600 mx-auto mb-1" />
+                      <p className={`text-xs ${darkMode ? "text-slate-300" : "text-slate-700"}`}>Secure</p>
                     </div>
                   </div>
 
                   <div className="mt-6 hidden gap-3 md:flex">
                     <button
                       onClick={handleAddToCart}
-                      className="flex flex-1 items-center justify-center gap-2 rounded-lg border-2 border-[#0ea5a0] bg-white px-4 py-3 text-sm font-bold text-[#0ea5a0]"
+                      className="flex flex-1 items-center justify-center gap-2 rounded-lg border-2 border-brand-600 bg-white px-4 py-3 text-sm font-bold text-brand-600"
                     >
                       <ShoppingCart size={18} />
                       Add to Cart
                     </button>
                     <button
                       onClick={handleBuyNow}
-                      className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#0ea5a0] px-4 py-3 text-sm font-bold text-white"
+                      className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-3 text-sm font-bold text-white"
                     >
                       Buy Now
                     </button>
@@ -315,7 +315,7 @@ export default function ProductDetail() {
                     <button
                       onClick={handleChatWithSeller}
                       className={`mt-3 flex w-full items-center justify-center gap-2 rounded-lg border px-4 py-3 text-sm font-bold ${
-                        darkMode ? "border-slate-600 text-slate-100 hover:bg-slate-700" : "border-gray-300 text-gray-800 hover:bg-gray-50"
+                        darkMode ? "border-slate-600 text-slate-100 hover:bg-slate-700" : "border-slate-300 text-slate-800 hover:bg-slate-50"
                       }`}
                     >
                       <MessageSquare size={18} />
@@ -330,13 +330,13 @@ export default function ProductDetail() {
 
           <div className="grid gap-6 grid-cols-1 md:grid-cols-3">
             <section className={`${cardBase} p-6 md:col-span-2`}>
-              <h2 className={`text-2xl font-bold ${darkMode ? "text-slate-100" : "text-gray-900"}`}>
+              <h2 className={`text-2xl font-bold ${darkMode ? "text-slate-100" : "text-slate-900"}`}>
                 Key Features
               </h2>
               <ul className="mt-4 space-y-3">
                 {keyFeatures.slice(0, 6).map((feature, idx) => (
-                  <li key={idx} className={`flex items-start gap-3 ${darkMode ? "text-slate-300" : "text-gray-700"}`}>
-                    <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#0ea5a0]" />
+                  <li key={idx} className={`flex items-start gap-3 ${darkMode ? "text-slate-300" : "text-slate-700"}`}>
+                    <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-brand-600" />
                     <span className="text-sm">{feature}</span>
                   </li>
                 ))}
@@ -344,25 +344,25 @@ export default function ProductDetail() {
             </section>
 
             <section className={`${cardBase} p-6`}>
-              <h2 className={`text-2xl font-bold ${darkMode ? "text-slate-100" : "text-gray-900"}`}>
+              <h2 className={`text-2xl font-bold ${darkMode ? "text-slate-100" : "text-slate-900"}`}>
                 Delivery Options
               </h2>
               <div className="mt-4 space-y-3">
                 <div className={`rounded-lg p-3 ${mutedBox}`}>
-                  <p className={`font-semibold ${darkMode ? "text-slate-100" : "text-gray-900"}`}>Standard</p>
-                  <p className={`text-xs mt-1 ${darkMode ? "text-slate-400" : "text-gray-500"}`}>3-5 days</p>
-                  <p className="text-sm font-semibold text-[#0ea5a0] mt-1">Free</p>
+                  <p className={`font-semibold ${darkMode ? "text-slate-100" : "text-slate-900"}`}>Standard</p>
+                  <p className={`text-xs mt-1 ${darkMode ? "text-slate-400" : "text-slate-500"}`}>3-5 days</p>
+                  <p className="text-sm font-semibold text-brand-600 mt-1">Free</p>
                 </div>
                 <div className={`rounded-lg p-3 ${mutedBox}`}>
-                  <p className={`font-semibold ${darkMode ? "text-slate-100" : "text-gray-900"}`}>Pickup</p>
-                  <p className={`text-xs mt-1 ${darkMode ? "text-slate-400" : "text-gray-500"}`}>From seller</p>
-                  <p className="text-sm font-semibold text-[#0ea5a0] mt-1">Free</p>
+                  <p className={`font-semibold ${darkMode ? "text-slate-100" : "text-slate-900"}`}>Pickup</p>
+                  <p className={`text-xs mt-1 ${darkMode ? "text-slate-400" : "text-slate-500"}`}>From seller</p>
+                  <p className="text-sm font-semibold text-brand-600 mt-1">Free</p>
                 </div>
               </div>
             </section>
 
             <section className={`${cardBase} p-6 md:col-span-2`}>
-              <h2 className={`text-2xl font-bold ${darkMode ? "text-slate-100" : "text-gray-900"}`}>
+              <h2 className={`text-2xl font-bold ${darkMode ? "text-slate-100" : "text-slate-900"}`}>
                 Specifications
               </h2>
               <div className="mt-4 grid grid-cols-2 gap-3">
@@ -370,10 +370,10 @@ export default function ProductDetail() {
                   .slice(0, 6)
                   .map(([key, value]) => (
                     <div key={key} className={`rounded-lg p-3 ${mutedBox}`}>
-                      <p className={`text-xs font-semibold ${darkMode ? "text-slate-400" : "text-gray-500"}`}>
+                      <p className={`text-xs font-semibold ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
                         {key}
                       </p>
-                      <p className={`text-sm font-bold mt-1 ${darkMode ? "text-slate-100" : "text-gray-900"}`}>
+                      <p className={`text-sm font-bold mt-1 ${darkMode ? "text-slate-100" : "text-slate-900"}`}>
                         {value}
                       </p>
                     </div>
@@ -382,31 +382,31 @@ export default function ProductDetail() {
             </section>
 
             <section className={`${cardBase} p-6`}>
-              <h2 className={`text-2xl font-bold ${darkMode ? "text-slate-100" : "text-gray-900"}`}>
+              <h2 className={`text-2xl font-bold ${darkMode ? "text-slate-100" : "text-slate-900"}`}>
                 Reviews
               </h2>
               <div className="mt-3 flex items-center gap-1">
-                <span className="text-2xl font-bold text-[#16a34a]">{rating}</span>
+                <span className="text-2xl font-bold text-emerald-600">{rating}</span>
                 <div className="flex gap-0.5">
                   {[...Array(5)].map((_, i) => (
                     <Star
                       key={i}
                       size={14}
-                      className={i < Math.round(rating) ? "fill-[#16a34a] text-[#16a34a]" : "text-gray-300"}
+                      className={i < Math.round(rating) ? "fill-emerald-600 text-emerald-600" : "text-slate-300"}
                     />
                   ))}
                 </div>
               </div>
-              <p className={`text-xs mt-1 ${darkMode ? "text-slate-400" : "text-gray-500"}`}>
+              <p className={`text-xs mt-1 ${darkMode ? "text-slate-400" : "text-slate-500"}`}>
                 {reviewCount} ratings
               </p>
               {reviewItems[0] && (
-                <div className={`mt-3 rounded-lg border p-3 ${darkMode ? "border-slate-600 bg-slate-700" : "border-gray-200"}`}>
-                  <p className="text-xs font-bold text-[#16a34a]">{"★".repeat(5)}</p>
-                  <p className={`text-sm font-semibold mt-1 ${darkMode ? "text-slate-100" : "text-gray-900"}`}>
+                <div className={`mt-3 rounded-lg border p-3 ${darkMode ? "border-slate-600 bg-slate-700" : "border-slate-200"}`}>
+                  <p className="text-xs font-bold text-emerald-600">{"★".repeat(5)}</p>
+                  <p className={`text-sm font-semibold mt-1 ${darkMode ? "text-slate-100" : "text-slate-900"}`}>
                     {reviewItems[0].author}
                   </p>
-                  <p className={`text-xs mt-1 ${darkMode ? "text-slate-300" : "text-gray-700"}`}>
+                  <p className={`text-xs mt-1 ${darkMode ? "text-slate-300" : "text-slate-700"}`}>
                     {reviewItems[0].text.substring(0, 60)}...
                   </p>
                 </div>
@@ -414,10 +414,10 @@ export default function ProductDetail() {
             </section>
 
             <section className={`${cardBase} p-6 md:col-span-3`}>
-              <h2 className={`text-2xl font-bold ${darkMode ? "text-slate-100" : "text-gray-900"}`}>
+              <h2 className={`text-2xl font-bold ${darkMode ? "text-slate-100" : "text-slate-900"}`}>
                 Description
               </h2>
-              <p className={`mt-3 text-sm leading-relaxed ${darkMode ? "text-slate-300" : "text-gray-700"}`}>
+              <p className={`mt-3 text-sm leading-relaxed ${darkMode ? "text-slate-300" : "text-slate-700"}`}>
                 {product.description}
               </p>
             </section>
@@ -429,17 +429,17 @@ export default function ProductDetail() {
         </div>
       </div>
 
-      <div className={`fixed bottom-0 left-0 right-0 z-30 border-t px-4 py-3 md:hidden ${darkMode ? "border-slate-700 bg-slate-900" : "border-gray-200 bg-white"}`}>
+      <div className={`fixed bottom-0 left-0 right-0 z-30 border-t px-4 py-3 md:hidden ${darkMode ? "border-slate-700 bg-slate-900" : "border-slate-200 bg-white"}`}>
         <div className="flex gap-3">
           <button
             onClick={handleAddToCart}
-            className="flex-1 rounded-lg border-2 border-[#0ea5a0] bg-white py-3 text-xs font-bold text-[#0ea5a0]"
+            className="flex-1 rounded-lg border-2 border-brand-600 bg-white py-3 text-xs font-bold text-brand-600"
           >
             Add to Cart
           </button>
           <button
             onClick={handleBuyNow}
-            className="flex-1 rounded-lg bg-[#0ea5a0] py-3 text-xs font-bold text-white"
+            className="flex-1 rounded-lg bg-brand-600 py-3 text-xs font-bold text-white"
           >
             Buy Now
           </button>
@@ -447,7 +447,7 @@ export default function ProductDetail() {
       </div>
 
       {toast && (
-        <div className="fixed bottom-24 left-4 right-4 z-40 rounded-lg bg-[#0ea5a0] px-4 py-3 text-xs font-bold text-white shadow-lg">
+        <div className="fixed bottom-24 left-4 right-4 z-40 rounded-lg bg-brand-600 px-4 py-3 text-xs font-bold text-white shadow-lg">
           {toast}
         </div>
       )}

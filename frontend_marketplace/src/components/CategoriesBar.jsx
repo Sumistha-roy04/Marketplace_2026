@@ -25,12 +25,12 @@ const categories = [
 function CategoriesBar({ selectedCategory, setSelectedCategory }) {
   // Render component UI
   return (
-    <div className="mt-10 w-full py-4">
-      <h2 className="mb-5 text-[1.35rem] font-semibold tracking-[-0.02em] text-gray-900">
+    <div className="mt-8 w-full py-4">
+      <h2 className="mb-4 text-[1.25rem] font-bold tracking-[-0.02em] text-slate-900">
         Browse Categories
       </h2>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-2">
         {categories.map((cat, i) => {
           const isActive = selectedCategory === cat.name;
 
@@ -38,18 +38,18 @@ function CategoriesBar({ selectedCategory, setSelectedCategory }) {
             <button
               key={i}
               onClick={() => setSelectedCategory(cat.name)}
-              className={`group inline-flex items-center gap-2 rounded-2xl border px-4 py-3 text-[0.95rem] font-medium tracking-[-0.01em] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm ${
+              className={`group inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[0.88rem] font-medium transition-all duration-200 ${
                 isActive
-                  ? "border-teal-400 bg-teal-50 text-teal-700 shadow-sm"
-                  : "border-gray-300 bg-white text-gray-700 hover:border-gray-400 hover:bg-gray-50"
+                  ? "border-slate-900 bg-slate-900 text-white shadow-sm"
+                  : "border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:text-brand-700"
               }`}
             >
               {cat.icon && (
                 <span
-                  className={`text-[1.05rem] transition-colors ${
+                  className={`text-[0.95rem] transition-colors ${
                     isActive
-                      ? "text-teal-600"
-                      : "text-teal-600/90 group-hover:text-teal-700"
+                      ? "text-brand-300"
+                      : "text-slate-400 group-hover:text-brand-600"
                   }`}
                 >
                   {cat.icon}

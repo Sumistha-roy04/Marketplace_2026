@@ -5,7 +5,7 @@ export default function SafetyTips() {
 
   // Render component UI
   return (
-    <div className="bg-gray-50 min-h-screen">
+    <div className="bg-slate-50 min-h-screen">
       <Header activePage="safety" />
 
       <div className="px-10 py-12">
@@ -13,10 +13,10 @@ export default function SafetyTips() {
       <div className="max-w-6xl mx-auto mb-10">
 
         <h1 className="text-3xl font-bold">
-          Your Safety is Our <span className="text-teal-600">Priority</span>.
+          Your Safety is Our <span className="text-brand-600">Priority</span>.
         </h1>
 
-        <p className="text-gray-500 mt-3 max-w-2xl">
+        <p className="text-slate-500 mt-3 max-w-2xl">
           We've built a curated guide to help you navigate local trading with
           confidence. From payment protection to meeting protocols, here is
           how we stay safe together.
@@ -32,7 +32,7 @@ export default function SafetyTips() {
             General Safety
           </h3>
 
-          <ul className="space-y-3 text-sm text-gray-600">
+          <ul className="space-y-3 text-sm text-slate-600">
 
             <li>
               <span className="font-semibold">Meet in Public</span>
@@ -59,10 +59,10 @@ export default function SafetyTips() {
             Payment Safety
           </h3>
 
-          <ul className="space-y-3 text-sm text-gray-600">
+          <ul className="space-y-3 text-sm text-slate-600">
 
             <li>
-              <span className="font-semibold text-teal-600">
+              <span className="font-semibold text-brand-600">
                 Use Platform Payments
               </span>
               <p>Use secure payment systems for protection.</p>
@@ -92,13 +92,13 @@ export default function SafetyTips() {
             Reporting Behavior
           </h3>
 
-          <p className="text-sm text-gray-300 mb-5">
+          <p className="text-sm text-slate-300 mb-5">
             If something feels suspicious, report it immediately.
             Our team reviews reports 24/7.
           </p>
 
           <Link to="/contact">
-            <button className="bg-teal-600 px-4 py-2 rounded-md text-sm font-medium hover:bg-teal-700 transition">
+            <button className="bg-brand-600 px-4 py-2 rounded-md text-sm font-medium hover:bg-brand-700 transition">
              Report an Issue
             </button>
         </Link>
@@ -117,21 +117,21 @@ export default function SafetyTips() {
 
           <div className="bg-white p-5 rounded-lg shadow-sm">
             <h4 className="font-medium">Too Good to be True</h4>
-            <p className="text-sm text-gray-500 mt-2">
+            <p className="text-sm text-slate-500 mt-2">
               Extremely low prices are often used by scammers.
             </p>
           </div>
 
           <div className="bg-white p-5 rounded-lg shadow-sm">
             <h4 className="font-medium">Urgent Requests</h4>
-            <p className="text-sm text-gray-500 mt-2">
+            <p className="text-sm text-slate-500 mt-2">
               Pressure tactics are used to bypass safety checks.
             </p>
           </div>
 
           <div className="bg-white p-5 rounded-lg shadow-sm">
             <h4 className="font-medium">External Communication</h4>
-            <p className="text-sm text-gray-500 mt-2">
+            <p className="text-sm text-slate-500 mt-2">
               Avoid moving conversations outside the platform.
             </p>
           </div>

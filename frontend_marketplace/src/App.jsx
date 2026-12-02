@@ -57,7 +57,7 @@ function App() {
 
   // Render component UI
   return (
-    <div className={`min-h-screen flex flex-col transition-colors duration-300 ${isDarkModeEnabled() ? "bg-slate-950 text-slate-100" : "bg-gray-50 text-gray-900"}`}>
+    <div className={`min-h-screen flex flex-col transition-colors duration-300 ${isDarkModeEnabled() ? "bg-slate-950 text-slate-100" : "bg-slate-50 text-slate-900"}`}>
       <ServerStatusBanner />
       <div className="flex-1 overflow-y-auto">
         <Routes>

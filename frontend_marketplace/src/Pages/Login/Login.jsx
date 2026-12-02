@@ -42,7 +42,7 @@ export default function Login() {
 
   // Render component UI
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="min-h-screen flex flex-col bg-slate-50">
       <Header
         activePage="login"
         searchQuery={searchQuery}
@@ -55,11 +55,11 @@ export default function Login() {
 
       <div className="w-full max-w-md bg-white rounded-xl shadow-md p-8">
 
-        <h2 className="text-2xl font-semibold text-gray-900 mb-1">
+        <h2 className="text-2xl font-semibold text-slate-900 mb-1">
           Log In
         </h2>
 
-        <p className="text-sm text-gray-500 mb-6">
+        <p className="text-sm text-slate-500 mb-6">
           Welcome back! Please enter your details.
         </p>
 
@@ -84,7 +84,7 @@ export default function Login() {
         <form className="space-y-4" onSubmit={handleLogin}>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-slate-700 mb-1">
               Email Address
             </label>
 
@@ -93,7 +93,7 @@ export default function Login() {
               placeholder="name@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full px-4 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
               required
             />
           </div>
@@ -101,11 +101,11 @@ export default function Login() {
           <div>
 
             <div className="flex justify-between items-center mb-1">
-              <label className="text-sm font-medium text-gray-700">
+              <label className="text-sm font-medium text-slate-700">
                 Password
               </label>
 
-              <span className="text-xs text-teal-600 cursor-pointer hover:underline">
+              <span className="text-xs text-brand-600 cursor-pointer hover:underline">
                 Forgot Password?
               </span>
             </div>
@@ -117,14 +117,14 @@ export default function Login() {
                 placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                className="w-full px-4 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
                 required
               />
 
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500"
               >
                 {showPassword ? "Hide" : "Show"}
               </button>
@@ -136,24 +136,24 @@ export default function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-teal-600 text-white py-2.5 rounded-md font-medium hover:bg-teal-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full bg-brand-600 text-white py-2.5 rounded-md font-medium hover:bg-brand-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? "Logging in..." : "Login"}
           </button>
 
         </form>
 
-        <p className="text-center text-sm text-gray-600 mt-6">
+        <p className="text-center text-sm text-slate-600 mt-6">
           Don’t have an account?{" "}
           <Link
             to="/register"
-            className="text-teal-600 font-medium hover:underline"
+            className="text-brand-600 font-medium hover:underline"
           >
             Sign Up
           </Link>
         </p>
 
-        <div className="flex justify-center gap-4 text-xs text-gray-400 mt-8">
+        <div className="flex justify-center gap-4 text-xs text-slate-400 mt-8">
           <Link to="/help" className="hover:underline">
             Help Center
           </Link>
@@ -168,7 +168,7 @@ export default function Login() {
         <div className="text-center mt-4">
           <Link
             to="/"
-            className="text-xs text-teal-600 hover:underline"
+            className="text-xs text-brand-600 hover:underline"
           >
             ← Back to Home
           </Link>
