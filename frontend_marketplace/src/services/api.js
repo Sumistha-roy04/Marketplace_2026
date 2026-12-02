@@ -122,6 +122,12 @@ export const chatAPI = {
   markRead: (conversationId) => apiClient.post(`/chats/${conversationId}/read`),
 };
 
+// AI helpers (Claude). Disabled gracefully when the server has no API key.
+export const aiAPI = {
+  getStatus: () => apiClient.get('/ai/status'),
+  draftListing: (image, note) => apiClient.post('/ai/listing-draft', { image, note }, { timeout: 90000 }),
+};
+
 // Online payments (Razorpay). The server prices the cart and verifies the payment signature.
 export const paymentAPI = {
   getConfig: () => apiClient.get('/payments/config'),

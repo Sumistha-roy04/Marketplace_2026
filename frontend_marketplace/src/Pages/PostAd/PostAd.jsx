@@ -3,11 +3,12 @@ import { useNavigate } from "react-router-dom";
 import Header from "../../components/Header.jsx";
 import { useAuth } from "../../contexts/useAuth.jsx";
 import { productAPI } from "../../services/api.js";
+import AIListingAssistant from "../../components/AIListingAssistant.jsx";
 import { isDarkModeEnabled, setDarkMode as setGlobalDarkMode } from "../../utility/theme.js";
 
 const steps = ["Category", "Details", "Photos"];
 
-const CATEGORIES = ["Vehicles", "Property", "Electronics", "Furniture", "Books", "Jobs", "Fashion"];
+const CATEGORIES = ["Vehicles", "Property", "Electronics", "Furniture", "Books", "Jobs", "Fashion", "Hobbies", "Other"];
 
 const CATEGORY_SPECS = {
   Vehicles:    [{ label: "Make/Model", key: "spec1" }, { label: "Year", key: "spec2" }, { label: "Mileage", key: "spec3" }, { label: "Condition", key: "spec4" }],
@@ -189,6 +190,7 @@ export default function PostAd() {
   const [specs, setSpecs] = useState({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [aiPrice, setAiPrice] = useState(null);
 
   // Setup component side effects
   useEffect(() => {
@@ -203,6 +205,22 @@ export default function PostAd() {
     // Create lightweight preview URLs for the UI
     const urls = files.map(file => URL.createObjectURL(file));
     setPhotos(urls);
+  };
+
+  // Fill the form from the AI draft; the seller reviews and edits before posting
+  const applyAIDraft = (draft, file) => {
+    setCategory(draft.category);
+    setTitle(draft.title);
+    setDescription(draft.description);
+    setPrice(String(draft.suggestedPrice || ""));
+    setFeatures([...draft.keyFeatures, "", "", "", "", "", ""].slice(0, 6));
+    setSpecs(draft.category === "Jobs" ? {} : { spec4: draft.condition });
+    setAiPrice({ min: draft.priceMin, max: draft.priceMax, reason: draft.priceReasoning, confidence: draft.confidence });
+    if (imageFiles.length === 0) {
+      setImageFiles([file]);
+      setPhotos([URL.createObjectURL(file)]);
+    }
+    setStep(2);
   };
 
   const handleFeatureChange = (i, val) => {
@@ -285,7 +303,7 @@ export default function PostAd() {
           <div className="flex justify-between items-center mb-6">
             <div>
               <h1 className="text-2xl font-semibold">Post an Ad</h1>
-              <p className={`text-sm mt-0.5 ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>Fill out the form — see your listing come to life on the right.</p>
+              <p className={`text-sm mt-0.5 ${isDarkMode ? "text-slate-400" : "text-slate-500"}`}>Fill out the form, or let AI draft it from a photo. Your listing preview updates on the right.</p>
             </div>
             <button
               type="button"
@@ -337,6 +355,7 @@ export default function PostAd() {
               {/* Step 1 — Category */}
               {step === 1 && (
                 <section className="space-y-5">
+                  <AIListingAssistant onDraft={applyAIDraft} isDarkMode={isDarkMode} />
                   <div>
                     <label className={labelCls}>Category</label>
                     <select
@@ -372,6 +391,12 @@ export default function PostAd() {
                     <div>
                       <label className={labelCls}>Price (₹)</label>
                       <input type="number" placeholder="74617" value={price} onChange={(e) => setPrice(e.target.value)} className={inputCls} />
+                      {aiPrice && (
+                        <p className="mt-1.5 text-xs text-brand-600" title={aiPrice.reason}>
+                          ✦ AI estimate: ₹{aiPrice.min.toLocaleString("en-IN")} – ₹{aiPrice.max.toLocaleString("en-IN")}
+                          {aiPrice.confidence === "low" && " (rough guess, check similar ads)"}
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label className={labelCls}>Location (optional override)</label>

@@ -19,6 +19,7 @@
   "author": "Sumistha Roy",
   "license": "MIT",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "bcryptjs": "2.4.3",
     "cloudinary": "^2.11.0",
     "cors": "2.8.5",
@@ -28,7 +29,8 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^7.8.9",
     "multer": "^2.1.1",
-    "socket.io": "^4.8.4"
+    "socket.io": "^4.8.4",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "kill-port": "^2.0.1",
