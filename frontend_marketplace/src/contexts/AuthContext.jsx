@@ -1,6 +1,7 @@
 // AuthContext centralizes shared React state so pages stay simple to reason about.
 import { createContext, useState } from 'react';
 import { userAPI } from '../services/api.js';
+import { clearLocalSavedItems, syncSavedItems } from '../utility/accountSync.js';
 
 const AuthContext = createContext();
 
@@ -37,6 +38,8 @@ export const AuthProvider = ({ children }) => {
       setUser(userData);
       localStorage.setItem('token', newToken);
       localStorage.setItem('user', JSON.stringify(userData));
+      // Bring in the cart and wishlist saved on the account (don't block login on it)
+      syncSavedItems().catch(() => {});
 
       return response.data;
     } catch (err) {
@@ -56,6 +59,8 @@ export const AuthProvider = ({ children }) => {
       setUser(userData);
       localStorage.setItem('token', newToken);
       localStorage.setItem('user', JSON.stringify(userData));
+      // Bring in the cart and wishlist saved on the account (don't block login on it)
+      syncSavedItems().catch(() => {});
 
       return response.data;
     } catch (err) {
@@ -71,6 +76,7 @@ export const AuthProvider = ({ children }) => {
     setError(null);
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    clearLocalSavedItems();
   };
 
   const updateUserProfile = async (profileData) => {

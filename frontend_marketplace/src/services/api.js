@@ -52,6 +52,19 @@ export const userAPI = {
   setDefaultAddress: (addressId) => apiClient.patch(`/users/addresses/${addressId}/default`),
 };
 
+// Cart and wishlist saved on the account (logged-in users only)
+const toCartPayload = (items) => items.map((item) => ({ id: String(item.id), qty: item.qty ?? 1 }));
+const toWishlistPayload = (items) => items.map((item) => String(item.id));
+
+export const savedItemsAPI = {
+  getCart: () => apiClient.get('/users/cart'),
+  saveCart: (items) => apiClient.put('/users/cart', { items: toCartPayload(items) }),
+  mergeCart: (items) => apiClient.post('/users/cart/merge', { items: toCartPayload(items) }),
+  getWishlist: () => apiClient.get('/users/wishlist'),
+  saveWishlist: (items) => apiClient.put('/users/wishlist', { productIds: toWishlistPayload(items) }),
+  mergeWishlist: (items) => apiClient.post('/users/wishlist/merge', { productIds: toWishlistPayload(items) }),
+};
+
 // Product listing and management endpoints
 export const productAPI = {
   // filters: { category, search, minPrice, maxPrice, condition, location, featured, sort, page, limit }
