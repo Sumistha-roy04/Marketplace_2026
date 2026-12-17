@@ -1,4 +1,4 @@
-// AI helpers built on Claude. Every feature degrades gracefully: with no
+// AI helpers built on an LLM API. Every feature degrades gracefully: with no
 // ANTHROPIC_API_KEY the endpoints answer 503 and the app keeps working without AI.
 import Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
@@ -130,7 +130,7 @@ const cacheSet = (key, value) => {
 
 export const normalizeQuery = (q) => q.trim().toLowerCase().replace(/\s+/g, ' ');
 
-// Uses Claude when ANTHROPIC_API_KEY is set, otherwise (or if the AI call fails) the free
+// Uses the LLM when ANTHROPIC_API_KEY is set, otherwise (or if the AI call fails) the free
 // rule-based parser, so smart search always works. `source` says which one answered.
 export const parseSearchIntent = async (query) => {
   const key = normalizeQuery(query);

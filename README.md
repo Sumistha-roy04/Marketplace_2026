@@ -51,7 +51,7 @@
 
 | Area | What you get |
 |---|---|
-| **Smart search** | Type a sentence like "cheap bike under 2 lakh in Pune" and it becomes filters: category, price range, city, condition, sort order and keyword synonyms (bike, bicycle, motorcycle). The filters show as chips you can remove, with a one-click switch back to an exact keyword search. A free rule-based parser understands Indian price words (k, lakh, crore) and city names, so it works with no API key. Add an `ANTHROPIC_API_KEY` and Claude takes over with structured outputs, falling back to the rules if the call fails. Results are cached for an hour and rate limited per IP |
+| **Smart search** | Type a sentence like "cheap bike under 2 lakh in Pune" and it becomes filters: category, price range, city, condition, sort order and keyword synonyms (bike, bicycle, motorcycle). The filters show as chips you can remove, with a one-click switch back to an exact keyword search. A free rule-based parser understands Indian price words (k, lakh, crore) and city names, so it works with no API key. Add an LLM API key and the LLM takes over with structured outputs, falling back to the rules if the call fails. Results are cached for an hour and rate limited per IP |
 | **Browsing** | Categories, server-side filters for price, condition and sort, 12 listings per page with infinite scroll, saved searches and recently viewed items |
 | **Listings** | Product pages with up to 10 photos (uploaded to Cloudinary), specifications, ratings and reviews. View counts that don't count the seller's own visits |
 | **Chat** | Real-time buyer and seller messages over Socket.IO, saved in MongoDB, with unread badges and typing indicators |
@@ -92,7 +92,7 @@
 | Frontend | React 19, Vite, Tailwind CSS 4, React Router, axios, socket.io-client, lucide-react |
 | Backend | Node.js, Express, Mongoose, Socket.IO, JSON Web Tokens, bcrypt, express-rate-limit, multer |
 | Data and files | MongoDB Atlas, Cloudinary for photos |
-| AI | Rule-based query parser, optional Claude via the Anthropic SDK with zod structured outputs |
+| AI | Rule-based query parser, optional LLM API with zod structured outputs |
 | Payments | Razorpay (test mode), cash on delivery |
 | Testing and tooling | node:test + supertest, Playwright, ESLint, GitHub Actions |
 | Hosting | Render (static site + web service) |
@@ -105,14 +105,14 @@ flowchart LR
     U <-->|Socket.IO: chat, typing, unread| R
     R --> M[(MongoDB Atlas)]
     R -->|photo uploads| C[Cloudinary]
-    R -->|optional| A[Claude API]
+    R -->|optional| A[LLM API]
     R -->|test-mode orders, signature check| P[Razorpay]
 ```
 
 How a smart search works:
 
 1. **Ask.** When the search box holds a sentence rather than a single word, the site calls `POST /api/ai/search-intent`.
-2. **Understand.** The API checks its cache, then asks Claude for structured filters if a key is set. Otherwise, or if that call fails, the rule-based parser reads the price, city, condition, sort and item words.
+2. **Understand.** The API checks its cache, then asks the LLM API for structured filters if a key is set. Otherwise, or if that call fails, the rule-based parser reads the price, city, condition, sort and item words.
 3. **Search.** The site requests `/api/products` with those filters. Keywords match whole words across titles, descriptions and tags, so "bike" finds bicycles and motorcycles but not a biker jacket.
 4. **Explain.** The results page shows what it understood as chips. Removing a chip or choosing "exact words" re-runs the search.
 
@@ -160,8 +160,8 @@ Create `backend/.env` from [`backend/.env.example`](backend/.env.example).
 | `ADMIN_EMAIL` | | Gives this existing account the admin role on startup |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | | Turns on "Pay online" with Razorpay test keys. Without them checkout is cash on delivery only |
 | `RAZORPAY_WEBHOOK_SECRET` | | Lets Razorpay confirm payments even if the buyer closes the tab (`payment.captured`, `payment.failed` to `/api/payments/razorpay/webhook`) |
-| `ANTHROPIC_API_KEY` | | Uses Claude for smart search instead of the free parser |
-| `AI_MODEL`, `AI_SEARCH_RATE_LIMIT` | | Claude model to use, and smart searches per IP per hour (default 60) |
+| `ANTHROPIC_API_KEY` | | LLM API key; uses the LLM for smart search instead of the free parser |
+| `AI_MODEL`, `AI_SEARCH_RATE_LIMIT` | | LLM model to use, and smart searches per IP per hour (default 60) |
 | `JWT_EXPIRY`, `AUTH_RATE_LIMIT`, `PORT` | | Token lifetime (default `7d`), login attempts per IP per 15 minutes (default 20), API port (default 2000) |
 
 Frontend: set `VITE_API_URL` at build time to point at your API.
@@ -230,7 +230,7 @@ All routes are under `/api`. 🔒 means a JWT is required, and 🛡️ means the
 
 | Method | Route | Description |
 | --- | --- | --- |
-| GET | `/ai/status` | Smart search is always on; `ai` says whether Claude is used |
+| GET | `/ai/status` | Smart search is always on; `ai` says whether the LLM is used |
 | POST | `/ai/search-intent` | Turn a plain-English search into catalogue filters (`keywords`, `category`, `minPrice`, `maxPrice`, `location`, `condition`, `sort`) |
 
 #### Reviews
@@ -295,7 +295,7 @@ Marketplace_2026/
 │   │   ├── app.js               CORS, rate limits, routes, error handler
 │   │   ├── server.js            connects to MongoDB, starts HTTP + Socket.IO
 │   │   ├── routes/ controllers/ users, products, orders, payments, chats, reviews, ai, admin
-│   │   ├── services/            aiService (Claude + cache), queryParser (free smart search)
+│   │   ├── services/            aiService (LLM + cache), queryParser (free smart search)
 │   │   ├── realtime/            Socket.IO auth and live delivery
 │   │   ├── models/              User, Product, Order, Review, Conversation, Message
 │   │   ├── middleware/          auth, optional auth, admin guard
@@ -324,7 +324,7 @@ The live demo runs on [Render](https://render.com).
 - ✅ Seller dashboard and admin panel
 - ✅ Real-time chat with Socket.IO
 - ✅ Razorpay test-mode payments with server-side verification
-- ✅ Smart search that works free, with optional Claude
+- ✅ Smart search that works free, with an optional LLM
 - ✅ Playwright end-to-end tests in CI
 
 **Planned**

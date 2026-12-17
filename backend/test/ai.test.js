@@ -1,5 +1,5 @@
 // Smart search: plain-English queries become catalogue filters.
-// The Claude client is replaced with a fake, so no API key or network is needed.
+// The LLM client is replaced with a fake, so no API key or network is needed.
 import { test, describe, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';

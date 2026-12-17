@@ -11,7 +11,7 @@ const fail = (message, status = 400) => {
 export const MAX_QUERY_LENGTH = 200;
 
 export const getAIStatus = (req, res) => {
-  // Smart search is always available (rules without a key); `ai` says whether Claude is used
+  // Smart search is always available (rules without a key); `ai` says whether the LLM is used
   res.json({ success: true, enabled: true, ai: aiEnabled() });
 };
 

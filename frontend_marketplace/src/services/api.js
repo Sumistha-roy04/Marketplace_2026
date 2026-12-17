@@ -122,7 +122,7 @@ export const chatAPI = {
   markRead: (conversationId) => apiClient.post(`/chats/${conversationId}/read`),
 };
 
-// AI helpers (Claude). The server answers 503 when AI isn't configured.
+// AI helpers (LLM). The server answers 503 when AI isn't configured.
 export const aiAPI = {
   getStatus: () => apiClient.get('/ai/status'),
   searchIntent: (query) => apiClient.post('/ai/search-intent', { query }, { timeout: 20000 }),
